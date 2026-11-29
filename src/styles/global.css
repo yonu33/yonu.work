@@ -156,7 +156,7 @@
       position: fixed;
       top: 50%;
       z-index: 2;
-      width: clamp(118px, calc((100vw - 60rem) / 2 - 42px), 210px);
+      width: clamp(126px, calc((100vw - 60rem) / 2 - 36px), 210px);
       display: flex;
       flex-direction: column;
       color: var(--scene-accent);
@@ -200,6 +200,7 @@
       background: color-mix(in srgb, var(--scene-bg) 88%, transparent);
       font-size: clamp(0.92rem, 0.8rem + 0.2vw, 1rem);
       letter-spacing: 0.06em;
+      white-space: nowrap;
     }
 
     .side-route > span:not(.side-arrow):not(.side-line) {
@@ -234,6 +235,7 @@
       color: var(--text-muted);
       font-size: clamp(0.9rem, 0.75rem + 0.25vw, 1rem);
       letter-spacing: 0.06em;
+      white-space: nowrap;
       transition: color 200ms ease;
     }
 

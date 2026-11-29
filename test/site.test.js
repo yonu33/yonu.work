@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -67,6 +67,23 @@ describe('src/data の整合性チェック', () => {
       const p = join(root, 'public', asset);
       assert.ok(existsSync(p) && statSync(p).size > 0, `public/${asset} が存在しません`);
     }
+  });
+
+  it('セクション見出しの英語表記と左右ナビ（tocItems / tocSections）が一致している', () => {
+    const layoutSrc = readFileSync(join(root, 'src/layouts/Layout.astro'), 'utf8');
+    const indexSrc = readFileSync(join(root, 'src/pages/index.astro'), 'utf8');
+    const mutualSrc = readFileSync(join(root, 'src/components/MutualLinks.astro'), 'utf8');
+
+    const tocItems = [...layoutSrc.matchAll(/\{\s*id:\s*'([^']+)',\s*name:\s*'([^']+)'\s*\}/g)].map((m) => [m[1], m[2]]);
+    const tocSections = [...indexSrc.matchAll(/\{\s*scene:\s*'[^']+',\s*id:\s*'([^']+)',\s*name:\s*'([^']+)'/g)].map((m) => [m[1], m[2]]);
+    assert.deepEqual(tocItems, tocSections, 'Layout.astro の tocItems と index.astro の tocSections が食い違っています');
+
+    const headings = [
+      ...(indexSrc + '\n' + mutualSrc).matchAll(
+        /<(?:section|div)\s+id="([^"]+)"[^>]*>\s*<div class="section-title[^"]*">\s*<span>\d+<\/span>\s*<div>\s*<p>([^<]+)<\/p>/g,
+      ),
+    ].map((m) => [m[1], m[2]]);
+    assert.deepEqual(headings, tocItems.filter(([id]) => id !== 'top'), 'セクション見出しの英語と目次の英語が食い違っています');
   });
 });
 

@@ -69,7 +69,7 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
       <div class="section-title mb-6">
         <span>01</span>
         <div>
-          <p>BASE PROFILE</p>
+          <p>PROFILE</p>
           <h2>自分について</h2>
         </div>
       </div>
@@ -153,7 +153,7 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
       <div class="section-title mb-6">
         <span>02</span>
         <div>
-          <p>BUILD LOG</p>
+          <p>PROJECTS</p>
           <h2>作ったもの</h2>
         </div>
       </div>
@@ -202,7 +202,7 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
       <div class="section-title mb-6">
         <span>03</span>
         <div>
-          <p>EVENT & JOURNEY</p>
+          <p>HISTORY</p>
           <h2>これまでの記録</h2>
         </div>
       </div>
@@ -311,7 +311,7 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
       <div class="section-title mb-6">
         <span>04</span>
         <div>
-          <p>FIELD NOTES</p>
+          <p>ARTICLES</p>
           <h2>記事・発信</h2>
         </div>
       </div>
@@ -609,8 +609,8 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
       { scene: 'plane', id: 'projects', name: 'PROJECTS', title: '作ったもの' },
       { scene: 'bus', id: 'history', name: 'HISTORY', title: 'これまでの記録' },
       { scene: 'articles', id: 'articles', name: 'ARTICLES', title: '記事・発信' },
-      { scene: 'links', id: 'links', name: 'LINKS', title: 'つながり・連絡先' },
-      { scene: 'mutual', id: 'mutual-links', name: 'MUTUAL', title: '相互リンク' }
+      { scene: 'links', id: 'links', name: 'CONNECTION', title: 'つながり・連絡先' },
+      { scene: 'mutual', id: 'mutual-links', name: 'LINKS', title: '相互リンク' }
     ];
     const tocLinks = document.querySelectorAll('[data-toc-id]');
     const sceneRightLink = document.getElementById('scene-right-link');
