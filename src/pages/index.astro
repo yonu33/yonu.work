@@ -254,7 +254,7 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
           aria-expanded="false"
           data-total={history.length}
         >
-          過去の履歴をすべて表示 ({history.length}件)
+          過去の履歴をすべて表示 (全{history.length}件)
         </button>
       )}
       <script is:inline>
@@ -263,6 +263,7 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
           // 種類を選んだときは、その種類の記録を全部出す（「すべて表示」ボタンは隠す）
           const filterBar = document.getElementById('history-filter');
           const historyToggle = document.getElementById('history-toggle');
+          const historySection = document.getElementById('history');
           const rows = [...document.querySelectorAll('#history .marsu-row')];
           const years = [...document.querySelectorAll('#history .marsu-year')];
           let currentFilter = 'all';
@@ -285,7 +286,7 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
               historyToggle.setAttribute('aria-expanded', String(expanded));
               historyToggle.textContent = expanded
                 ? '履歴を折りたたむ'
-                : `過去の履歴をすべて表示 (${historyToggle.dataset.total}件)`;
+                : `過去の履歴をすべて表示 (全${historyToggle.dataset.total}件)`;
             }
           };
 
@@ -299,6 +300,11 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
           historyToggle?.addEventListener('click', () => {
             expanded = !expanded;
             render();
+            // 下まで読んでから折りたたんだとき、通り過ぎて迷子にならないよう年表の先頭へ戻す
+            if (!expanded && historySection && historySection.getBoundingClientRect().top < 0) {
+              const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              historySection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+            }
           });
         }
       </script>
@@ -567,6 +573,24 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
       popover.querySelector('[data-popover-prev]').addEventListener('click', () => step(-1));
       popover.querySelector('[data-popover-next]').addEventListener('click', () => step(1));
       backdrop.addEventListener('click', () => close());
+
+      // スマホ等での左右スワイプ切り替え（縦スクロールと誤認しないよう横移動が十分大きいときだけ反応）
+      let touchStartX = 0;
+      let touchStartY = 0;
+      popover.addEventListener('touchstart', event => {
+        if (event.touches.length !== 1) return;
+        touchStartX = event.touches[0].clientX;
+        touchStartY = event.touches[0].clientY;
+      }, { passive: true });
+      popover.addEventListener('touchend', event => {
+        if (popover.classList.contains('hidden') || event.changedTouches.length !== 1) return;
+        const dx = event.changedTouches[0].clientX - touchStartX;
+        const dy = event.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.8) {
+          step(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
       document.addEventListener('keydown', event => {
         if (popover.classList.contains('hidden')) return;
         if (event.key === 'Escape') close();
@@ -590,7 +614,8 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
       { scene: 'plane', id: 'projects', name: 'PROJECTS', title: '作ったもの' },
       { scene: 'bus', id: 'history', name: 'HISTORY', title: 'これまでの記録' },
       { scene: 'articles', id: 'articles', name: 'ARTICLES', title: '記事・発信' },
-      { scene: 'links', id: 'links', name: 'LINKS', title: 'つながり・連絡先' }
+      { scene: 'links', id: 'links', name: 'LINKS', title: 'つながり・連絡先' },
+      { scene: 'mutual', id: 'mutual-links', name: 'MUTUAL', title: '相互リンク' }
     ];
     const tocLinks = document.querySelectorAll('[data-toc-id]');
     const sceneRightLink = document.getElementById('scene-right-link');
@@ -614,13 +639,15 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
 
     const setScene = (scene) => {
       document.documentElement.dataset.scene = scene;
+      // スマホの下部バーは6項目なので、相互リンクの位置でも Links を強調したままにする
       const sceneTargets = {
         passport: 'top',
         train: 'profile',
         plane: 'projects',
         bus: 'history',
         articles: 'articles',
-        links: 'links'
+        links: 'links',
+        mutual: 'links'
       };
       document.querySelectorAll('.section-dock a').forEach(link => {
         const active = link.getAttribute('href')?.endsWith(`#${sceneTargets[scene]}`);
@@ -635,7 +662,8 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
         { id: 'projects', element: document.getElementById('projects') },
         { id: 'history', element: document.getElementById('history') },
         { id: 'articles', element: document.getElementById('articles') },
-        { id: 'links', element: document.getElementById('links') }
+        { id: 'links', element: document.getElementById('links') },
+        { id: 'mutual-links', element: document.getElementById('mutual-links') }
       ];
       const marker = window.innerHeight * 0.28;
       let current = window.scrollY < 240 ? 'top' : 'profile';
@@ -644,13 +672,18 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
         const rect = section.element.getBoundingClientRect();
         if (rect.top <= marker) current = section.id;
       });
+      // 縦長の画面で最下部までスクロールしたときは、最後のセクション（相互リンク）として扱う
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
+        current = 'mutual-links';
+      }
       const sceneById = {
         top: 'passport',
         profile: 'train',
         projects: 'plane',
         history: 'bus',
         articles: 'articles',
-        links: 'links'
+        links: 'links',
+        'mutual-links': 'mutual'
       };
       setScene(sceneById[current]);
     };

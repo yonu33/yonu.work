@@ -95,6 +95,7 @@
   :root[data-scene="bus"] { --scene-accent: #8a6545; }
   :root[data-scene="articles"] { --scene-accent: #705a84; }
   :root[data-scene="links"] { --scene-accent: #36736b; }
+  :root[data-scene="mutual"] { --scene-accent: #2c6878; }
 
   :root.dark[data-scene="passport"] { --scene-accent: #8bc7ff; }
   :root.dark[data-scene="train"] { --scene-accent: #86baa2; }
@@ -102,6 +103,7 @@
   :root.dark[data-scene="bus"] { --scene-accent: #d1ad82; }
   :root.dark[data-scene="articles"] { --scene-accent: #b69acf; }
   :root.dark[data-scene="links"] { --scene-accent: #82bfb5; }
+  :root.dark[data-scene="mutual"] { --scene-accent: #7ec8d9; }
 
   html {
     background: var(--bg-page);
@@ -263,7 +265,8 @@
     }
 
     :root[data-scene="train"] .side-left,
-    :root[data-scene="bus"] .side-left {
+    :root[data-scene="bus"] .side-left,
+    :root[data-scene="mutual"] .side-left {
       transform: translateY(-50%) translateX(8px);
     }
 

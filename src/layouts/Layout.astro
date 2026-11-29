@@ -25,6 +25,7 @@ const tocItems = [
   { id: 'history', name: 'HISTORY' },
   { id: 'articles', name: 'ARTICLES' },
   { id: 'links', name: 'LINKS' },
+  { id: 'mutual-links', name: 'MUTUAL' },
 ];
 
 // スマホ・タブレット用の下部ナビ。icon は Material Design Icons（mdi）の SVG パス
@@ -156,7 +157,7 @@ const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
     <nav class="sticky top-0 z-50 bg-[var(--bg-card)] border-b border-[var(--border-color)]">
       <div class="mx-auto max-w-5xl px-5 md:px-8 h-14 flex items-center justify-between">
         <a href="/" class="flex items-center gap-2 font-bold text-lg md:text-xl tracking-tight text-[var(--text-main)] shrink-0">
-          <img src="/favicon.png" alt="" class="site-pixel-icon" />
+          <img src="/favicon.png" alt="" width="24" height="24" class="site-pixel-icon" />
           <span>yonu.work</span>
         </a>
         <div class="flex items-center">
