@@ -13,6 +13,8 @@ import discordSvg from '../assets/icons/discord.svg?raw';
 // 乗車券の「経由」と同じく、発 → 経由 → 着 の順に並べる。
 // 狭い画面では項目の途中で折り返さず、「/」の位置でだけ折り返す
 const ticketMeta = ['FROM: SENDAI', 'VIA: AIZU', 'TO: TBD', 'ID: YONU33', 'ISSUE DATE: 2025.11.01'];
+// 入鋏スタンプの初期表示（スクリプトで訪問当日の日本時間に更新する）
+const initialStampDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(2, 10).replaceAll('-', '.');
 ---
 
 <header class="ticket-hero mb-12 md:mb-16">
@@ -28,7 +30,15 @@ const ticketMeta = ['FROM: SENDAI', 'VIA: AIZU', 'TO: TBD', 'ID: YONU33', 'ISSUE
           <Fragment>{i > 0 && ' / '}<span class="whitespace-nowrap">{item}</span></Fragment>
         ))}
       </p>
-      <h1>yonu</h1>
+      <div class="ticket-title-row">
+        <h1>yonu</h1>
+        {/* 404 の無効印（VOID）と対になる、乗車当日の丸型チケッター検印 */}
+        <div class="ticket-stamp" aria-hidden="true">
+          <span class="ticket-stamp-top">YONU.WORK</span>
+          <span class="ticket-stamp-date" data-ticket-stamp-date>{initialStampDate}</span>
+          <span class="ticket-stamp-sub">入鋏済</span>
+        </div>
+      </div>
       <p class="ticket-bio">{profile.bio}</p>
       <p class="ticket-role">{profile.role}</p>
     </div>
@@ -43,3 +53,12 @@ const ticketMeta = ['FROM: SENDAI', 'VIA: AIZU', 'TO: TBD', 'ID: YONU33', 'ISSUE
     <a href="https://discord.com/invite/9ZCgqNzqF7" target="_blank" rel="noopener noreferrer" title="Discord" aria-label="Discord"><Fragment set:html={discordSvg} /></a>
   </nav>
 </header>
+
+<script is:inline>
+  {
+    const el = document.querySelector('[data-ticket-stamp-date]');
+    if (el) {
+      el.textContent = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(2, 10).replaceAll('-', '.');
+    }
+  }
+</script>

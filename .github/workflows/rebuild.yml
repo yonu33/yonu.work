@@ -1,0 +1,24 @@
+# 毎日1回 Cloudflare Pages の再ビルドを呼び出し、記事一覧・GitHub の草や言語割合・相互リンク画像を最新にする。
+# 使うにはリポジトリの Settings → Secrets and variables → Actions に CF_DEPLOY_HOOK_URL を登録する（未登録の間は何もせず正常終了する）。
+name: Scheduled Rebuild
+
+on:
+  schedule:
+    # 毎日 04:15 JST（19:15 UTC）
+    - cron: '15 19 * * *'
+  workflow_dispatch:
+
+jobs:
+  trigger-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudflare Pages Deploy Hook
+        env:
+          CF_DEPLOY_HOOK_URL: ${{ secrets.CF_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$CF_DEPLOY_HOOK_URL" ]; then
+            echo "::notice::CF_DEPLOY_HOOK_URL が未設定のためスキップしました（README.md の「定期自動更新」を参照）"
+            exit 0
+          fi
+          curl -fsS -X POST "$CF_DEPLOY_HOOK_URL" > /dev/null
+          echo "Cloudflare Pages の再ビルドを開始しました"

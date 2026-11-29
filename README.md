@@ -21,7 +21,7 @@ Astro と Tailwind CSS で作った 1 ページの静的サイトで、Cloudflar
 | このサイトへのリンク（相互リンクしてくれる人向けの情報） | `src/components/MutualLinks.astro` |
 | トップのチケット（SNS リンク・発券情報） | `src/components/Hero.astro` |
 | サイトの説明文（検索結果や SNS で共有したときに出る文） | `src/layouts/Layout.astro` |
-| フッター（切符の半券。最終更新日はビルドした日が自動で入る） | `src/components/Footer.astro` |
+| フッター（切符の半券。最終更新日は最新の Git コミット日が自動で入る） | `src/components/Footer.astro` |
 
 ### 作ったもの（`projects.js`）
 
@@ -80,6 +80,7 @@ npm run dev       # 開発サーバー（http://localhost:4321）
 npm run build     # dist/ に静的ビルド
 npm run preview   # ビルド結果をローカルで確認
 npm run og        # リンクを貼ったときの画像（public/og.png）を作り直す
+npm run cards     # 作ったもののプレビュー画像（public/projects/*.png）を作り直す
 ```
 
 `npm run build` は、Cloudflare Pages でのビルドのために、最初に `npm install --legacy-peer-deps` を実行します。
@@ -103,6 +104,14 @@ npm run og        # リンクを貼ったときの画像（public/og.png）を�
 アクセス解析は Cloudflare Web Analytics を使っています（ダッシュボードで設定。コードの変更は不要）。
 
 GitHub からの取得（使用言語・リポジトリの情報）は、トークンがなくても動きますが、取得回数の制限に当たると予備の値になったり表示が消えたりします。Cloudflare Pages の環境変数に `GITHUB_TOKEN`（公開リポジトリを読むだけなので、権限なしの fine-grained token で十分）を設定すると安定します（`src/lib/github.js`）。トークンで断られたとき（期限切れ、ほかの組織がトークンでの読み取りを制限している、など）は、トークンなしで取り直します。
+
+### 定期自動更新（GitHub Actions）
+
+`.github/workflows/rebuild.yml` が毎日 04:15（日本時間）に Cloudflare Pages の Deploy Hook を呼び出し、記事一覧・GitHub の草や言語割合・リポジトリ情報・相互リンク先の画像 URL を自動で最新にします（フッターの `LAST UPDATE` は Git の最終コミット日を見るため、自動再ビルドでは変わりません）。
+
+有効にする手順：
+1. Cloudflare Pages のダッシュボード（Settings → Builds & deployments → Deploy hooks）でフックを作成し、URL をコピーする
+2. GitHub リポジトリの Settings → Secrets and variables → Actions → New repository secret で、名前を `CF_DEPLOY_HOOK_URL` にして貼り付ける（未登録の間はスキップして正常終了します）
 
 ### アクセスカウンター
 
