@@ -11,6 +11,7 @@
     "build": "npm install --legacy-peer-deps && astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "test": "node --test",
     "og": "node scripts/generate-og.mjs",
     "cards": "node scripts/generate-project-cards.mjs"
   },

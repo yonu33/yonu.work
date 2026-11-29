@@ -15,6 +15,8 @@ import discordSvg from '../assets/icons/discord.svg?raw';
 const ticketMeta = ['FROM: SENDAI', 'VIA: AIZU', 'TO: TBD', 'ID: YONU33', 'ISSUE DATE: 2025.11.01'];
 // 入鋏スタンプの初期表示（スクリプトで訪問当日の日本時間に更新する）
 const initialStampDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(2, 10).replaceAll('-', '.');
+// 表示枠（118×118、高解像度画面で2倍の236px）に合わせて GitHub から 240px 四方で受け取る
+const avatarSrc = `${profile.avatar}${profile.avatar.includes('?') ? '&' : '?'}s=240`;
 ---
 
 <header class="ticket-hero mb-12 md:mb-16">
@@ -22,7 +24,7 @@ const initialStampDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString()
     <div class="ticket-photo">
       {/* 狭い画面では「旅好きな／学生エンジニア」の位置でだけ改行する（<wbr> と word-break: keep-all） */}
       <span class="ticket-caption">旅好きな<wbr />学生エンジニア</span>
-      <img src={profile.avatar} alt={`${profile.name}のアイコン`} />
+      <img src={avatarSrc} alt={`${profile.name}のアイコン`} width="118" height="118" fetchpriority="high" decoding="async" />
     </div>
     <div class="ticket-name">
       <p class="ticket-meta-line">

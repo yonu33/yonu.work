@@ -77,6 +77,7 @@ Node.js 22.12 以上が必要です。
 ```sh
 npm install
 npm run dev       # 開発サーバー（http://localhost:4321）
+npm test          # データの整合性と RSS・HTML 読み取りのテスト
 npm run build     # dist/ に静的ビルド
 npm run preview   # ビルド結果をローカルで確認
 npm run og        # リンクを貼ったときの画像（public/og.png）を作り直す
