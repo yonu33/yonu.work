@@ -5,11 +5,28 @@
 
 
 @media print {
-  nav,
-  button,
-  #links,
-  #links + section {
+  /* 印刷・PDF保存時はナビや絞り込みボタン・相互リンクを隠し、連絡先と全履歴をレジュメとして出す */
+  body > nav,
+  .side-route,
+  .section-dock,
+  .ticket-socials,
+  .project-toggle,
+  #history-filter,
+  #history-toggle,
+  .articles-more,
+  .contact-copy-badge,
+  #mutual-links,
+  .stub-cut,
+  [data-visit-counter] {
     display: none !important;
+  }
+
+  #history .marsu-year[hidden] {
+    display: block !important;
+  }
+
+  #history .marsu-row[hidden] {
+    display: grid !important;
   }
 
   body,
@@ -23,13 +40,22 @@
     padding: 0 !important;
   }
 
-  .retro-panel {
+  .ticket-hero::before,
+  .ticket-hero::after {
+    display: none !important;
+  }
+
+  .retro-panel,
+  .journey-card,
+  .marsu-row,
+  .ticket-hero {
     box-shadow: none !important;
     break-inside: avoid;
   }
 
-  section {
-    break-inside: avoid;
+  .section-title,
+  .marsu-year {
+    break-after: avoid;
   }
 }
 
@@ -731,11 +757,58 @@
     border-bottom: 1px dashed var(--border-color);
   }
 
+  .ticket-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: .25rem;
+  }
+
   .ticket-name h1 {
     margin: 0;
     font-family: "Shippori Mincho", "Yu Mincho", serif;
     font-size: clamp(3.5rem, 7vw, 6rem);
     line-height: .9;
+  }
+
+  /* 乗車券の丸型チケッター検印（404 の赤い VOID スタンプと対になるデザイン） */
+  .ticket-stamp {
+    width: 66px;
+    height: 66px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid color-mix(in srgb, var(--accent-cool) 65%, transparent);
+    border-radius: 50%;
+    color: var(--accent-cool);
+    opacity: .78;
+    transform: rotate(-11deg);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .ticket-stamp-top,
+  .ticket-stamp-sub {
+    font-size: .48rem;
+    line-height: 1.1;
+    letter-spacing: .03em;
+  }
+
+  .ticket-stamp-date {
+    width: calc(100% - 8px);
+    margin: 2px 0;
+    padding: 1px 0;
+    border-top: 1px solid color-mix(in srgb, var(--accent-cool) 55%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--accent-cool) 55%, transparent);
+    text-align: center;
+    font-size: .62rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: .02em;
+    font-variant-numeric: tabular-nums;
   }
 
   .ticket-socials {
@@ -813,6 +886,21 @@
 
     .ticket-name h1 {
       font-size: 2.8rem;
+    }
+
+    .ticket-stamp {
+      width: 52px;
+      height: 52px;
+    }
+
+    .ticket-stamp-top,
+    .ticket-stamp-sub {
+      font-size: .39rem;
+    }
+
+    .ticket-stamp-date {
+      margin: 1px 0;
+      font-size: .5rem;
     }
 
     /* 発券情報（FROM / TO / ID / ISSUE）はスマホでは小さく */

@@ -1,7 +1,8 @@
 <!doctype html>
 <!--
   OGP 画像（public/og.png, 1200×630）のひな形。scripts/generate-og.mjs がブラウザで開いて撮影する。
-  文言や配色を変えたら `npm run og` で作り直す。cat.png は 16×16 マスのドット絵（1 マス 8px）。
+  トップページと同じく「方眼紙の上に置いた乗車券（左右の切り欠き・ミシン目・発券情報）」の見た目にする。
+  文言や配色を変えたら `npm run og` で作り直す。cat.png は 16×16 マスのドット絵。
 -->
 <html lang="ja">
 <head>
@@ -13,67 +14,163 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 1200px; height: 630px; overflow: hidden; }
   body {
-    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 46px 56px;
     font-family: "DotGothic16", sans-serif;
     color: #1b2f48;
-    /* サイトと同じ薄い青の方眼紙 */
     background-color: #dfeaf5;
     background-image:
       linear-gradient(90deg, rgba(89, 113, 137, 0.08) 1px, transparent 1px),
       linear-gradient(rgba(89, 113, 137, 0.08) 1px, transparent 1px);
     background-size: 32px 32px;
   }
-  /* 1 マス 26px（16 マス × 26 = 416px）。輪郭がにじまないよう拡大はドットのまま */
-  .cat {
-    position: absolute;
-    left: 88px;
-    top: 107px;
-    width: 416px;
-    height: 416px;
-    image-rendering: pixelated;
+  .ticket {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 384px 1fr;
+    background: #ffffff;
+    border: 2px solid #9db4ca;
   }
-  /* 切符のミシン目 */
-  .perforation {
+  /* 切符の左右の半円の切り欠き */
+  .notch {
     position: absolute;
-    left: 576px;
-    top: 72px;
-    bottom: 72px;
-    border-left: 3px dashed #9db4ca;
-  }
-  .text {
-    position: absolute;
-    left: 632px;
-    right: 64px;
     top: 50%;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: #dfeaf5;
+    border: 2px solid #9db4ca;
     transform: translateY(-50%);
   }
-  /* 名前を主役に（トップの切符と同じく「yonu」をいちばん大きく） */
+  .notch-left {
+    left: -27px;
+    clip-path: inset(-4px -4px -4px 25px);
+  }
+  .notch-right {
+    right: -27px;
+    clip-path: inset(-4px 25px -4px -4px);
+  }
+  .stub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    border-right: 3px dashed #9db4ca;
+    padding: 28px;
+  }
+  .stub-caption {
+    color: #62758a;
+    font-size: 20px;
+    letter-spacing: 0.08em;
+  }
+  /* 16 マス × 19px = 304px（整数倍なので輪郭がにじまない） */
+  .cat {
+    width: 304px;
+    height: 304px;
+    image-rendering: pixelated;
+  }
+  .main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 40px 56px;
+  }
+  .meta {
+    padding-bottom: 16px;
+    border-bottom: 2px dashed #9db4ca;
+    color: #176f9f;
+    font-size: 20px;
+    letter-spacing: 0.08em;
+  }
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 24px;
+  }
   .name {
-    font-size: 150px;
-    line-height: 0.9;
+    font-size: 136px;
+    line-height: 0.92;
     letter-spacing: 0.01em;
   }
+  .stamp {
+    width: 96px;
+    height: 96px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid rgba(23, 111, 159, 0.58);
+    border-radius: 50%;
+    color: #176f9f;
+    opacity: 0.82;
+    transform: rotate(-11deg);
+  }
+  .stamp-sub {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .stamp-mid {
+    width: 80px;
+    margin: 4px 0;
+    padding: 2px 0;
+    border-top: 1.5px solid rgba(23, 111, 159, 0.5);
+    border-bottom: 1.5px solid rgba(23, 111, 159, 0.5);
+    text-align: center;
+    font-size: 15px;
+  }
   .lead {
-    margin-top: 30px;
-    font-size: 36px;
+    margin-top: 24px;
+    font-size: 35px;
     line-height: 1.5;
   }
-  /* 画像の外にドメインを出さないサービス（Discord など）向けに、サイト名も小さく添える */
-  .site {
+  .foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
     margin-top: 22px;
-    color: #176f9f;
+  }
+  .site {
+    color: #0645ad;
     font-size: 26px;
     letter-spacing: 0.06em;
+  }
+  .id {
+    color: #62758a;
+    font-size: 20px;
+    letter-spacing: 0.08em;
   }
 </style>
 </head>
 <body>
-  <img class="cat" src="cat.png" alt="">
-  <div class="perforation"></div>
-  <div class="text">
-    <p class="name">yonu</p>
-    <p class="lead">作って、仲間を集めて、<br>ときどき旅に出る。</p>
-    <p class="site">yonu.work</p>
+  <div class="ticket">
+    <div class="notch notch-left"></div>
+    <div class="notch notch-right"></div>
+    <div class="stub">
+      <p class="stub-caption">旅好きな学生エンジニア</p>
+      <img class="cat" src="cat.png" alt="">
+    </div>
+    <div class="main">
+      <p class="meta">FROM: SENDAI / VIA: AIZU / TO: TBD</p>
+      <div class="title-row">
+        <p class="name">yonu</p>
+        <div class="stamp">
+          <span class="stamp-sub">YONU.WORK</span>
+          <span class="stamp-mid">PASS</span>
+          <span class="stamp-sub">入鋏済</span>
+        </div>
+      </div>
+      <p class="lead">作って、仲間を集めて、<br>ときどき旅に出る。</p>
+      <div class="foot">
+        <p class="site">yonu.work</p>
+        <p class="id">ID: YONU33</p>
+      </div>
+    </div>
   </div>
 </body>
 </html>
