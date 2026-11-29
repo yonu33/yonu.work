@@ -977,6 +977,61 @@ body * {
   padding-top: .6rem;
 }
 
+/* ---------- 作ったものの詳細：前後の作品への切り替え ---------- */
+.project-popover-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin-top: 1.25rem;
+  border-top: 1px dashed var(--border-color);
+}
+
+.project-popover-links:not([hidden]) + .project-popover-nav {
+  margin-top: 0;
+}
+
+.project-popover-nav button {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  min-width: 0;
+  padding: .75rem 1.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.project-popover-nav button:hover {
+  background: color-mix(in srgb, var(--accent-strong) 7%, var(--bg-card));
+  color: var(--accent-strong);
+}
+
+.project-popover-nav-prev {
+  align-items: flex-start;
+  text-align: left;
+  border-right: 1px dashed var(--border-color) !important;
+}
+
+.project-popover-nav-next {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.project-popover-nav-label {
+  color: var(--text-muted);
+  font-size: .7rem;
+  letter-spacing: .08em;
+}
+
+.project-popover-nav strong {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .85rem;
+}
+
 /* ---------- 自分について：GitHub のコントリビューション（草）と使用言語 ---------- */
 .gh-contrib-month {
   fill: var(--text-muted);

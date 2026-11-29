@@ -371,7 +371,11 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
   <div id="project-backdrop" class="project-backdrop hidden" aria-hidden="true"></div>
   <aside id="project-popover" class="project-popover hidden" role="dialog" aria-modal="true" aria-labelledby="project-popover-title">
       <div class="project-popover-head">
-        <span id="project-popover-period"></span>
+        <span class="flex items-center gap-2">
+          <span id="project-popover-index"></span>
+          <span aria-hidden="true">・</span>
+          <span id="project-popover-period"></span>
+        </span>
         <button type="button" data-popover-close aria-label="閉じる">×</button>
       </div>
       <h2 id="project-popover-title"></h2>
@@ -381,16 +385,28 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
       <p id="project-popover-description"></p>
       <dl id="project-popover-stack" class="project-popover-stack"></dl>
       <p id="project-popover-repo" class="project-popover-repo" hidden></p>
-      <div id="project-popover-links" class="project-popover-links"></div>
+      <div id="project-popover-links" class="project-popover-links" hidden></div>
+      <nav id="project-popover-nav" class="project-popover-nav" aria-label="前後の作品">
+        <button type="button" data-popover-prev class="project-popover-nav-prev">
+          <span class="project-popover-nav-label">← PREV</span>
+          <strong id="project-popover-prev-title"></strong>
+        </button>
+        <button type="button" data-popover-next class="project-popover-nav-next">
+          <span class="project-popover-nav-label">NEXT →</span>
+          <strong id="project-popover-next-title"></strong>
+        </button>
+      </nav>
   </aside>
   <script is:inline>
     // プロジェクト詳細：カードの data-project-* 属性から中身を作って開く。
     // クリック / Enter / Space で開き、× ボタン / Esc / 背景クリック / ブラウザの「戻る」で閉じる。
+    // 開いている間は下の PREV / NEXT ボタンや左右矢印キーで前後の作品に切り替えられる。
     // URL の #id（例: /#tecupid）とも連動するので、特定作品の詳細をそのままリンク共有できる。
     (() => {
       const popover = document.getElementById('project-popover');
       const backdrop = document.getElementById('project-backdrop');
       if (!popover || !backdrop) return;
+      const cards = [...document.querySelectorAll('[data-project-card]')];
       const field = id => popover.querySelector(`#project-popover-${id}`);
       let openedFrom = null;
       let pushedHash = false;
@@ -416,10 +432,13 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
       };
 
       const open = (card, { updateUrl = true } = {}) => {
-        if (openedFrom === card && !popover.classList.contains('hidden')) return;
+        const wasOpen = !popover.classList.contains('hidden');
+        if (openedFrom === card && wasOpen) return;
         if (openedFrom && openedFrom !== card) openedFrom.setAttribute('aria-expanded', 'false');
 
+        const index = cards.indexOf(card);
         const d = card.dataset;
+        field('index').textContent = `LOG / ${String(index + 1).padStart(2, '0')}`;
         field('title').textContent = d.projectTitle;
         field('period').textContent = d.projectPeriod;
 
@@ -456,20 +475,48 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
         if (d.projectArticle) links.push(externalLink(d.projectArticle, '解説記事 →'));
         if (d.projectGithub && d.projectGithub !== '非公開') links.push(externalLink(d.projectGithub, 'GitHub →'));
         field('links').replaceChildren(...links);
+        field('links').hidden = links.length === 0;
+
+        // 前後の作品ボタン（端まで行ったら反対側へ循環する）
+        const nav = field('nav');
+        if (cards.length > 1 && index >= 0) {
+          const prevCard = cards[(index - 1 + cards.length) % cards.length];
+          const nextCard = cards[(index + 1) % cards.length];
+          field('prev-title').textContent = prevCard.dataset.projectTitle;
+          field('next-title').textContent = nextCard.dataset.projectTitle;
+          nav.hidden = false;
+        } else {
+          nav.hidden = true;
+        }
 
         popover.classList.remove('hidden');
         backdrop.classList.remove('hidden');
+        popover.scrollTop = 0;
         document.body.classList.add('project-detail-open');
         setBackgroundInert(true);
         card.setAttribute('aria-expanded', 'true');
         openedFrom = card;
 
         if (updateUrl && card.id && location.hash !== `#${card.id}`) {
-          history.pushState(null, '', `#${card.id}`);
-          pushedHash = true;
+          if (wasOpen) {
+            // すでに開いている状態での前後移動は履歴を増やさず URL だけ差し替える（戻る 1 回で閉じられるようにする）
+            history.replaceState(null, '', `#${card.id}`);
+          } else {
+            history.pushState(null, '', `#${card.id}`);
+            pushedHash = true;
+          }
         }
 
-        popover.querySelector('[data-popover-close]').focus();
+        if (!wasOpen) {
+          popover.querySelector('[data-popover-close]').focus();
+        }
+      };
+
+      const step = delta => {
+        if (popover.classList.contains('hidden') || cards.length < 2 || !openedFrom) return;
+        const index = cards.indexOf(openedFrom);
+        if (index < 0) return;
+        open(cards[(index + delta + cards.length) % cards.length]);
       };
 
       const close = ({ fromHistory = false } = {}) => {
@@ -502,7 +549,7 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
         }
       };
 
-      document.querySelectorAll('[data-project-card]').forEach(card => {
+      cards.forEach(card => {
         card.addEventListener('click', () => open(card));
         card.addEventListener('keydown', event => {
           if (event.key === 'Enter' || event.key === ' ') {
@@ -512,9 +559,16 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
         });
       });
       popover.querySelector('[data-popover-close]').addEventListener('click', () => close());
+      popover.querySelector('[data-popover-prev]').addEventListener('click', () => step(-1));
+      popover.querySelector('[data-popover-next]').addEventListener('click', () => step(1));
       backdrop.addEventListener('click', () => close());
       document.addEventListener('keydown', event => {
+        if (popover.classList.contains('hidden')) return;
         if (event.key === 'Escape') close();
+        if (!event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+          if (event.key === 'ArrowLeft') { event.preventDefault(); step(-1); }
+          if (event.key === 'ArrowRight') { event.preventDefault(); step(1); }
+        }
       });
       window.addEventListener('popstate', syncFromHash);
       window.addEventListener('hashchange', syncFromHash);
