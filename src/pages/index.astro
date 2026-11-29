@@ -35,6 +35,15 @@ const [githubContributions, githubLanguages, projectRepoStats, projectImages] = 
   ))),
 ]);
 
+// 草の濃さごとのクラス名（動的な文字列結合にすると Tailwind が未使用とみなして消してしまうため、完全な文字列で並べる）
+const contribLevelClasses = [
+  'gh-contrib-lv0',
+  'gh-contrib-lv1',
+  'gh-contrib-lv2',
+  'gh-contrib-lv3',
+  'gh-contrib-lv4',
+];
+
 // これまでの記録：新しい順に並べ、最初の VISIBLE_HISTORY 件だけ表示する（残りは「すべて表示」で開く）
 const VISIBLE_HISTORY = 5;
 const historyRows = history.slice().reverse().map(item => ({ ...item, year: item.date.slice(0, 4) }));
@@ -95,7 +104,7 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
                   <text x={m.x} y="11" class="gh-contrib-month">{m.label}</text>
                 ))}
                 {githubContributions.paths.map((d, level) => d && (
-                  <path d={d} class={`gh-contrib-lv${level}`} />
+                  <path d={d} class={contribLevelClasses[level]} />
                 ))}
               </svg>
             ) : (

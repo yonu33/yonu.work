@@ -634,17 +634,6 @@
     padding: .65rem;
   }
 
-  .gh-contrib-month {
-    fill: var(--text-muted);
-    font-size: 9.5px;
-  }
-
-  .gh-contrib-lv0 { fill: color-mix(in srgb, var(--border-color) 38%, var(--bg-page)); }
-  .gh-contrib-lv1 { fill: color-mix(in srgb, var(--accent-strong) 28%, var(--bg-page)); }
-  .gh-contrib-lv2 { fill: color-mix(in srgb, var(--accent-strong) 52%, var(--bg-page)); }
-  .gh-contrib-lv3 { fill: color-mix(in srgb, var(--accent-strong) 76%, var(--bg-page)); }
-  .gh-contrib-lv4 { fill: var(--accent-strong); }
-
   /* 予備の外部画像（ghchart）になったときだけ、ダークモードで明暗を反転する */
   :root.dark .github-contributions img {
     filter: invert(0.88) hue-rotate(180deg);
@@ -988,7 +977,18 @@ body * {
   padding-top: .6rem;
 }
 
-/* ---------- 自分について：GitHub の使用言語 ---------- */
+/* ---------- 自分について：GitHub のコントリビューション（草）と使用言語 ---------- */
+.gh-contrib-month {
+  fill: var(--text-muted);
+  font-size: 9.5px;
+}
+
+.gh-contrib-lv0 { fill: color-mix(in srgb, var(--border-color) 38%, var(--bg-page)); }
+.gh-contrib-lv1 { fill: color-mix(in srgb, var(--accent-strong) 28%, var(--bg-page)); }
+.gh-contrib-lv2 { fill: color-mix(in srgb, var(--accent-strong) 52%, var(--bg-page)); }
+.gh-contrib-lv3 { fill: color-mix(in srgb, var(--accent-strong) 76%, var(--bg-page)); }
+.gh-contrib-lv4 { fill: var(--accent-strong); }
+
 .gh-languages {
   margin-top: 1rem;
   border: 1px solid var(--border-color);

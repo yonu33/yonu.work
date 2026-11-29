@@ -126,20 +126,22 @@ function buildSvgData({ total, days }) {
 }
 
 async function load() {
+  // プロフィールページと同じ公開カレンダーを優先する（fine-grained token での GraphQL は、
+  // トークンを制限している別組織へのコントリビューションが集計から抜けて少なくなるため）
+  try {
+    return buildSvgData(await fetchViaPublicHtml());
+  } catch (error) {
+    console.warn(`[githubContributions] 公開ページからの取得に失敗しました: ${error.message}`);
+  }
   const token = typeof process !== 'undefined' ? process.env.GITHUB_TOKEN : undefined;
   if (token) {
     try {
       return buildSvgData(await fetchViaGraphql(token));
     } catch (error) {
-      console.warn(`[githubContributions] GraphQL での取得に失敗したため公開ページから取り直します: ${error.message}`);
+      console.warn(`[githubContributions] GraphQL での取得にも失敗したため外部画像を使います: ${error.message}`);
     }
   }
-  try {
-    return buildSvgData(await fetchViaPublicHtml());
-  } catch (error) {
-    console.warn(`[githubContributions] 取得に失敗したため外部画像を使います: ${error.message}`);
-    return null;
-  }
+  return null;
 }
 
 let cache = null;
