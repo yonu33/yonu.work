@@ -81,6 +81,12 @@
     background: var(--bg-page);
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   /* Tailwind の img { display: block } 等より hidden 属性を常に優先する */
   [hidden] {
     display: none !important;
@@ -117,17 +123,17 @@
 
   @media (min-width: 1280px) {
 
-    /* 幅は本文（max-w-5xl = 64rem）の外側の余白に収まるように計算する */
+    /* 幅は本文（実質 60rem = 960px）の外側の余白に収まるように計算する */
     .side-route {
       position: fixed;
       top: 50%;
       z-index: 2;
-      width: max(96px, min(170px, calc((100vw - 64rem) / 2 - 36px)));
+      width: clamp(118px, calc((100vw - 60rem) / 2 - 42px), 210px);
       display: flex;
       flex-direction: column;
       color: var(--scene-accent);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      opacity: 0.58;
+      opacity: 0.72;
       transform: translateY(-50%);
       transition: opacity 600ms ease, transform 800ms cubic-bezier(.22, 1, .36, 1);
     }
@@ -143,47 +149,47 @@
     }
 
     .side-left {
-      left: 18px;
+      left: clamp(18px, calc((100vw - 1280px) * 0.08 + 18px), 44px);
       align-items: flex-start;
     }
 
     .side-right {
-      right: 18px;
+      right: clamp(18px, calc((100vw - 1280px) * 0.08 + 18px), 44px);
       align-items: flex-end;
       text-align: right;
     }
 
     .side-arrow {
-      height: 30px;
-      font-size: 1.15rem;
+      height: 36px;
+      font-size: 1.45rem;
       line-height: 1;
     }
 
     .side-route strong {
       max-width: 100%;
-      padding: 0.28rem 0.45rem;
+      padding: 0.35rem 0.6rem;
       border: 1px solid currentColor;
       background: color-mix(in srgb, var(--scene-bg) 88%, transparent);
-      font-size: 0.78rem;
+      font-size: clamp(0.92rem, 0.8rem + 0.2vw, 1rem);
       letter-spacing: 0.06em;
     }
 
     .side-route > span:not(.side-arrow):not(.side-line) {
-      margin-top: 0.42rem;
-      font-size: 0.72rem;
+      margin-top: 0.5rem;
+      font-size: clamp(0.82rem, 0.72rem + 0.18vw, 0.92rem);
       letter-spacing: 0.04em;
     }
 
     .side-line {
       width: 100%;
       height: 1px;
-      margin-top: 0.75rem;
-      background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 11px);
+      margin-top: 0.9rem;
+      background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 12px);
     }
 
     /* 左サイドの目次 */
     .side-toc {
-      opacity: 0.85;
+      opacity: 0.92;
     }
 
     .side-toc-list {
@@ -195,10 +201,10 @@
     .side-toc-list a {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.3rem 0;
+      gap: 0.65rem;
+      padding: 0.42rem 0;
       color: var(--text-muted);
-      font-size: 0.78rem;
+      font-size: clamp(0.9rem, 0.75rem + 0.25vw, 1rem);
       letter-spacing: 0.06em;
       transition: color 200ms ease;
     }
@@ -209,8 +215,8 @@
     }
 
     .side-toc-marker {
-      width: 7px;
-      height: 7px;
+      width: 9px;
+      height: 9px;
       flex: none;
       border: 1px solid currentColor;
       border-radius: 50%;
@@ -221,13 +227,13 @@
     }
 
     .side-toc-list a[aria-current] .side-toc-marker + span {
-      padding: 0.1rem 0.35rem;
+      padding: 0.16rem 0.5rem;
       border: 1px solid currentColor;
       background: color-mix(in srgb, var(--scene-bg) 88%, transparent);
     }
 
     .side-toc .side-line {
-      margin-top: 0.75rem;
+      margin-top: 0.9rem;
     }
 
     :root[data-scene="train"] .side-left,
@@ -239,24 +245,6 @@
     :root[data-scene="links"] .side-right {
       transform: translateY(-50%) translateX(-8px);
     }
-  }
-
-  .travel-scene {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-  }
-
-  .scene-sky {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(circle at 78% 18%, color-mix(in srgb, var(--scene-accent) 12%, transparent) 0 3px, transparent 4px),
-      radial-gradient(circle at 18% 72%, color-mix(in srgb, var(--scene-accent) 8%, transparent) 0 2px, transparent 3px),
-      linear-gradient(120deg, transparent 70%, color-mix(in srgb, var(--scene-accent) 4%, transparent));
-    background-size: 70px 70px, 95px 95px, 100% 100%;
   }
 
   a {
@@ -271,10 +259,6 @@
     border: 1px solid var(--border-color);
     background: var(--bg-card);
     box-shadow: none;
-  }
-
-  .mars-timetable {
-    background-image: repeating-linear-gradient(0deg, transparent 0 39px, color-mix(in srgb, var(--border-color) 55%, transparent) 39px 40px);
   }
 
   .marsu-row {
@@ -295,10 +279,6 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.65rem;
     letter-spacing: 0.1em;
-  }
-
-  .travel-scene {
-    display: none;
   }
 
   body {
@@ -352,43 +332,6 @@
   .retro-label,
   .section-title p {
     font-size: .72rem;
-  }
-
-  @media (min-width: 1280px) {
-    .section-dock {
-      right: 32px;
-      top: 50%;
-      width: 184px;
-      flex-direction: column;
-      transform: translateY(-50%);
-      border: 1px solid var(--border-color);
-      background: color-mix(in srgb, var(--bg-card) 94%, transparent);
-      box-shadow: none;
-    }
-
-    .section-dock a {
-      display: grid;
-      grid-template-columns: 44px 1fr;
-      align-items: center;
-      gap: .45rem;
-      min-height: 64px;
-      padding: 0 .95rem;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .section-dock a:last-child {
-      border-bottom: 0;
-    }
-
-    .section-dock span {
-      color: var(--text-muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 1.35rem;
-    }
-
-    .section-dock strong {
-      font-size: 1rem;
-    }
   }
 
   @media (max-width: 1279px) {
@@ -636,10 +579,6 @@
     font-size: .58rem;
   }
 
-  .mars-timetable {
-    background-image: none;
-  }
-
   .resume-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(280px, .9fr);
@@ -661,6 +600,11 @@
     margin-top: 1rem;
     border: 1px solid var(--border-color);
     background: var(--bg-card);
+    transition: border-color 150ms ease;
+  }
+
+  .github-contributions:hover {
+    border-color: var(--accent-strong);
   }
 
   .github-contributions-head {
@@ -682,6 +626,7 @@
     font-size: .68rem;
   }
 
+  .gh-contrib-svg,
   .github-contributions img {
     display: block;
     width: 100%;
@@ -689,7 +634,18 @@
     padding: .65rem;
   }
 
-  /* ダークモードでは草の表の明暗を反転して、暗い背景になじませる（色相は保つ） */
+  .gh-contrib-month {
+    fill: var(--text-muted);
+    font-size: 9.5px;
+  }
+
+  .gh-contrib-lv0 { fill: color-mix(in srgb, var(--border-color) 38%, var(--bg-page)); }
+  .gh-contrib-lv1 { fill: color-mix(in srgb, var(--accent-strong) 28%, var(--bg-page)); }
+  .gh-contrib-lv2 { fill: color-mix(in srgb, var(--accent-strong) 52%, var(--bg-page)); }
+  .gh-contrib-lv3 { fill: color-mix(in srgb, var(--accent-strong) 76%, var(--bg-page)); }
+  .gh-contrib-lv4 { fill: var(--accent-strong); }
+
+  /* 予備の外部画像（ghchart）になったときだけ、ダークモードで明暗を反転する */
   :root.dark .github-contributions img {
     filter: invert(0.88) hue-rotate(180deg);
   }
@@ -781,14 +737,6 @@
     letter-spacing: .15em;
   }
 
-  .ticket-bio {
-    font-size: 1.1rem;
-  }
-
-  .ticket-role {
-    font-size: .78rem;
-  }
-
   .ticket-meta-line {
     padding-bottom: .55rem;
     border-bottom: 1px dashed var(--border-color);
@@ -806,28 +754,6 @@
     left: 170px;
     right: 1.25rem;
     bottom: .75rem;
-    display: flex;
-    justify-content: flex-end;
-    gap: .45rem;
-  }
-
-  .ticket-socials a {
-    width: 38px;
-    height: 38px;
-    display: grid;
-    place-items: center;
-    border: 1px solid var(--border-color);
-    color: var(--text-main);
-    background: var(--bg-card);
-  }
-
-  .ticket-socials a svg {
-    width: 18px;
-    height: 18px;
-    fill: currentColor;
-  }
-
-  .ticket-socials {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
@@ -994,10 +920,6 @@
     .marsu-row > span {
       min-width: 0;
       overflow-wrap: anywhere;
-    }
-
-    .mars-timetable {
-      background-image: none;
     }
   }
 }
@@ -1192,6 +1114,46 @@ body * {
   .marsu-row > :last-child {
     grid-column: 1 / -1;
   }
+}
+
+/* ---------- 記事一覧：各サービスの過去記事リンクと、連絡先のコピーボタン ---------- */
+.articles-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border-color);
+  font-size: .78rem;
+}
+
+.articles-more > span {
+  margin-right: .2rem;
+  color: var(--text-muted);
+}
+
+.articles-more a {
+  padding: .2rem .65rem;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--accent-strong);
+  line-height: 1.6;
+  transition: border-color 150ms ease;
+}
+
+.articles-more a:hover {
+  border-color: var(--accent-strong);
+}
+
+.contact-copy-badge {
+  padding: .1rem .5rem;
+  border: 1px solid var(--border-color);
+  background: var(--bg-page);
+  color: var(--accent-strong);
+  font-size: .72rem;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 
 /* ---------- 相互リンク：このサイトへのリンク ---------- */
