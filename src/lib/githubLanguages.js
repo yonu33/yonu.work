@@ -18,9 +18,11 @@ const CACHE_MS = 10 * 60 * 1000;
 async function load() {
   try {
     const repos = await fetchGithubJson(`https://api.github.com/users/${USER}/repos?per_page=100&type=owner`);
+    const languageLists = await Promise.all(
+      repos.filter((r) => !r.fork && !r.archived).map((repo) => fetchGithubJson(repo.languages_url)),
+    );
     const totals = {};
-    for (const repo of repos.filter((r) => !r.fork && !r.archived)) {
-      const languages = await fetchGithubJson(repo.languages_url);
+    for (const languages of languageLists) {
       for (const [name, bytes] of Object.entries(languages)) {
         if (!EXCLUDE.has(name)) totals[name] = (totals[name] ?? 0) + bytes;
       }

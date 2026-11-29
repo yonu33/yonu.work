@@ -7,12 +7,10 @@ import Footer from '../components/Footer.astro';
 import { profile } from '../data/profile.js';
 import { projects } from '../data/projects.js';
 import { history, historyTypes } from '../data/history.js';
+import { getGithubContributions } from '../lib/githubContributions.js';
 import { getGithubLanguages } from '../lib/githubLanguages.js';
 import { getRepoStats } from '../lib/githubRepos.js';
 import { getProjectSiteImage } from '../lib/projectSite.js';
-
-// 公開リポジトリの使用言語（ビルド時に GitHub から集計）
-const githubLanguages = await getGithubLanguages();
 
 // よそのサーバーの大きな画像（GitHub に貼った画面写真など）は weserv で縮小・WebP 化する。
 // 自分のドメイン（*.yonu.work のドット絵 OGP など）や public/ の画像はにじまないようそのまま使う
@@ -27,8 +25,10 @@ const optimizeProjectImage = (src) => {
   }
 };
 
-// 作ったものの詳細に出す、リポジトリのスター数・最新コミット日と公開サイトの OGP 画像（projects と同じ並び）
-const [projectRepoStats, projectImages] = await Promise.all([
+// GitHub の草・公開リポジトリの使用言語・作ったものの補足情報をビルド時に並行して取得する
+const [githubContributions, githubLanguages, projectRepoStats, projectImages] = await Promise.all([
+  getGithubContributions(),
+  getGithubLanguages(),
   Promise.all(projects.map(project => getRepoStats(project.github))),
   Promise.all(projects.map(async project => (
     project.image === false ? '' : optimizeProjectImage(project.image || await getProjectSiteImage(project.site))
@@ -82,16 +82,31 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
             class="github-contributions"
           >
             <div class="github-contributions-head">
-              <span>GitHub</span>
+              <span>GitHub{githubContributions?.total != null ? ` (${githubContributions.total} in the last year)` : ''}</span>
               <strong>Contributions</strong>
             </div>
-            <img
-              src="https://ghchart.rshah.org/4b72a1/yonu33"
-              alt="yonu33のGitHubコントリビューション"
-              width="663"
-              height="104"
-              loading="lazy"
-            />
+            {githubContributions ? (
+              <svg
+                viewBox={`0 0 ${githubContributions.width} ${githubContributions.height}`}
+                class="gh-contrib-svg"
+                aria-hidden="true"
+              >
+                {githubContributions.months.map(m => (
+                  <text x={m.x} y="11" class="gh-contrib-month">{m.label}</text>
+                ))}
+                {githubContributions.paths.map((d, level) => d && (
+                  <path d={d} class={`gh-contrib-lv${level}`} />
+                ))}
+              </svg>
+            ) : (
+              <img
+                src="https://ghchart.rshah.org/4b72a1/yonu33"
+                alt="yonu33のGitHubコントリビューション"
+                width="663"
+                height="104"
+                loading="lazy"
+              />
+            )}
           </a>
           {githubLanguages.length > 0 && (
             <div class="gh-languages">
@@ -302,18 +317,42 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
       <div class="grid gap-3 md:grid-cols-2">
         {profile.contacts.map(contact => (
           contact.href ? (
-            <a href={contact.href} target="_blank" rel="noopener noreferrer" class="retro-panel flex items-center justify-between px-4 py-3 hover:border-[var(--accent-strong)]">
+            <a href={contact.href} target="_blank" rel="noopener noreferrer" class="retro-panel flex items-center justify-between px-4 py-3 hover:border-[var(--accent-strong)] transition-colors">
               <span class="retro-label text-[10px]">{contact.label}</span>
               <span class="text-sm font-bold">{contact.val}</span>
             </a>
           ) : (
-            <div class="retro-panel flex items-center justify-between px-4 py-3">
+            <button
+              type="button"
+              data-copy-email={contact.val}
+              aria-label={`${contact.label}をコピー`}
+              class="retro-panel w-full flex items-center justify-between gap-2 px-4 py-3 hover:border-[var(--accent-strong)] transition-colors cursor-pointer"
+            >
               <span class="retro-label text-[10px]">{contact.label}</span>
-              <span class="text-sm font-bold">{contact.val}</span>
-            </div>
+              <span class="flex items-center gap-2">
+                <span class="text-sm font-bold text-[var(--accent-strong)]">{contact.val}</span>
+                <span class="contact-copy-badge" data-copy-status>コピー</span>
+              </span>
+            </button>
           )
         ))}
       </div>
+      <script is:inline>
+        // メールアドレスは HTML 上では [at] のままにしておき、押されたときにだけ @ に直してコピーする
+        document.querySelectorAll('#links [data-copy-email]').forEach(button => {
+          button.addEventListener('click', async () => {
+            const status = button.querySelector('[data-copy-status]');
+            const address = button.dataset.copyEmail.replace('[at]', '@');
+            try {
+              await navigator.clipboard.writeText(address);
+              if (status) status.textContent = 'コピーしました';
+            } catch {
+              if (status) status.textContent = '失敗しました';
+            }
+            setTimeout(() => { if (status) status.textContent = 'コピー'; }, 1500);
+          });
+        });
+      </script>
     </section>
 
     <MutualLinks />

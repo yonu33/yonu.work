@@ -128,9 +128,6 @@ const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
     </script>
   </head>
   <body class="bg-[var(--bg-page)] text-[var(--text-main)] font-sans antialiased min-h-screen transition-colors duration-300">
-    <div id="travel-scene" class="travel-scene" aria-hidden="true">
-      <div class="scene-sky"></div>
-    </div>
     {/* 左右の余白（1280px以上で表示）：左＝全セクションの目次、右＝次のセクション。
          現在地の強調と右の中身は index.astro のスクリプトが更新する */}
     {isHome && (
