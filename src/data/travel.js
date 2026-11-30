@@ -7,6 +7,7 @@
  *     2: 接地（降り立った） / 1: 通過（通過した） / 0: 未踏（書いていない地域）
  * - trips の stops に含まれる地域は、regionLevels に未記入なら自動で 3（訪問）として扱う。
  * - transfers（省略可）は日ごとの乗換駅。カードに折りたたんで表示し、地図の線もその地域を順に通る。
+ *   前日の最後と同じ駅は、次の日の最初には書かない。
  *   乗り換えただけの地域を「訪問」にしないため、regionLevels には反映しない。
  * - 新しい旅や訪問地を足したら `npm test` で ID の誤字や翻訳漏れを確認できる。
  */
@@ -197,7 +198,6 @@ export const trips = [
       {
         date: '03.11',
         stations: [
-          { region: 'jp-shizuoka', name: { ja: '浜松', en: 'Hamamatsu', ko: '하마마츠' } },
           { region: 'jp-shizuoka', name: { ja: '沼津', en: 'Numazu', ko: '누마즈' } },
           { region: 'jp-tokyo', name: { ja: '品川', en: 'Shinagawa', ko: '시나가와' } },
           { region: 'jp-ibaraki', name: { ja: '水戸', en: 'Mito', ko: '미토' } },
