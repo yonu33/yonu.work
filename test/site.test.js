@@ -11,6 +11,8 @@ import { history, historyTypes } from '../src/data/history.js';
 import { mutualLinks } from '../src/data/mutualLinks.js';
 import { profile } from '../src/data/profile.js';
 import { projects } from '../src/data/projects.js';
+import { regionLevels, regionNotes, trips } from '../src/data/travel.js';
+import { MAP_GRID, regionById, regions } from '../src/data/travelMap.js';
 import { articleTitles } from '../src/i18n/articles.js';
 import { content } from '../src/i18n/content.js';
 import { historyTexts } from '../src/i18n/history.js';
@@ -22,6 +24,7 @@ import { getKoreanFont, koreanCharacters } from '../src/lib/koreanFont.js';
 import { descriptionOf, iconUrlOf, siteNameOf } from '../src/lib/mutualLinks.js';
 import { decodePng, encodePng, toPaths, toScanlines, toSvg } from '../src/lib/pixelArt.js';
 import { flipFrame, isLanguageSwitch } from '../src/lib/textFlip.js';
+import { buildTravelSummary } from '../src/lib/travel.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sectionIds = new Set(['top', 'profile', 'projects', 'history', 'articles', 'links', 'mutual-links']);
@@ -220,6 +223,67 @@ describe('翻訳（src/i18n）のチェック', () => {
       const source = readFileSync(join(root, 'src/pages', path, 'index.astro'), 'utf8');
       assert.match(source, new RegExp(`<HomePage lang="${code}" />`), `src/pages${path}index.astro の lang が ${code} ではありません`);
     }
+  });
+
+  it('各言語の足跡マップ（src/pages/*/travel.astro）があり、その言語を指定している', () => {
+    for (const { code, path } of languages) {
+      const source = readFileSync(join(root, 'src/pages', path, 'travel.astro'), 'utf8');
+      assert.match(source, new RegExp(`<TravelPage lang="${code}" />`), `src/pages${path}travel.astro の lang が ${code} ではありません`);
+    }
+  });
+
+  it('足跡マップ: 日韓 64 エリアの座標が重複せず、旅の記録の地域 ID と 3 言語の文言がそろっている', () => {
+    assert.equal(regions.filter((r) => r.country === 'jp').length, 47, '日本の都道府県は 47 件にしてください');
+    assert.equal(regions.filter((r) => r.country === 'kr').length, 17, '韓国の広域自治体は 17 件にしてください');
+
+    const cells = new Set();
+    for (const r of regions) {
+      for (const code of ['ja', 'en', 'ko']) {
+        assert.ok(r.short[code]?.trim() && r.name[code]?.trim(), `${r.id}: ${code} の名前が空です`);
+      }
+      for (let dy = 0; dy < (r.h ?? 1); dy++) {
+        for (let dx = 0; dx < (r.w ?? 1); dx++) {
+          const cx = r.x + dx;
+          const cy = r.y + dy;
+          assert.ok(cx >= 0 && cx < MAP_GRID.cols && cy >= 0 && cy < MAP_GRID.rows, `${r.id}: 座標がグリッド外です`);
+          const key = `${cx},${cy}`;
+          assert.ok(!cells.has(key), `座標 ${key} が重複しています（${r.id}）`);
+          cells.add(key);
+        }
+      }
+    }
+
+    for (const [regionId, level] of Object.entries(regionLevels)) {
+      assert.ok(regionById.has(regionId), `travel.js: 不明な地域 ID (${regionId})`);
+      assert.ok(Number.isInteger(level) && level >= 0 && level <= 5, `travel.js: ${regionId} のレベルは 0〜5 の整数にしてください`);
+    }
+
+    for (const entry of regionNotes) {
+      assert.ok(regionById.has(entry.region), `travel.js: 不明な地域 ID (${entry.region})`);
+      for (const code of ['ja', 'en', 'ko']) {
+        assert.ok(entry.city[code]?.trim() && entry.note[code]?.trim(), `${entry.region}: ${code} の文言が空です`);
+      }
+    }
+
+    const tripIds = new Set();
+    for (const trip of trips) {
+      assert.ok(trip.id && !tripIds.has(trip.id), `travel.js: trip id が重複しています (${trip.id})`);
+      tripIds.add(trip.id);
+      assert.ok(trip.stops.length >= 2, `${trip.id}: stops は 2 箇所以上にしてください`);
+      for (const code of ['ja', 'en', 'ko']) {
+        assert.ok(trip.title[code]?.trim() && trip.summary[code]?.trim(), `${trip.id}: ${code} のタイトル・概要が空です`);
+      }
+      for (const stop of trip.stops) {
+        assert.ok(regionById.has(stop.region), `${trip.id}: 不明な地域 ID (${stop.region})`);
+        for (const code of ['ja', 'en', 'ko']) {
+          assert.ok(stop.name[code]?.trim(), `${trip.id}/${stop.region}: ${code} の都市名が空です`);
+        }
+      }
+    }
+
+    const { stats } = buildTravelSummary();
+    assert.equal(stats.japanScore, 104, '日本の経県値合計が 104 点と一致しません');
+    assert.ok(stats.japanVisited > 0 && stats.koreaVisited > 0 && stats.tripCount === trips.length);
   });
 
   it('韓国語フォント: 韓国語の文言に必要な文字だけに絞られている', async () => {

@@ -15,6 +15,7 @@ Astro と Tailwind CSS で作った 1 ページの静的サイトで、Cloudflar
 | プロフィール・技術スタック・連絡先 | `src/data/profile.js`。`sameAs` は検索エンジンに「同じ人のアカウント」と伝える一覧で、ページには表示しない（下の「検索エンジン向けの情報」） |
 | 作ったもの | `src/data/projects.js` |
 | これまでの記録 | `src/data/history.js` |
+| 足跡マップ（訪れた場所・旅のルート） | `src/data/travel.js`（日本・韓国の地図座標は `src/data/travelMap.js`）。`/travel/`・`/en/travel/`・`/ko/travel/` で公開 |
 | GitHub のコントリビューション（草） | ビルド時に GitHub から自動で取得して SVG で描画（`src/lib/githubContributions.js`）。取得に失敗したら外部画像（`ghchart.rshah.org`） |
 | GitHub の使用言語 | ビルド時に公開リポジトリから自動で集計（`src/lib/githubLanguages.js`）。CSS・HTML などは除く。取得に失敗したら `src/data/githubLanguages.js` の予備の値 |
 | 作ったものの詳細のスター数・最新コミット | ビルド時に各リポジトリから自動で取得（`src/lib/githubRepos.js`）。取得に失敗したら出さない |

@@ -15,6 +15,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import subsetFont from 'subset-font';
 
+import { regionNotes, trips } from '../data/travel.js';
+import { regions } from '../data/travelMap.js';
 import { translationEntries } from '../i18n/index.js';
 import { ui } from '../i18n/ui.js';
 
@@ -23,7 +25,12 @@ const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힯]/g;
 
 /** 韓国語の文言に出てくるハングル（重複なし） */
 export function koreanCharacters() {
-  const text = JSON.stringify(ui.ko) + translationEntries.map((entry) => entry.ko).join('');
+  const travelText = [
+    ...regions.flatMap((r) => [r.short.ko, r.name.ko]),
+    ...regionNotes.flatMap((entry) => [entry.city.ko, entry.note.ko]),
+    ...trips.flatMap((trip) => [trip.title.ko, trip.shortTitle?.ko ?? '', trip.summary.ko, ...trip.stops.map((stop) => stop.name.ko)]),
+  ].join('');
+  const text = JSON.stringify(ui.ko) + translationEntries.map((entry) => entry.ko).join('') + travelText;
   return [...new Set(text.match(HANGUL) ?? [])].sort().join('');
 }
 

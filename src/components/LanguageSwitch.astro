@@ -1,8 +1,9 @@
 ---
 // ヘッダーの言語の切り替え（JA / EN / KO）。切符の発券情報と同じく「/」で区切り、今の言語に下線を引く。
-// current は今開いているページの言語。404 ページのように、どの言語のトップページでもないときは渡さない
+// current は今開いているページの言語。404 ページのように別言語版がないときは渡さない。
+// pagePath を渡すと、同じサブページ（例: travel/）のまま言語を切り替える
 import { languages } from '../i18n/languages.js';
-const { label, current } = Astro.props;
+const { label, current, pagePath = '' } = Astro.props;
 ---
 
 <nav class="lang-switch" aria-label={label}>
@@ -10,7 +11,7 @@ const { label, current } = Astro.props;
     <Fragment>
       {i > 0 && <span aria-hidden="true">/</span>}
       <a
-        href={language.path}
+        href={`${language.path}${pagePath}`}
         hreflang={language.code}
         lang={language.code}
         title={language.name}

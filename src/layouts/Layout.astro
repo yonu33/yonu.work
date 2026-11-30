@@ -12,12 +12,12 @@ import { profile } from '../data/profile.js';
 import { useLanguage } from '../i18n/index.js';
 import { fallbackLanguage, languageOf, languages } from '../i18n/languages.js';
 import { getKoreanFont } from '../lib/koreanFont.js';
-const { title, lang = 'ja' } = Astro.props;
+const { title, description, lang = 'ja', pagePath = '' } = Astro.props;
 const { language, t } = useLanguage(lang);
 
 const siteName = "yonu.work";
 // 検索結果や SNS で共有したときに表示される説明文
-const siteDescription = t.siteDescription;
+const siteDescription = description || t.siteDescription;
 // リンクを貼ったときの画像（1200×630）。作り直すときは `npm run og`（scripts/og/og.html を撮影する）
 const ogImage = new URL('/og.png', Astro.site ?? 'https://yonu.work').href;
 const ogImageAlt = t.ogImageAlt;
@@ -60,9 +60,11 @@ const dockItems = [
 
 // 左右の目次・右サイドの「次のセクション」・下部ナビは、各言語のトップページでだけ出す
 const is404 = title === '404';
-const isHome = !is404;
+const isHome = !is404 && !pagePath;
+const hasAlternates = !is404;
 const absoluteUrl = (path) => new URL(path, Astro.site ?? 'https://yonu.work').href;
-const canonicalUrl = absoluteUrl(isHome ? language.path : Astro.url.pathname);
+const pathFor = (langPath) => `${langPath}${pagePath}`;
+const canonicalUrl = absoluteUrl(hasAlternates ? pathFor(language.path) : Astro.url.pathname);
 
 // 韓国語版だけで使うハングルのドット文字（Galmuri14）。ハングル以外は DotGothic16 のまま。
 // DotGothic16 は 1 文字が 16 ドット、Galmuri14 は 15 ドットなので、15/16 に縮めてドットの大きさと文字の高さをそろえる
@@ -118,12 +120,12 @@ const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
     <meta name="description" content={siteDescription} />
     {is404 ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
     {/* 同じページの別言語版を検索エンジンに伝える。x-default は、どの言語にも当てはまらない人に勧めるページ */}
-    {isHome && languages.map(({ code, path }) => <link rel="alternate" hreflang={code} href={absoluteUrl(path)} />)}
-    {isHome && <link rel="alternate" hreflang="x-default" href={absoluteUrl(languageOf(fallbackLanguage).path)} />}
+    {hasAlternates && languages.map(({ code, path }) => <link rel="alternate" hreflang={code} href={absoluteUrl(pathFor(path))} />)}
+    {hasAlternates && <link rel="alternate" hreflang="x-default" href={absoluteUrl(pathFor(languageOf(fallbackLanguage).path))} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:locale" content={language.locale} />
-    {isHome && languages.filter(({ code }) => code !== language.code).map(({ locale }) => (
+    {hasAlternates && languages.filter(({ code }) => code !== language.code).map(({ locale }) => (
       <meta property="og:locale:alternate" content={locale} />
     ))}
     <meta property="og:url" content={canonicalUrl} />
@@ -195,7 +197,7 @@ const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
         </a>
         <div class="flex items-center">
           <StationClock label={t.clock} />
-          <LanguageSwitch label={t.language} current={isHome ? language.code : undefined} />
+          <LanguageSwitch label={t.language} current={hasAlternates ? language.code : undefined} pagePath={pagePath} />
           <ThemeIcon label={t.toggleTheme} />
         </div>
       </div>

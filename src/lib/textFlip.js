@@ -78,6 +78,7 @@ const TARGET_GROUPS = [
   { selector: '#history .marsu-row .history-type', mode: 'element' },
   { selector: '#history .marsu-row > a, #history .marsu-row > span:last-child', mode: 'element' },
   { selector: '#history-toggle', mode: 'element' },
+  { selector: '#history a[href$="travel/"]', mode: 'element' },
   { selector: '#articles h3', mode: 'element' },
   { selector: '.articles-more > span', mode: 'element' },
   { selector: '.articles-more a:last-child', mode: 'element' },
