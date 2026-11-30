@@ -1,0 +1,68 @@
+---
+// ヘッダーの言語の切り替え（JA / EN / KO）。切符の発券情報と同じく「/」で区切り、今の言語に下線を引く。
+// current は今開いているページの言語。404 ページのように、どの言語のトップページでもないときは渡さない
+import { languages } from '../i18n/languages.js';
+const { label, current } = Astro.props;
+---
+
+<nav class="lang-switch" aria-label={label}>
+  {languages.map((language, i) => (
+    <Fragment>
+      {i > 0 && <span aria-hidden="true">/</span>}
+      <a
+        href={language.path}
+        hreflang={language.code}
+        lang={language.code}
+        title={language.name}
+        aria-label={`${language.label} ${language.name}`}
+        aria-current={language.code === current ? 'page' : undefined}
+        data-language-link
+      >{language.label}</a>
+    </Fragment>
+  ))}
+</nav>
+
+<script is:inline>
+  // 見ていたセクションのまま切り替わるよう、リンクの行き先に今のセクションの #id を付ける（先頭にいるときは付けない）
+  document.querySelectorAll('[data-language-link]').forEach(link => {
+    link.addEventListener('click', () => {
+      const section = document.querySelector('[data-toc-id][aria-current]')?.dataset.tocId;
+      link.hash = section && section !== 'top' ? section : '';
+    });
+  });
+</script>
+
+<style>
+  .lang-switch {
+    display: flex;
+    align-items: center;
+    margin-right: .625rem;
+    color: var(--text-muted);
+    font-size: .85rem;
+  }
+
+  .lang-switch a {
+    display: grid;
+    place-items: center;
+    min-width: 28px;
+    height: 36px;
+    color: inherit;
+    transition: color .2s;
+  }
+
+  .lang-switch a:hover,
+  .lang-switch a[aria-current] {
+    color: var(--accent-strong);
+  }
+
+  .lang-switch a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  @media print {
+    .lang-switch {
+      display: none;
+    }
+  }
+</style>

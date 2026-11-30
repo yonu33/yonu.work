@@ -1,6 +1,8 @@
 // 検索エンジン向けのサイトマップ（ビルドで dist/sitemap.xml になる）
-// ページを増やしたら paths に追加する。サイトの URL は astro.config.mjs の site を使う。
-const paths = ['/'];
+// 各言語のトップページを載せる。ほかのページを増やしたら paths に追加する。サイトの URL は astro.config.mjs の site を使う。
+import { languages } from '../i18n/languages.js';
+
+const paths = languages.map((language) => language.path);
 
 export function GET({ site }) {
   // ビルドした日（日本時間）を更新日にする

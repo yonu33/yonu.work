@@ -4,9 +4,11 @@ yonu のポートフォリオサイト（https://yonu.work/ ）です。作っ�
 
 Astro と Tailwind CSS で作った 1 ページの静的サイトで、Cloudflare Pages で公開しています。
 
+日本語（`/`）のほかに、英語版（`/en/`）と韓国語版（`/ko/`）があります。
+
 ## 内容の更新
 
-ほとんどの内容は `src/data/` のファイルを書き換えるだけで更新できます。
+ほとんどの内容は `src/data/` のファイルを書き換えるだけで更新できます。プロフィール・作ったもの・記録の種類の日本語を変えたときは、翻訳も直します（下の「翻訳」）。
 
 | 変えたいもの | ファイル |
 | --- | --- |
@@ -20,7 +22,7 @@ Astro と Tailwind CSS で作った 1 ページの静的サイトで、Cloudflar
 | 相互リンク | `src/data/mutualLinks.js`。サイト名・紹介文・アイコンはビルド時に各サイトから自動で取得し、取れなければ `siteName` / `description` を使う（`src/lib/mutualLinks.js`）。アイコンは相手の画像への直リンクで、他の人の画像のコピーはリポジトリに置かない |
 | このサイトへのリンク（相互リンクしてくれる人向けの情報） | `src/components/MutualLinks.astro` |
 | トップのチケット（SNS リンク・発券情報） | `src/components/Hero.astro` |
-| サイトの説明文（検索結果や SNS で共有したときに出る文） | `src/layouts/Layout.astro` |
+| 見出し・ボタンなどの文言と、サイトの説明文（検索結果や SNS で共有したときに出る文） | `src/i18n/ui.js` |
 | フッター（切符の半券。最終更新日は最新の Git コミット日が自動で入る） | `src/components/Footer.astro` |
 
 ### 作ったもの（`projects.js`）
@@ -38,7 +40,7 @@ Astro と Tailwind CSS で作った 1 ページの静的サイトで、Cloudflar
 
 ### これまでの記録（`history.js`）
 
-古い順に書きます。サイトでは新しい順に並び、年ごとに見出しが入ります。最初に表示するのは新しい 5 件だけで、それより古いものは「過去の履歴をすべて表示」で開きます（件数は `src/pages/index.astro` の `VISIBLE_HISTORY`）。
+古い順に書きます。サイトでは新しい順に並び、年ごとに見出しが入ります。最初に表示するのは新しい 5 件だけで、それより古いものは「過去の履歴をすべて表示」で開きます（件数は `src/components/HomePage.astro` の `VISIBLE_HISTORY`）。
 
 各記録には `type`（種類）を必ず入れます。年表の上の絞り込みボタンと、各記録のラベルに使います。入れ忘れたり綴りを間違えたりするとビルドが止まり、どの日付の記録かが表示されます。
 
@@ -55,7 +57,25 @@ Astro と Tailwind CSS で作った 1 ページの静的サイトで、Cloudflar
 | `study` | 学業・資格 |
 | `hobby` | 旅・趣味 |
 
-種類を増やしたり名前を変えたりするときは、`history.js` の先頭の `historyTypes` を書き換えます（ボタンはこの順に並びます）。
+種類を増やしたり名前を変えたりするときは、`history.js` の先頭の `historyTypes` を書き換えます（ボタンはこの順に並びます）。表示名を変えたら、翻訳も直します。
+
+### 翻訳（日本語・英語・韓国語）
+
+| ファイル | 内容 |
+| --- | --- |
+| `src/i18n/content.js` | プロフィール・作ったもの・記録の種類の翻訳。日本語・英語・韓国語を 1 組ずつ並べる |
+| `src/i18n/ui.js` | 見出し・ボタン・読み上げ用の説明など。3 つの言語で同じ項目をそろえる |
+| `src/i18n/languages.js` | 言語の一覧（ヘッダーの `JA / EN / KO`、サイトマップ、検索エンジン向けの hreflang に使う） |
+
+年表の本文・記事・相互リンクの紹介文は翻訳せず、元の言語のまま載せます。年表に記録を足すときは、翻訳はいりません。
+
+`src/data/` の日本語を変えたり作品を足したりしたときは、`content.js` にも同じ日本語（`ja`）と、その英語（`en`）・韓国語（`ko`）を書きます。
+
+- `ja` は、`src/data/` の日本語と 1 文字も違わないように書きます。
+- 一致する翻訳がない文は、英語版と韓国語版でも日本語のまま表示します（古い翻訳が残らないようにするため。ビルドは止まりません）。
+- 翻訳し忘れや、使われなくなった翻訳があると、`npm test` が失敗して、どの文かを表示します。
+
+ハングルは DotGothic16 にないので、韓国語版だけドット文字フォントの [Galmuri14](https://github.com/quiple/galmuri)（SIL Open Font License 1.1）を使います。元のフォント（`src/assets/fonts/`）は約 550KB ありますが、ビルドのたびに `src/i18n/` の韓国語で使う文字だけに自動で絞ります（約 10KB。`src/lib/koreanFont.js`）。日本語版と英語版では読み込みません。
 
 ### 記事一覧
 
@@ -77,7 +97,7 @@ Node.js 22.12 以上が必要です。
 ```sh
 npm install
 npm run dev       # 開発サーバー（http://localhost:4321）
-npm test          # データの整合性と RSS・HTML 読み取りのテスト
+npm test          # データと翻訳の整合性、RSS・HTML 読み取りのテスト
 npm run build     # dist/ に静的ビルド
 npm run preview   # ビルド結果をローカルで確認
 npm run og        # リンクを貼ったときの画像（public/og.png）を作り直す
@@ -96,10 +116,10 @@ npm run cards     # 作ったもののプレビュー画像（public/projects/*.
 
 | ファイル | 内容 |
 | --- | --- |
-| `public/_headers` | セキュリティ関連のヘッダーと、`/_astro/` 以下（CSS・JS）の長期キャッシュ |
+| `public/_headers` | セキュリティ関連のヘッダーと、`/_astro/`（CSS・JS など）と `/fonts/`（韓国語版のフォント）の長期キャッシュ |
 | `public/_redirects` | 以前の構成のページ（`/top`・`/about`・`/projects`）を、トップページの該当セクションへ転送する |
 | `public/robots.txt` | 検索エンジン向けの設定 |
-| `src/pages/sitemap.xml.js` | `sitemap.xml` をビルド時に作る。ページを増やしたら `paths` に追加する |
+| `src/pages/sitemap.xml.js` | `sitemap.xml` をビルド時に作る。各言語のトップページは自動で入る。ほかのページを増やしたら `paths` に追加する |
 | `src/pages/404.astro` | 存在しない URL のときのページ |
 
 アクセス解析は Cloudflare Web Analytics を使っています（ダッシュボードで設定。コードの変更は不要）。
@@ -122,7 +142,7 @@ GitHub からの取得（使用言語・リポジトリの情報）は、トー�
 | --- | --- |
 | `functions/api/visits.js` | Cloudflare Pages Functions の API。`GET /api/visits` で数を返し、`POST` で 1 増やす（POST は yonu.work からだけ受け付ける） |
 | `db/schema.sql` | 数を入れる表。D1 データベース `yonu-work-counter`（yonu33 のアカウント）に入っている |
-| `src/components/Footer.astro` | 表示。トップページを開いたときに、同じブラウザからは 1 日 1 回だけ数える（ブラウザには数えた日付だけを残す） |
+| `src/components/Footer.astro` | 表示。各言語のトップページを開いたときに、同じブラウザからは 1 日 1 回だけ数える（言語を切り替えても増えない。ブラウザには数えた日付だけを残す） |
 
 Pages の設定（Settings → Bindings）で、D1 データベース `yonu-work-counter` を変数名 `DB` でつないでいます。つながっていないときや数が取れないときは、番号を出さないだけでページは普通に表示されます。
 
@@ -138,7 +158,9 @@ npx wrangler d1 execute yonu-work-counter --remote --command "UPDATE counters SE
 
 ### 検索エンジン向けの情報
 
-トップページの `<head>` に、構造化データ（JSON-LD）を入れています（`src/layouts/Layout.astro`）。ページには表示されません。
+各言語のトップページの `<head>` に、別の言語版の URL（hreflang）を入れています。どの言語にも当てはまらない人には英語版を勧めます（`src/i18n/languages.js` の `fallbackLanguage`）。
+
+また、日本語版のトップページの `<head>` に、構造化データ（JSON-LD）を入れています（`src/layouts/Layout.astro`）。ページには表示されません。
 
 - `WebSite`：検索結果に出すサイト名（`yonu.work`）と説明文
 - `Person`：このサイトの持ち主（名前・アイコン・所属）と、同じ人のほかのアカウント（`src/data/profile.js` の `sameAs`）
@@ -149,13 +171,14 @@ SNS やブログを増やしたら `sameAs` に URL を足します。公開後�
 
 ```
 src/
-  pages/        トップ（index.astro）、404、sitemap.xml
+  pages/        各言語のトップ（index.astro・en/・ko/）、404、sitemap.xml、韓国語版のフォント
   layouts/      ページ共通の枠（ヘッダー、左右の目次、スマホの下部ナビ、<head>）
-  components/   トップのチケット、記事、相互リンク、フッター、テーマ切り替え
+  components/   トップページの中身（HomePage.astro。全言語で共通）、チケット、記事、相互リンク、フッター、言語とテーマの切り替え
+  i18n/         翻訳と、言語の一覧
   data/         サイトの内容（プロフィール・作ったもの・記録・相互リンク・記事などの予備の値）
-  lib/          ビルド時の取得（記事一覧、GitHub の使用言語とリポジトリの情報、相互リンクのサイト名・紹介文・アイコン）
+  lib/          ビルド時の取得（記事一覧、GitHub の使用言語とリポジトリの情報、相互リンクのサイト名・紹介文・アイコン）と、韓国語版のフォント作り
   styles/       見た目（末尾の「文字サイズの底上げ」で文字の大きさをまとめて調整）
-  assets/icons/ SNS のアイコン
+  assets/       SNS のアイコン（icons/）、韓国語版のフォントとライセンス（fonts/）
 functions/      Cloudflare Pages Functions（アクセスカウンターの API）
 db/             アクセスカウンター用の D1 データベースの表の定義
 public/         そのまま配信するファイル（アイコン画像、OGP 画像、_headers、_redirects、robots.txt）

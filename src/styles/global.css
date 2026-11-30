@@ -1025,6 +1025,34 @@ body * {
   font-family: "DotGothic16", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif !important;
 }
 
+/* ---------- 英語版・韓国語版 ---------- */
+/* 韓国語版は、DotGothic16 にないハングルだけ Galmuri14 で表示する（@font-face は Layout.astro） */
+html[lang="ko"] body * {
+  font-family: "DotGothic16", "Galmuri14", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important;
+}
+
+/* 韓国語は単語の途中で改行しない。日本語のまま載せているところは、今までどおり文字の間で改行する */
+html[lang="ko"] body {
+  word-break: keep-all;
+}
+
+/* 区切りのない長い文（まだ訳していない日本語など）は、はみ出さないように途中で改行する */
+html[lang="ko"] :is(p, dd) {
+  overflow-wrap: anywhere;
+}
+
+html[lang="ko"] [lang="ja"] {
+  word-break: normal;
+}
+
+/* 日本語のまま載せているセクションの見出しに添える「(in Japanese)」など */
+.section-note {
+  display: inline-block;
+  margin-left: .6rem;
+  color: var(--text-muted);
+  font-size: .8rem;
+}
+
 /* ---------- 作ったもののカード：公開中ラベル・技術タグ（GitHub・解説記事へのリンクは詳細のポップアップ内） ---------- */
 .project-live {
   padding: 0 .4rem;
@@ -1262,6 +1290,13 @@ body * {
   white-space: nowrap;
 }
 
+/* 英語は種類の名前が長いので、ラベルの列を広げる */
+@media (min-width: 768px) {
+  .has-long-types .marsu-row {
+    grid-template-columns: 9.5rem 7.25rem 1fr;
+  }
+}
+
 /* 行や年の見出しは hidden 属性で隠す（grid などの display 指定より優先させる） */
 .mars-timetable > [hidden] {
   display: none !important;
@@ -1467,7 +1502,7 @@ body * {
 
 /* トップのチケット */
 .ticket-photo span { font-size: .75rem; letter-spacing: .06em; }   /* 旅好きな学生エンジニア */
-.ticket-caption { word-break: keep-all; overflow-wrap: normal; }
+.ticket-caption { word-break: keep-all; overflow-wrap: normal; text-align: center; }
 .ticket-bio { font-size: .95rem; }                                   /* 会津大学… */
 .ticket-role { font-size: .8rem; line-height: 1.6; }                 /* GDGoC Aizu Organizer / … */
 

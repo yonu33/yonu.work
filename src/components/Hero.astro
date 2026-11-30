@@ -1,5 +1,6 @@
 ---
 import { profile } from '../data/profile.js';
+import { format, splitCaption, useLanguage } from '../i18n/index.js';
 import githubSvg from '../assets/icons/github.svg?raw';
 import xSvg from '../assets/icons/x.svg?raw';
 import qiitaSvg from '../assets/icons/qiita.svg?raw';
@@ -8,6 +9,10 @@ import noteSvg from '../assets/icons/note.svg?raw';
 // はてなブログの公式の小アイコンは Simple Icons にないので、ペンの形のアイコン（MDI fountain-pen-tip）で代用
 import hatenaBlogSvg from '../assets/icons/hatenablog.svg?raw';
 import discordSvg from '../assets/icons/discord.svg?raw';
+
+const { lang } = Astro.props;
+const { t, tr } = useLanguage(lang);
+const captionParts = splitCaption(t.caption);
 
 // 切符の発券情報。仙台発・会津経由で、行き先は TBD（To Be Determined＝未定）。
 // 乗車券の「経由」と同じく、発 → 経由 → 着 の順に並べる。
@@ -22,9 +27,9 @@ const avatarSrc = `${profile.avatar}${profile.avatar.includes('?') ? '&' : '?'}s
 <header class="ticket-hero mb-12 md:mb-16">
   <div class="ticket-main">
     <div class="ticket-photo">
-      {/* 狭い画面では「旅好きな／学生エンジニア」の位置でだけ改行する（<wbr> と word-break: keep-all） */}
-      <span class="ticket-caption">旅好きな<wbr />学生エンジニア</span>
-      <img src={avatarSrc} alt={`${profile.name}のアイコン`} width="118" height="118" fetchpriority="high" decoding="async" />
+      {/* 日本語は <wbr> と word-break: keep-all で、「旅好きな／学生エンジニア」の位置でだけ改行する */}
+      <span class="ticket-caption">{captionParts.map((part, i) => <Fragment>{i > 0 && <wbr />}{part}</Fragment>)}</span>
+      <img src={avatarSrc} alt={format(t.avatarAlt, { name: profile.name })} width="118" height="118" fetchpriority="high" decoding="async" />
     </div>
     <div class="ticket-name">
       <p class="ticket-meta-line">
@@ -38,20 +43,20 @@ const avatarSrc = `${profile.avatar}${profile.avatar.includes('?') ? '&' : '?'}s
         <div class="ticket-stamp" aria-hidden="true">
           <span class="ticket-stamp-top">YONU.WORK</span>
           <span class="ticket-stamp-date" data-ticket-stamp-date>{initialStampDate}</span>
-          <span class="ticket-stamp-sub">入鋏済</span>
+          <span class="ticket-stamp-sub">{t.stamp}</span>
         </div>
       </div>
-      <p class="ticket-bio">{profile.bio}</p>
+      <p class="ticket-bio">{tr(profile.bio)}</p>
       <p class="ticket-role">{profile.role}</p>
     </div>
   </div>
-  <nav class="ticket-socials" aria-label="SNSリンク">
+  <nav class="ticket-socials" aria-label={t.socialLinks}>
     <a href="https://github.com/yonu33" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub"><Fragment set:html={githubSvg} /></a>
     <a href="https://x.com/i/user/1898003250068262912" target="_blank" rel="noopener noreferrer" title="X" aria-label="X"><Fragment set:html={xSvg} /></a>
     <a href="https://qiita.com/yonu" target="_blank" rel="noopener noreferrer" title="Qiita" aria-label="Qiita"><Fragment set:html={qiitaSvg} /></a>
     <a href="https://zenn.dev/yonu" target="_blank" rel="noopener noreferrer" title="Zenn" aria-label="Zenn"><Fragment set:html={zennSvg} /></a>
     <a href="https://note.com/yonu33" target="_blank" rel="noopener noreferrer" title="note" aria-label="note"><Fragment set:html={noteSvg} /></a>
-    <a href="https://yonu.hatenablog.jp/" target="_blank" rel="noopener noreferrer" title="はてなブログ" aria-label="はてなブログ"><Fragment set:html={hatenaBlogSvg} /></a>
+    <a href="https://yonu.hatenablog.jp/" target="_blank" rel="noopener noreferrer" title={t.hatenaBlog} aria-label={t.hatenaBlog}><Fragment set:html={hatenaBlogSvg} /></a>
     <a href="https://discord.com/invite/9ZCgqNzqF7" target="_blank" rel="noopener noreferrer" title="Discord" aria-label="Discord"><Fragment set:html={discordSvg} /></a>
   </nav>
 </header>
