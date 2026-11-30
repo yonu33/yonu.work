@@ -27,9 +27,9 @@ export const content = [
   },
   { ja: 'サークル', en: 'Clubs', ko: '동아리' },
   {
-    ja: 'カンフー部、DMC、アニメ研究会、Zli 等',
-    en: 'Kung Fu Club, DMC, Anime Club, Zli, and others',
-    ko: '쿵후부, DMC, 애니메이션 연구회, Zli 등',
+    ja: 'カンフー部、DMC（DJ）、アニメ研究会、Zli 等',
+    en: 'Kung Fu Club, DMC (DJ), Anime Club, Zli, and others',
+    ko: '쿵후부, DMC(DJ), 애니메이션 연구회, Zli 등',
   },
   { ja: '趣味', en: 'Hobbies', ko: '취미' },
   { ja: '旅行、音楽、韓国語', en: 'Travel, music, Korean', ko: '여행, 음악, 한국어' },
