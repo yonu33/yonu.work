@@ -9,6 +9,8 @@ import Footer from './Footer.astro';
 import { useLanguage } from '../i18n/index.js';
 import {
   buildTravelSummary,
+  CELL,
+  GAP,
   MAP_HEIGHT,
   MAP_WIDTH,
   viewBoxFor,
@@ -78,6 +80,7 @@ const clientPayload = JSON.stringify({
   regions: regionDetails,
   trips: tripDetails,
   views: mapViews,
+  tile: CELL - GAP,
   labels: {
     levels: [
       t.travelLevel0Desc,
@@ -214,8 +217,9 @@ const clientPayload = JSON.stringify({
             </g>
           ))}
         </svg>
-        {/* 再生ボタンを押すと、選んだ旅の線に沿って猫が進む。ドットがくずれないように、SVG の中ではなく上に重ねて 32px で描く */}
-        <div class="travel-cat" data-walk-cat hidden><CatArt size={32} /></div>
+        {/* 再生ボタンを押すと、選んだ旅の線に沿って猫が進む。ドットがくずれないように、SVG の中ではなく上に重ねて描く
+            （大きさは、マスに合わせてスクリプトで決める） */}
+        <div class="travel-cat" data-walk-cat hidden><CatArt /></div>
         <button type="button" class="travel-play" data-walk-play hidden>{t.travelPlay}</button>
       </div>
 
@@ -293,6 +297,8 @@ const clientPayload = JSON.stringify({
 
   <script type="application/json" id="travel-data" set:html={clientPayload} />
   <script>
+    import { walkingCatSize } from '../lib/walkingCat.js';
+
     type RegionDetail = {
       name: string;
       country: string;
@@ -317,6 +323,7 @@ const clientPayload = JSON.stringify({
       regions: Record<string, RegionDetail>;
       trips: Record<string, TripDetail>;
       views: Record<string, string>;
+      tile: number;
       labels: {
         levels: string[];
         showOnMap: string;
@@ -356,15 +363,24 @@ const clientPayload = JSON.stringify({
       let catFrame = 0;
       let catAt: [number, number] | null = null;
 
-      const placeCat = (x: number, y: number, hop = 0) => {
+      // 猫の足元の中央を、地図の (x, y) に置く。hopping のときは 1 ドット分だけ跳ねる
+      const placeCat = (x: number, y: number, hopping = false) => {
         catAt = [x, y];
         const matrix = (svg as unknown as SVGSVGElement).getScreenCTM();
         if (!matrix) return;
+        const ratio = window.devicePixelRatio;
+        const size = walkingCatSize(payload.tile * matrix.a, ratio);
         const point = new DOMPoint(x, y).matrixTransform(matrix);
         const box = frame.getBoundingClientRect();
-        // ドットがくずれないように、1px 単位にそろえて置く
-        const left = Math.round(point.x - box.left - frame.clientLeft);
-        const top = Math.round(point.y - box.top - frame.clientTop) - hop;
+        // ドットがくずれないように、地図の枠からの距離を、画面の 1 ピクセル単位にそろえる
+        // （枠そのものはブラウザーがピクセルに合わせて描くので、画面全体を基準にするとずれる）
+        const snap = (value: number) => Math.round(value * ratio) / ratio;
+        const left = snap(point.x - size / 2 - box.left - frame.clientLeft);
+        const top = snap(point.y - size - box.top - frame.clientTop) - (hopping ? size / 16 : 0);
+        // ブラウザーは大きさを 1/64 ピクセル単位で切り捨てるので、切り捨てられても size になるように少しだけ足す
+        const cssSize = `${size + 1 / 128 / ratio}px`;
+        cat.style.width = cssSize;
+        cat.style.height = cssSize;
         cat.style.transform = `translate(${left}px, ${top}px)`;
       };
 
@@ -404,8 +420,8 @@ const clientPayload = JSON.stringify({
             if (rest < ms + CAT_PAUSE) {
               const moving = elapsed > 0 && rest < ms;
               const progress = rest >= ms ? 1 : jump ? 0 : rest / ms;
-              const hop = moving && !jump && Math.floor(rest / 160) % 2 === 1 ? 2 : 0;
-              placeCat(from[0] + (to[0] - from[0]) * progress, from[1] + (to[1] - from[1]) * progress, hop);
+              const hopping = moving && !jump && Math.floor(rest / 160) % 2 === 1;
+              placeCat(from[0] + (to[0] - from[0]) * progress, from[1] + (to[1] - from[1]) * progress, hopping);
               catFrame = requestAnimationFrame(step);
               return;
             }
@@ -735,12 +751,18 @@ const clientPayload = JSON.stringify({
     overflow: hidden;
   }
 
-  /* 猫の足元の中央が、線の上に来る */
   .travel-cat {
     position: absolute;
-    top: -32px;
-    left: -16px;
+    top: 0;
+    left: 0;
     pointer-events: none;
+  }
+
+  .travel-cat :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible; /* 表示倍率によって、端の 1 ピクセルが切れるのを防ぐ */
   }
 
   .travel-play {
