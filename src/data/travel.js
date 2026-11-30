@@ -233,9 +233,12 @@ export const trips = [
     },
     stops: [
       { region: 'kr-seoul', name: { ja: 'ソウル', en: 'Seoul', ko: '서울' } },
-      { region: 'kr-gyeonggi', name: { ja: '金浦・坡州', en: 'Gimpo / Paju', ko: '김포·파주' } },
+      { region: 'kr-gyeonggi', name: { ja: '金浦', en: 'Gimpo', ko: '김포' } },
+      { region: 'kr-gyeonggi', name: { ja: '坡州', en: 'Paju', ko: '파주' } },
+      { region: 'kr-seoul', name: { ja: 'ソウル', en: 'Seoul', ko: '서울' } },
       { region: 'kr-busan', name: { ja: '釜山', en: 'Busan', ko: '부산' } },
       { region: 'kr-gyeonggi', name: { ja: '東灘', en: 'Dongtan', ko: '동탄' } },
+      { region: 'kr-seoul', name: { ja: 'ソウル', en: 'Seoul', ko: '서울' } },
       { region: 'kr-incheon', name: { ja: '仁川', en: 'Incheon', ko: '인천' } },
     ],
   },
