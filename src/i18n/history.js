@@ -94,7 +94,7 @@ export const historyTexts = [
   {
     // 韓国語はナムウィキの表記
     ja: '青春18きっぷで会津若松→別府→仙台を5日間で走破（滞在地：姫路・博多・別府・八幡浜・浜松）',
-    en: 'Traveled from Aizuwakamatsu to Beppu and on to Sendai in 5 days with the Seishun 18 Ticket ([[青春18きっぷ]]), staying in Himeji, Hakata, Beppu, Yawatahama, and Hamamatsu',
+    en: 'Traveled from Aizuwakamatsu to Beppu and on to Sendai in 5 days with the Seishun 18 Ticket ([[青春18きっぷ]]), stopping in Himeji, Hakata, Beppu, Yawatahama, and Hamamatsu',
     ko: '청춘 18 티켓으로 아이즈와카마츠→벳푸→센다이를 5일 만에 완주(머문 곳: 히메지·하카타·벳푸·야와타하마·하마마츠)',
   },
   {
