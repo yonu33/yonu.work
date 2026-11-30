@@ -194,16 +194,16 @@ const clientPayload = JSON.stringify({
           </g>
 
           {/* 旅ごとのルート線＆経由地番号マーカー（選択した旅だけ表示する） */}
-          {tripRoutes.map(({ trip, points, line }) => (
+          {tripRoutes.map(({ trip, pins, line }) => (
             <g class="travel-route-layer" data-route-layer={trip.id} hidden>
               <path d={line} class="travel-route-line-bg" />
               <path d={line} class="travel-route-line" />
-              {points.map((point) => (
+              {pins.map((pin) => (
                 <Fragment>
-                  <circle cx={point.cx} cy={point.lineY} r="3" class="travel-stop-dot" />
-                  <g class="travel-stop-pin" transform={`translate(${point.pinX}, ${point.pinY})`}>
-                    <rect x="-7" y="-7" width="14" height="14" />
-                    <text x="0" y="0" dominant-baseline="central" text-anchor="middle">{point.index}</text>
+                  <circle cx={pin.cx} cy={pin.lineY} r="3" class="travel-stop-dot" />
+                  <g class="travel-stop-pin" transform={`translate(${pin.x}, ${pin.y})`}>
+                    <rect x={-pin.width / 2} y="-7" width={pin.width} height="14" />
+                    <text x="0" y="0" dominant-baseline="central" text-anchor="middle">{pin.label}</text>
                   </g>
                 </Fragment>
               ))}

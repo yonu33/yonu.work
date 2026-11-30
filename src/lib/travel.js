@@ -32,8 +32,8 @@ function routePath(points) {
   return [...new Set(segments.map(([a, b]) => `M${a.x},${a.y}L${b.x},${b.y}`))].join('');
 }
 
-/** 番号付きピンの間隔。同じ地域に 2 回行った旅では、ピンを横に並べる */
-const PIN_STEP = 16;
+/** 番号付きピンの幅。1 文字は約 4.75px（9.5px の DotGothic16）。番号が 1 つだけのピンは 14px の正方形 */
+const pinWidth = (label) => Math.max(14, Math.ceil(label.length * 4.75 + 4));
 
 /** ルート線の高さ。タイル中央の地名テキストに重ならないよう、少し下を通す */
 const routeY = (rect) => rect.y + rect.height - 6;
@@ -80,20 +80,20 @@ export function buildTravelSummary() {
   const koreaVisited = koreaStates.filter((s) => s.level > 0).length;
 
   const tripRoutes = trips.map((trip) => {
-    // 同じ地域の中で続けて移動したところは、ピンを 1 つにまとめる
-    const visits = trip.stops.filter((stop, i) => stop.region !== trip.stops[i - 1]?.region);
-    const points = visits.map((stop, index) => {
-      const region = regionById.get(stop.region);
-      const rect = tileRect(region);
-      const later = visits.slice(index + 1).filter((other) => other.region === stop.region).length;
-      const pinX = rect.x + rect.width - 5 - later * PIN_STEP;
-      return { index: index + 1, stop, region, cx: rect.cx, cy: rect.cy, lineY: routeY(rect), pinX, pinY: rect.y + 5 };
+    // 同じ地域の中で続けて移動したところは、1 回と数える
+    const visits = trip.stops.map((stop) => stop.region).filter((id, i, ids) => id !== ids[i - 1]);
+    // ピンは地域ごとに 1 つ。何度も行った地域は番号をまとめ、右端をそろえて左に伸ばす
+    const pins = [...new Set(visits)].map((id) => {
+      const rect = tileRect(regionById.get(id));
+      const label = visits.flatMap((visit, i) => (visit === id ? [i + 1] : [])).join('·');
+      const width = pinWidth(label);
+      return { label, width, x: rect.x + rect.width + 2 - width / 2, y: rect.y + 5, cx: rect.cx, lineY: routeY(rect), tile: rect };
     });
     // 線は、乗換駅（transfers）があればその地域を順に通る。なければ stops をそのまま結ぶ
     const path = trip.transfers?.flatMap((day) => day.stations) ?? trip.stops;
     const route = path.map((place) => place.region).filter((id, i, ids) => id !== ids[i - 1]);
     const line = routePath(route.map((id) => tileRect(regionById.get(id))).map((rect) => ({ x: rect.cx, y: routeY(rect) })));
-    return { trip, points, line, regionIds: [...new Set([...route, ...trip.stops.map((s) => s.region)])] };
+    return { trip, pins, line, regionIds: [...new Set([...route, ...trip.stops.map((s) => s.region)])] };
   });
 
   return {
