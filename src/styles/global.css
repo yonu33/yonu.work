@@ -153,6 +153,8 @@
 
     /* 幅は本文（実質 60rem = 960px）の外側の余白に収まるように計算する */
     .side-route {
+      /* 画面の端からの距離。左右の位置と、点線の長さの計算で使う */
+      --side-offset: clamp(18px, calc((100vw - 1280px) * 0.08 + 18px), 44px);
       position: fixed;
       top: 50%;
       z-index: 2;
@@ -177,12 +179,12 @@
     }
 
     .side-left {
-      left: clamp(18px, calc((100vw - 1280px) * 0.08 + 18px), 44px);
+      left: var(--side-offset);
       align-items: flex-start;
     }
 
     .side-right {
-      right: clamp(18px, calc((100vw - 1280px) * 0.08 + 18px), 44px);
+      right: var(--side-offset);
       align-items: flex-end;
       text-align: right;
     }
@@ -209,8 +211,9 @@
       letter-spacing: 0.04em;
     }
 
+    /* 点線は本文の手前で止める。32px = 本文とのすき間 16px + 現在地に合わせて動く 8px + スクロールバーの幅の半分（約 8px） */
     .side-line {
-      width: 100%;
+      width: min(100%, calc((100vw - 60rem) / 2 - var(--side-offset) - 32px));
       height: 1px;
       margin-top: 0.9rem;
       background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 12px);
@@ -371,8 +374,8 @@
       bottom: calc(10px + env(safe-area-inset-bottom, 0px));
       width: min(calc(100% - 20px), 460px);
       min-height: 54px;
+      padding-inline: 8px;
       transform: translateX(-50%);
-      justify-content: space-around;
       border: 1px solid var(--border-color);
       border-radius: 9999px;
       background: color-mix(in srgb, var(--bg-card) 96%, transparent);
@@ -385,8 +388,11 @@
       padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
     }
 
+    /* 文字の長さに合わせて幅を分け、余りは均等に配る（幅 320px でも 6 項目が収まる）。
+       短い項目も指で押しやすいよう、44px より狭くしない */
     .section-dock a {
-      min-width: 54px;
+      flex: 1 1 auto;
+      min-width: 44px;
       display: flex;
       flex-direction: column;
       align-items: center;
