@@ -34,7 +34,7 @@ export const regionLevels = {
   'jp-nara': 4,
   'jp-ehime': 4,
   'jp-fukuoka': 4,
-  'jp-oita': 4,
+  'jp-oita': 4, // 臼杵から八幡浜への夜行フェリーで寝たので宿泊
   // 3: 訪問（8 県 = 24 点）
   'jp-akita': 3,
   'jp-yamagata': 3,
@@ -224,10 +224,11 @@ export const trips = [
       ko: '서울·경기 지역(김포·파주·동탄)과 부산을 둘러보고, 인천에서도 묵은 8일간의 여행.',
     },
     stops: [
-      { region: 'kr-incheon', name: { ja: '仁川', en: 'Incheon', ko: '인천' } },
       { region: 'kr-seoul', name: { ja: 'ソウル', en: 'Seoul', ko: '서울' } },
-      { region: 'kr-gyeonggi', name: { ja: '金浦・坡州・東灘', en: 'Gimpo / Paju / Dongtan', ko: '김포·파주·동탄' } },
+      { region: 'kr-gyeonggi', name: { ja: '金浦・坡州', en: 'Gimpo / Paju', ko: '김포·파주' } },
       { region: 'kr-busan', name: { ja: '釜山', en: 'Busan', ko: '부산' } },
+      { region: 'kr-gyeonggi', name: { ja: '東灘', en: 'Dongtan', ko: '동탄' } },
+      { region: 'kr-incheon', name: { ja: '仁川', en: 'Incheon', ko: '인천' } },
     ],
   },
 ];

@@ -24,7 +24,7 @@ const regionDetails = Object.fromEntries(
   regionStates.map(({ region, level, note, relatedTrips }) => {
     const cities = [
       ...(note ? [pick(note.city)] : []),
-      ...relatedTrips.map(({ stop }) => pick(stop.name)),
+      ...relatedTrips.flatMap(({ stops }) => stops.map((stop) => pick(stop.name))),
     ];
     const uniqueCities = [...new Set(cities)];
     const notes = note ? [pick(note.note)] : [];
@@ -194,10 +194,10 @@ const clientPayload = JSON.stringify({
           </g>
 
           {/* 旅ごとのルート線＆経由地番号マーカー（選択した旅だけ表示する） */}
-          {tripRoutes.map(({ trip, points, polyline }) => (
+          {tripRoutes.map(({ trip, points, line }) => (
             <g class="travel-route-layer" data-route-layer={trip.id} hidden>
-              <polyline points={polyline} class="travel-route-line-bg" />
-              <polyline points={polyline} class="travel-route-line" />
+              <path d={line} class="travel-route-line-bg" />
+              <path d={line} class="travel-route-line" />
               {points.map((point) => (
                 <Fragment>
                   <circle cx={point.cx} cy={point.lineY} r="3" class="travel-stop-dot" />
