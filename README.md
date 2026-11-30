@@ -111,7 +111,7 @@ GitHub からの取得（使用言語・リポジトリの情報）は、トー�
 `.github/workflows/rebuild.yml` が毎日 04:15（日本時間）に Cloudflare Pages の Deploy Hook を呼び出し、記事一覧・GitHub の草や言語割合・リポジトリ情報・相互リンク先の画像 URL を自動で最新にします（フッターの `LAST UPDATE` は Git の最終コミット日を見るため、自動再ビルドでは変わりません）。
 
 有効にする手順：
-1. Cloudflare Pages のダッシュボード（Settings → Builds & deployments → Deploy hooks）でフックを作成し、URL をコピーする
+1. Cloudflare Pages のダッシュボード（Settings → Build → Add deploy hook）で、ブランチを `main` にしてフックを作成し、URL をコピーする（URL を知っている人は誰でも再ビルドできるので、公開しない）
 2. GitHub リポジトリの Settings → Secrets and variables → Actions → New repository secret で、名前を `CF_DEPLOY_HOOK_URL` にして貼り付ける（未登録の間はスキップして正常終了します）
 
 ### アクセスカウンター
