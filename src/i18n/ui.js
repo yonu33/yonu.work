@@ -69,7 +69,7 @@ export const ui = {
     linkKitText: '相互リンク歓迎です。下の情報をご自由にお使いください。アイコンは直リンクOKです。',
     linkKitName: 'サイト名',
     linkKitDescription: '紹介文',
-    linkKitIcon: 'アイコン',
+    linkKitIcon: 'アイコン（{format}）',
 
     // フッター
     visitors: '訪問者数（同じブラウザからは1日1回まで）',
@@ -135,7 +135,7 @@ export const ui = {
     linkKitText: 'Link exchanges are welcome. Feel free to use the information below. Hotlinking the icon is fine.',
     linkKitName: 'Site name',
     linkKitDescription: 'Description',
-    linkKitIcon: 'Icon',
+    linkKitIcon: 'Icon ({format})',
 
     visitors: 'Visitors (counted up to once a day per browser)',
 
@@ -199,7 +199,7 @@ export const ui = {
     linkKitText: '상호 링크를 환영합니다. 아래 정보를 자유롭게 사용하세요. 아이콘은 직접 링크해도 괜찮습니다.',
     linkKitName: '사이트 이름',
     linkKitDescription: '소개글',
-    linkKitIcon: '아이콘',
+    linkKitIcon: '아이콘({format})',
 
     visitors: '방문자 수(같은 브라우저에서는 하루에 한 번만 집계)',
 
