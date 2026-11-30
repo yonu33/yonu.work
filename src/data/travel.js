@@ -6,6 +6,7 @@
  *     5: 居住（住んだ） / 4: 宿泊（泊まった） / 3: 訪問（歩いた） /
  *     2: 接地（降り立った） / 1: 通過（通過した） / 0: 未踏（書いていない地域）
  * - trips の stops に含まれる地域は、regionLevels に未記入なら自動で 3（訪問）として扱う。
+ * - stops は訪れた順に書く（同じ場所に戻ったら、もう一度書く）。地図の番号付きピンは、同じ地域が続くところを 1 つにまとめる。
  * - transfers（省略可）は日ごとの乗換駅。カードに折りたたんで表示し、地図の線もその地域を順に通る。
  *   前日の最後と同じ駅は、次の日の最初には書かない。
  *   乗り換えただけの地域を「訪問」にしないため、regionLevels には反映しない。
@@ -97,17 +98,22 @@ export const trips = [
       ko: '한국 12일 여행',
     },
     summary: {
-      ja: 'ソウルから首都圏・忠清・全羅・釜山まで各地をめぐった12日間の旅。',
-      en: 'A 12-day trip traveling across South Korea from Seoul through Chungcheong, Jeolla, and Busan.',
-      ko: '서울에서 수도권·충청·전라·부산까지 각지를 둘러본 12일간의 여행.',
+      ja: 'ソウル・釜山・全羅・忠清など、韓国各地をめぐった12日間の旅。',
+      en: 'A 12-day trip around South Korea, including Seoul, Busan, Jeolla, and Chungcheong.',
+      ko: '서울·부산·전라·충청 등 한국 각지를 둘러본 12일간의 여행.',
     },
     stops: [
       { region: 'kr-seoul', name: { ja: 'ソウル', en: 'Seoul', ko: '서울' } },
       { region: 'kr-gyeonggi', name: { ja: '義王', en: 'Uiwang', ko: '의왕' } },
-      { region: 'kr-daejeon', name: { ja: '大田', en: 'Daejeon', ko: '대전' } },
-      { region: 'kr-jeonbuk', name: { ja: '益山・群山・全州', en: 'Iksan / Gunsan / Jeonju', ko: '익산·군산·전주' } },
-      { region: 'kr-gwangju', name: { ja: '光州', en: 'Gwangju', ko: '광주' } },
       { region: 'kr-busan', name: { ja: '釜山', en: 'Busan', ko: '부산' } },
+      { region: 'kr-seoul', name: { ja: 'ソウル', en: 'Seoul', ko: '서울' } },
+      { region: 'kr-jeonbuk', name: { ja: '全州', en: 'Jeonju', ko: '전주' } },
+      { region: 'kr-gwangju', name: { ja: '光州', en: 'Gwangju', ko: '광주' } },
+      { region: 'kr-jeonbuk', name: { ja: '全州', en: 'Jeonju', ko: '전주' } },
+      { region: 'kr-jeonbuk', name: { ja: '益山', en: 'Iksan', ko: '익산' } },
+      { region: 'kr-jeonbuk', name: { ja: '群山', en: 'Gunsan', ko: '군산' } },
+      { region: 'kr-jeonbuk', name: { ja: '益山', en: 'Iksan', ko: '익산' } },
+      { region: 'kr-daejeon', name: { ja: '大田', en: 'Daejeon', ko: '대전' } },
     ],
   },
   {

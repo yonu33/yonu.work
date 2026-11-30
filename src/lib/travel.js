@@ -80,10 +80,12 @@ export function buildTravelSummary() {
   const koreaVisited = koreaStates.filter((s) => s.level > 0).length;
 
   const tripRoutes = trips.map((trip) => {
-    const points = trip.stops.map((stop, index) => {
+    // 同じ地域の中で続けて移動したところは、ピンを 1 つにまとめる
+    const visits = trip.stops.filter((stop, i) => stop.region !== trip.stops[i - 1]?.region);
+    const points = visits.map((stop, index) => {
       const region = regionById.get(stop.region);
       const rect = tileRect(region);
-      const later = trip.stops.slice(index + 1).filter((other) => other.region === stop.region).length;
+      const later = visits.slice(index + 1).filter((other) => other.region === stop.region).length;
       const pinX = rect.x + rect.width - 5 - later * PIN_STEP;
       return { index: index + 1, stop, region, cx: rect.cx, cy: rect.cy, lineY: routeY(rect), pinX, pinY: rect.y + 5 };
     });
