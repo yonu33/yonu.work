@@ -93,8 +93,11 @@ export function buildTravelSummary() {
     // 線は、乗換駅（transfers）があればその地域を順に通る。なければ stops をそのまま結ぶ
     const path = trip.transfers?.flatMap((day) => day.stations) ?? trip.stops;
     const route = path.map((place) => place.region).filter((id, i, ids) => id !== ids[i - 1]);
-    const line = routePath(route.map((id) => tileRect(regionById.get(id))).map((rect) => ({ x: rect.cx, y: routeY(rect) })));
-    return { trip, pins, line, regionIds: [...new Set([...route, ...trip.stops.map((s) => s.region)])] };
+    const stations = route.map((id) => tileRect(regionById.get(id))).map((rect) => ({ x: rect.cx, y: routeY(rect) }));
+    const line = routePath(stations);
+    // 再生ボタンで猫が通る順番（line は見た目のために向きをそろえ、重なりを省いているので、順番には使えない）
+    const walk = stations.map(({ x, y }) => [x, y]);
+    return { trip, pins, line, walk, regionIds: [...new Set([...route, ...trip.stops.map((s) => s.region)])] };
   });
 
   return {

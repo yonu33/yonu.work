@@ -298,7 +298,8 @@ describe('翻訳（src/i18n）のチェック', () => {
     }
 
     const { stats, regionStates, tripRoutes } = buildTravelSummary();
-    for (const { trip, pins } of tripRoutes) {
+    for (const { trip, pins, walk } of tripRoutes) {
+      assert.ok(walk.length >= 2 && walk.every((point, i) => i === 0 || point.join() !== walk[i - 1].join()), `${trip.id}: 猫が通る道に、動かない区間があります`);
       for (const stop of trip.stops) {
         const related = regionStates.find(({ region }) => region.id === stop.region).relatedTrips.find((entry) => entry.trip === trip);
         assert.ok(related?.stops.includes(stop), `${trip.id}: ${stop.name.ja} が ${stop.region} の詳細に出ません`);
