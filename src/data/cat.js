@@ -38,7 +38,7 @@ export const catFrames = {
     '#ooooooooooooo##',
     '#oooooooooooooo#',
   ],
-  // 押したときの顔（目を閉じて、口を開ける）
+  // 押したときの顔（目を閉じる）
   pressed: [
     '....###.....###.',
     '....#ee#...#ee#.',
@@ -49,8 +49,8 @@ export const catFrames = {
     '..#ooooooooooo##',
     '..#ooooommmooo##',
     '..#ooomoomoomoo#',
-    '..##ooom###mooo#',
-    '...##ooommmooo#.',
+    '..##ooommmmmooo#',
+    '...##ooooooooo#.',
     '..####ooooooo##.',
     '.##oo##ooooo##..',
     '##ooooooooooo##.',
