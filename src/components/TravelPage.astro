@@ -1,0 +1,982 @@
+---
+/**
+ * 足跡マップページの中身（src/pages/travel.astro・en/travel.astro・ko/travel.astro から使う）。
+ * 日本 47 都道府県＋韓国 17 広域自治体のドット／タイル風 SVG マップと、旅ごとのルート表示・記録一覧をまとめる。
+ */
+import Layout from '../layouts/Layout.astro';
+import Footer from './Footer.astro';
+import { useLanguage } from '../i18n/index.js';
+import {
+  buildTravelSummary,
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  viewBoxFor,
+} from '../lib/travel.js';
+
+const { lang = 'ja' } = Astro.props;
+const { language, t } = useLanguage(lang);
+const { regionStates, tripRoutes, stats } = buildTravelSummary();
+
+const pick = (obj) => obj?.[lang] ?? obj?.ja ?? '';
+
+// クライアント側で地域クリックやルート切替をしたときに表示する詳細データ
+const regionDetails = Object.fromEntries(
+  regionStates.map(({ region, level, note, relatedTrips }) => {
+    const cities = [
+      ...(note ? [pick(note.city)] : []),
+      ...relatedTrips.map(({ stop }) => pick(stop.name)),
+    ];
+    const uniqueCities = [...new Set(cities)];
+    const notes = note ? [pick(note.note)] : [];
+    return [
+      region.id,
+      {
+        name: pick(region.name),
+        country: region.country,
+        level,
+        cities: uniqueCities,
+        notes,
+        trips: relatedTrips.map(({ trip }) => ({ id: trip.id, date: trip.date, title: pick(trip.title) })),
+      },
+    ];
+  }),
+);
+
+const tripDetails = Object.fromEntries(
+  tripRoutes.map(({ trip, regionIds }) => [
+    trip.id,
+    {
+      id: trip.id,
+      date: trip.date,
+      area: trip.area,
+      title: pick(trip.title),
+      summary: pick(trip.summary),
+      regionIds,
+      stops: trip.stops.map((stop) => ({ region: stop.region, name: pick(stop.name) })),
+    },
+  ]),
+);
+
+const mapViews = {
+  all: viewBoxFor('all'),
+  jp: viewBoxFor('jp'),
+  kr: viewBoxFor('kr'),
+};
+
+const levelLegends = [
+  { level: 5, label: t.travelLevel5 },
+  { level: 4, label: t.travelLevel4 },
+  { level: 3, label: t.travelLevel3 },
+  { level: 2, label: t.travelLevel2 },
+  { level: 1, label: t.travelLevel1 },
+  { level: 0, label: t.travelLevel0 },
+];
+
+const clientPayload = JSON.stringify({
+  regions: regionDetails,
+  trips: tripDetails,
+  views: mapViews,
+  labels: {
+    levels: [
+      t.travelLevel0Desc,
+      t.travelLevel1Desc,
+      t.travelLevel2Desc,
+      t.travelLevel3Desc,
+      t.travelLevel4Desc,
+      t.travelLevel5Desc,
+    ],
+    showOnMap: t.travelShowOnMap,
+    showingOnMap: t.travelShowingOnMap,
+  },
+}).replaceAll('<', '\\u003c');
+---
+
+<Layout title={t.travelTitle} description={t.travelDescription} lang={lang} pagePath="travel/">
+  <div class="py-8 md:py-10 travel-page" data-travel-page>
+    <div class="mb-6">
+      <a href={language.path} class="travel-back-link">{t.travelBackToHome}</a>
+    </div>
+
+    <header class="mb-8">
+      <div class="section-title mb-3">
+        <span>MAP</span>
+        <div>
+          <p>TRAVEL LOG</p>
+          <h1>{t.travelTitle}</h1>
+        </div>
+      </div>
+      <p class="text-sm text-[var(--text-muted)] leading-relaxed">{t.travelDescription}</p>
+    </header>
+
+    {/* 経県値・訪問エリア数・旅の記録数のサマリー */}
+    <dl class="travel-stats mb-6">
+      <div class="retro-panel travel-stat-card">
+        <dt>{t.travelStatScore}</dt>
+        <dd><strong>{stats.japanScore}</strong><span>{t.travelStatScoreUnit} ({stats.japanVisited}/{stats.japanTotal})</span></dd>
+      </div>
+      <div class="retro-panel travel-stat-card">
+        <dt>{t.travelStatKorea}</dt>
+        <dd><strong>{stats.koreaVisited}</strong><span>/ {stats.koreaTotal}</span></dd>
+      </div>
+      <div class="retro-panel travel-stat-card">
+        <dt>{t.travelStatTrips}</dt>
+        <dd><strong>{stats.tripCount}</strong></dd>
+      </div>
+    </dl>
+
+    {/* マップ本体パネル */}
+    <section class="retro-panel travel-map-panel mb-10" aria-label={t.travelMapAria}>
+      <div class="travel-controls">
+        <div class="travel-route-bar" role="group" aria-label={t.travelRoutesLabel}>
+          <button type="button" data-trip-filter="all" aria-pressed="true">{t.travelAllFootprints}</button>
+          {tripRoutes.map(({ trip }) => (
+            <button type="button" data-trip-filter={trip.id} aria-pressed="false">
+              <span class="travel-route-date">{trip.date.slice(0, 7)}</span>
+              {pick(trip.shortTitle ?? trip.title)}
+            </button>
+          ))}
+        </div>
+        <div class="travel-view-bar" role="group" aria-label={t.travelViewLabel}>
+          <button type="button" data-map-view="all" aria-pressed="true">{t.travelViewAll}</button>
+          <button type="button" data-map-view="jp" aria-pressed="false">{t.travelViewJp}</button>
+          <button type="button" data-map-view="kr" aria-pressed="false">{t.travelViewKr}</button>
+        </div>
+      </div>
+
+      <div class="travel-map-frame">
+        <svg
+          id="travel-svg"
+          viewBox={mapViews.all}
+          width={MAP_WIDTH}
+          height={MAP_HEIGHT}
+          class="travel-svg"
+          role="img"
+          aria-label={t.travelMapAria}
+        >
+          {/* 海の方眼背景と対馬海峡の区切り線 */}
+          <defs>
+            <pattern id="travel-sea-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" class="travel-grid-line" />
+            </pattern>
+          </defs>
+          <rect x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} fill="url(#travel-sea-grid)" />
+          <line x1="192" y1="168" x2="192" y2="480" class="travel-strait-line" data-strait-line />
+          <text x="20" y="196" class="travel-area-label" data-country-el="kr">KOREA</text>
+          <text x="220" y="42" class="travel-area-label" data-country-el="jp">JAPAN</text>
+
+          {/* 日韓 64 エリアのタイル */}
+          <g class="travel-tiles">
+            {regionStates.map(({ region, rect, level }) => (
+              <g
+                class={`travel-tile is-lv${level}`}
+                data-region-id={region.id}
+                data-country-el={region.country}
+                data-level={level}
+                tabindex="0"
+                role="button"
+                aria-label={pick(region.name)}
+              >
+                <rect x={rect.x} y={rect.y} width={rect.width} height={rect.height} />
+                {level === 5 && (
+                  <rect
+                    x={rect.x + 3}
+                    y={rect.y + 3}
+                    width={rect.width - 6}
+                    height={rect.height - 6}
+                    class="travel-tile-inner"
+                  />
+                )}
+                <text x={rect.cx} y={rect.cy} dominant-baseline="central" text-anchor="middle">
+                  {pick(region.short)}
+                </text>
+              </g>
+            ))}
+          </g>
+
+          {/* 旅ごとのルート線＆経由地番号マーカー（選択した旅だけ表示する） */}
+          {tripRoutes.map(({ trip, points, polyline }) => (
+            <g class="travel-route-layer" data-route-layer={trip.id} hidden>
+              <polyline points={polyline} class="travel-route-line-bg" />
+              <polyline points={polyline} class="travel-route-line" />
+              {points.map((point) => (
+                <Fragment>
+                  <circle cx={point.cx} cy={point.lineY} r="3" class="travel-stop-dot" />
+                  <g class="travel-stop-pin" transform={`translate(${point.pinX}, ${point.pinY})`}>
+                    <rect x="-7" y="-7" width="14" height="14" />
+                    <text x="0" y="0" dominant-baseline="central" text-anchor="middle">{point.index}</text>
+                  </g>
+                </Fragment>
+              ))}
+            </g>
+          ))}
+        </svg>
+      </div>
+
+      {/* 凡例（経県値 6 段階） */}
+      <div class="travel-legend">
+        {levelLegends.map(({ level, label }) => (
+          <span><i class={`travel-swatch is-lv${level}`} aria-hidden="true"></i>{level} {label}</span>
+        ))}
+      </div>
+
+      {/* 選択した地域 or 旅ルートの詳細バー */}
+      <div id="travel-inspector" class="travel-inspector" aria-live="polite">
+        <p class="travel-inspector-hint">{t.travelSelectHint}</p>
+      </div>
+    </section>
+
+    {/* 旅の記録一覧 */}
+    <section aria-labelledby="travel-trips-heading" class="mb-12">
+      <div class="section-title mb-5">
+        <span>LOG</span>
+        <div>
+          <p>TRIPS</p>
+          <h2 id="travel-trips-heading">{t.travelTripsTitle}</h2>
+        </div>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-2">
+        {tripRoutes.map(({ trip }, index) => (
+          <article class="retro-panel travel-trip-card" data-trip-card={trip.id}>
+            <div class="journey-card-head px-4 py-2.5 flex items-center justify-between gap-2">
+              <span>TRIP / {String(index + 1).padStart(2, '0')}</span>
+              <span>{trip.date}</span>
+            </div>
+            <div class="p-4 flex flex-col flex-1 gap-3">
+              <h3 class="font-bold text-base text-[var(--text-main)]">{pick(trip.title)}</h3>
+              <p class="text-sm text-[var(--text-muted)] leading-relaxed">{pick(trip.summary)}</p>
+              <ol class="travel-stops-list">
+                {trip.stops.map((stop, i) => (
+                  <li>
+                    {i > 0 && <span class="travel-stop-arrow" aria-hidden="true">→</span>}
+                    <button type="button" data-focus-region={stop.region} class="travel-stop-chip">{pick(stop.name)}</button>
+                  </li>
+                ))}
+              </ol>
+              <div class="mt-auto pt-2">
+                <button type="button" data-select-trip={trip.id} class="travel-card-btn">
+                  {t.travelShowOnMap}
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <Footer lang={lang} />
+  </div>
+
+  <script type="application/json" id="travel-data" set:html={clientPayload} />
+  <script>
+    type RegionDetail = {
+      name: string;
+      country: string;
+      level: number;
+      cities: string[];
+      notes: string[];
+      trips: { id: string; date: string; title: string }[];
+    };
+
+    type TripDetail = {
+      id: string;
+      date: string;
+      area: 'jp' | 'kr';
+      title: string;
+      summary: string;
+      regionIds: string[];
+      stops: { region: string; name: string }[];
+    };
+
+    type TravelPayload = {
+      regions: Record<string, RegionDetail>;
+      trips: Record<string, TripDetail>;
+      views: Record<string, string>;
+      labels: {
+        levels: string[];
+        showOnMap: string;
+        showingOnMap: string;
+      };
+    };
+
+    const initTravelPage = () => {
+      const root = document.querySelector<HTMLElement>('[data-travel-page]');
+      const dataEl = document.getElementById('travel-data');
+      const svg = document.getElementById('travel-svg');
+      const inspector = document.getElementById('travel-inspector');
+      if (!root || !dataEl || !svg || !inspector) return;
+
+      const payload = JSON.parse(dataEl.textContent || '{}') as TravelPayload;
+      const tiles = [...svg.querySelectorAll<SVGGElement>('[data-region-id]')];
+      const countryEls = [...svg.querySelectorAll<SVGElement>('[data-country-el]')];
+      const straitLine = svg.querySelector<SVGElement>('[data-strait-line]');
+      const routeLayers = [...svg.querySelectorAll<SVGGElement>('[data-route-layer]')];
+      const tripButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-trip-filter]')];
+      const viewButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-map-view]')];
+      const cardButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-select-trip]')];
+      const tripCards = [...root.querySelectorAll<HTMLElement>('[data-trip-card]')];
+
+      let activeTrip = 'all';
+      let activeView = 'all';
+      let selectedRegion: string | null = null;
+
+      const setView = (viewKey: string) => {
+        if (!payload.views[viewKey]) return;
+        activeView = viewKey;
+        svg.setAttribute('viewBox', payload.views[viewKey]);
+        countryEls.forEach((el) => {
+          el.toggleAttribute('hidden', activeView !== 'all' && el.dataset.countryEl !== activeView);
+        });
+        straitLine?.toggleAttribute('hidden', activeView !== 'all');
+        viewButtons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.mapView === activeView)));
+      };
+
+      const renderRegionInspector = (regionId: string) => {
+        const info = payload.regions[regionId];
+        if (!info) return;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'travel-inspector-body';
+
+        const head = document.createElement('div');
+        head.className = 'travel-inspector-head';
+        const title = document.createElement('strong');
+        title.textContent = info.name;
+        const badge = document.createElement('span');
+        badge.className = `travel-status-badge is-lv${info.level}`;
+        badge.textContent = payload.labels.levels[info.level] ?? '';
+        head.append(title, badge);
+        wrap.append(head);
+
+        if (info.cities.length > 0) {
+          const citiesEl = document.createElement('p');
+          citiesEl.className = 'travel-inspector-cities';
+          citiesEl.textContent = info.cities.join(' / ');
+          wrap.append(citiesEl);
+        }
+
+        info.notes.forEach((note) => {
+          const noteEl = document.createElement('p');
+          noteEl.className = 'travel-inspector-note';
+          noteEl.textContent = note;
+          wrap.append(noteEl);
+        });
+
+        if (info.trips.length > 0) {
+          const links = document.createElement('div');
+          links.className = 'travel-inspector-trips';
+          info.trips.forEach((trip) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'travel-inspector-trip-btn';
+            btn.textContent = `${trip.date.slice(0, 7)} ${trip.title}`;
+            btn.addEventListener('click', () => selectTrip(trip.id));
+            links.append(btn);
+          });
+          wrap.append(links);
+        }
+
+        inspector.replaceChildren(wrap);
+      };
+
+      const renderTripInspector = (tripId: string) => {
+        const trip = payload.trips[tripId];
+        if (!trip) return;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'travel-inspector-body';
+
+        const head = document.createElement('div');
+        head.className = 'travel-inspector-head';
+        const title = document.createElement('strong');
+        title.textContent = trip.title;
+        const date = document.createElement('span');
+        date.className = 'travel-status-badge is-trip';
+        date.textContent = trip.date;
+        head.append(title, date);
+        wrap.append(head);
+
+        const summary = document.createElement('p');
+        summary.className = 'travel-inspector-note';
+        summary.textContent = trip.summary;
+        wrap.append(summary);
+
+        const route = document.createElement('p');
+        route.className = 'travel-inspector-cities';
+        route.textContent = trip.stops.map((stop) => stop.name).join(' → ');
+        wrap.append(route);
+
+        inspector.replaceChildren(wrap);
+      };
+
+      const syncMapHighlights = () => {
+        const trip = activeTrip !== 'all' ? payload.trips[activeTrip] : null;
+        const tripRegions = trip ? new Set(trip.regionIds) : null;
+
+        tiles.forEach((tile) => {
+          const id = tile.dataset.regionId ?? '';
+          tile.classList.toggle('is-selected', id === selectedRegion);
+          tile.classList.toggle('is-in-route', Boolean(tripRegions?.has(id)));
+          tile.classList.toggle('is-dimmed', Boolean(tripRegions && !tripRegions.has(id)));
+        });
+
+        routeLayers.forEach((layer) => {
+          layer.toggleAttribute('hidden', layer.dataset.routeLayer !== activeTrip);
+        });
+
+        tripButtons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.tripFilter === activeTrip));
+        });
+
+        cardButtons.forEach((btn) => {
+          const active = btn.dataset.selectTrip === activeTrip;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.textContent = active ? payload.labels.showingOnMap : payload.labels.showOnMap;
+        });
+
+        tripCards.forEach((card) => {
+          card.classList.toggle('is-active', card.dataset.tripCard === activeTrip);
+        });
+      };
+
+      const selectTrip = (tripId: string, { scrollToMap = false } = {}) => {
+        activeTrip = tripId;
+        selectedRegion = null;
+        if (tripId === 'all') {
+          setView('all');
+        } else {
+          const trip = payload.trips[tripId];
+          if (trip) setView(trip.area);
+          renderTripInspector(tripId);
+        }
+        syncMapHighlights();
+        if (scrollToMap) {
+          const panel = root.querySelector('.travel-map-panel');
+          const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          panel?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+        }
+      };
+
+      const selectRegion = (regionId: string, { scrollToMap = false } = {}) => {
+        selectedRegion = regionId;
+        const info = payload.regions[regionId];
+        if (info && activeView !== 'all' && activeView !== info.country) {
+          setView(info.country);
+        }
+        renderRegionInspector(regionId);
+        syncMapHighlights();
+        if (scrollToMap) {
+          const panel = root.querySelector('.travel-map-panel');
+          const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          panel?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+        }
+      };
+
+      tiles.forEach((tile) => {
+        const id = tile.dataset.regionId;
+        if (!id) return;
+        tile.addEventListener('click', () => selectRegion(id));
+        tile.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            selectRegion(id);
+          }
+        });
+      });
+
+      tripButtons.forEach((btn) => {
+        btn.addEventListener('click', () => selectTrip(btn.dataset.tripFilter ?? 'all'));
+      });
+
+      viewButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setView(btn.dataset.mapView ?? 'all'));
+      });
+
+      cardButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.selectTrip ?? 'all';
+          selectTrip(activeTrip === id ? 'all' : id, { scrollToMap: true });
+        });
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-focus-region]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.focusRegion;
+          if (id) selectRegion(id, { scrollToMap: true });
+        });
+      });
+
+      syncMapHighlights();
+    };
+
+    initTravelPage();
+    document.addEventListener('astro:after-swap', initTravelPage);
+  </script>
+</Layout>
+
+<style>
+  .travel-back-link {
+    display: inline-block;
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--accent-strong);
+    transition: opacity 150ms ease;
+  }
+
+  .travel-back-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .travel-page .section-title h1 {
+    margin: 0;
+    font-size: clamp(1.35rem, 3vw, 2rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .travel-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .75rem;
+    margin: 0;
+  }
+
+  .travel-stat-card {
+    padding: .75rem 1rem;
+  }
+
+  .travel-stat-card dt {
+    font-size: .75rem;
+    color: var(--text-muted);
+    margin-bottom: .2rem;
+  }
+
+  .travel-stat-card dd {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: .3rem;
+  }
+
+  .travel-stat-card strong {
+    font-size: 1.45rem;
+    line-height: 1.1;
+    color: var(--accent-strong);
+  }
+
+  .travel-stat-card span {
+    font-size: .78rem;
+    color: var(--text-muted);
+  }
+
+  .travel-map-panel {
+    padding: 1rem;
+  }
+
+  .travel-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .65rem;
+    margin-bottom: .85rem;
+  }
+
+  .travel-route-bar,
+  .travel-view-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+  }
+
+  .travel-route-bar button,
+  .travel-view-bar button {
+    padding: .3rem .65rem;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: .76rem;
+    line-height: 1.3;
+    transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+  }
+
+  .travel-route-bar button:hover,
+  .travel-view-bar button:hover {
+    border-color: var(--accent-strong);
+    color: var(--text-main);
+  }
+
+  .travel-route-bar button[aria-pressed="true"],
+  .travel-view-bar button[aria-pressed="true"] {
+    border-color: var(--accent-strong);
+    background: var(--accent-strong);
+    color: var(--bg-card);
+  }
+
+  .travel-route-date {
+    margin-right: .35rem;
+    opacity: .75;
+    font-size: .7rem;
+  }
+
+  .travel-map-frame {
+    border: 1px solid var(--border-color);
+    background: color-mix(in srgb, var(--bg-page) 65%, var(--bg-card));
+    overflow: hidden;
+  }
+
+  .travel-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 500px;
+    user-select: none;
+  }
+
+  .travel-grid-line {
+    stroke: color-mix(in srgb, var(--border-color) 28%, transparent);
+    stroke-width: 1;
+  }
+
+  .travel-strait-line {
+    stroke: color-mix(in srgb, var(--border-color) 65%, transparent);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 4;
+  }
+
+  .travel-area-label {
+    fill: var(--text-muted);
+    font-size: 13px;
+    letter-spacing: .16em;
+    opacity: .7;
+  }
+
+  .travel-tile {
+    cursor: pointer;
+    outline: none;
+    transition: opacity 160ms ease;
+  }
+
+  .travel-tile rect {
+    stroke-width: 1.5;
+    transition: fill 150ms ease, stroke 150ms ease;
+  }
+
+  .travel-tile text {
+    font-size: 10.5px;
+    pointer-events: none;
+  }
+
+  /* 経県値 6 段階の配色（ライト／ダークで文字コントラストを保つ） */
+  .travel-page {
+    --lv5-bg: #f3b7c8;
+    --lv5-bd: #be5473;
+    --lv4-bg: #f4b795;
+    --lv4-bd: #c46233;
+    --lv3-bg: #f5db7f;
+    --lv3-bd: #aa8312;
+    --lv2-bg: #9ed9b7;
+    --lv2-bd: #347e54;
+    --lv1-bg: #a5d3ef;
+    --lv1-bd: #3274a4;
+  }
+
+  :global(:root.dark) .travel-page {
+    --lv5-bg: #6f2f45;
+    --lv5-bd: #ec97b0;
+    --lv4-bg: #733a22;
+    --lv4-bd: #f09f77;
+    --lv3-bg: #614d18;
+    --lv3-bd: #e8cc66;
+    --lv2-bg: #22543a;
+    --lv2-bd: #79cc9d;
+    --lv1-bg: #1f4866;
+    --lv1-bd: #78bee8;
+  }
+
+  .travel-tile.is-lv0 rect {
+    fill: var(--bg-card);
+    stroke: color-mix(in srgb, var(--border-color) 75%, transparent);
+  }
+
+  .travel-tile.is-lv0 text {
+    fill: var(--text-muted);
+    opacity: .75;
+  }
+
+  .travel-tile.is-lv1 rect { fill: var(--lv1-bg); stroke: var(--lv1-bd); }
+  .travel-tile.is-lv2 rect { fill: var(--lv2-bg); stroke: var(--lv2-bd); }
+  .travel-tile.is-lv3 rect { fill: var(--lv3-bg); stroke: var(--lv3-bd); }
+  .travel-tile.is-lv4 rect { fill: var(--lv4-bg); stroke: var(--lv4-bd); }
+  .travel-tile.is-lv5 rect { fill: var(--lv5-bg); stroke: var(--lv5-bd); }
+
+  .travel-tile.is-lv1 text,
+  .travel-tile.is-lv2 text,
+  .travel-tile.is-lv3 text,
+  .travel-tile.is-lv4 text,
+  .travel-tile.is-lv5 text {
+    fill: var(--text-main);
+    font-weight: 700;
+  }
+
+  .travel-tile.is-lv5 .travel-tile-inner {
+    fill: none;
+    stroke: color-mix(in srgb, var(--lv5-bd) 70%, transparent);
+    stroke-width: 1;
+    stroke-dasharray: 2 2;
+    pointer-events: none;
+  }
+
+  .travel-tile:hover rect,
+  .travel-tile:focus-visible rect,
+  .travel-tile.is-selected rect {
+    stroke: var(--text-main);
+    stroke-width: 2.5;
+  }
+
+  .travel-tile.is-in-route rect {
+    stroke: var(--text-main);
+    stroke-width: 2;
+  }
+
+  .travel-tile.is-dimmed {
+    opacity: .28;
+  }
+
+  .travel-route-layer {
+    pointer-events: none;
+  }
+
+  .travel-route-line-bg {
+    fill: none;
+    stroke: var(--bg-card);
+    stroke-width: 5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    opacity: .75;
+  }
+
+  .travel-route-line {
+    fill: none;
+    stroke: #c8402f;
+    stroke-width: 2.5;
+    stroke-dasharray: 6 4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .travel-stop-dot {
+    fill: #c8402f;
+    stroke: var(--bg-card);
+    stroke-width: 1.5;
+  }
+
+  :global(:root.dark) .travel-route-line {
+    stroke: #ff8a7a;
+  }
+
+  :global(:root.dark) .travel-stop-dot {
+    fill: #ff8a7a;
+  }
+
+  .travel-stop-pin rect {
+    fill: #c8402f;
+    stroke: var(--bg-card);
+    stroke-width: 1.5;
+  }
+
+  :global(:root.dark) .travel-stop-pin rect {
+    fill: #ff8a7a;
+  }
+
+  .travel-stop-pin text {
+    fill: var(--bg-card);
+    font-size: 9.5px;
+    font-weight: 700;
+  }
+
+  .travel-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .9rem;
+    margin-top: .75rem;
+    font-size: .75rem;
+    color: var(--text-muted);
+  }
+
+  .travel-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+  }
+
+  .travel-swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 1.5px solid var(--border-color);
+  }
+
+  .travel-swatch.is-lv5 { background: var(--lv5-bg); border-color: var(--lv5-bd); }
+  .travel-swatch.is-lv4 { background: var(--lv4-bg); border-color: var(--lv4-bd); }
+  .travel-swatch.is-lv3 { background: var(--lv3-bg); border-color: var(--lv3-bd); }
+  .travel-swatch.is-lv2 { background: var(--lv2-bg); border-color: var(--lv2-bd); }
+  .travel-swatch.is-lv1 { background: var(--lv1-bg); border-color: var(--lv1-bd); }
+  .travel-swatch.is-lv0 { background: var(--bg-card); }
+
+  .travel-inspector {
+    margin-top: .85rem;
+    padding-top: .85rem;
+    border-top: 1px dashed var(--border-color);
+    min-height: 3.5rem;
+  }
+
+  .travel-inspector-hint {
+    margin: 0;
+    font-size: .8rem;
+    color: var(--text-muted);
+  }
+
+  .travel-inspector :global(.travel-inspector-body) {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+  }
+
+  .travel-inspector :global(.travel-inspector-head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  .travel-inspector :global(.travel-inspector-head strong) {
+    font-size: .95rem;
+    color: var(--text-main);
+  }
+
+  .travel-inspector :global(.travel-status-badge) {
+    padding: .1rem .45rem;
+    border: 1px solid var(--border-color);
+    font-size: .72rem;
+    color: var(--text-muted);
+  }
+
+  .travel-inspector :global(.travel-status-badge.is-lv5) { background: var(--lv5-bg); border-color: var(--lv5-bd); color: var(--text-main); }
+  .travel-inspector :global(.travel-status-badge.is-lv4) { background: var(--lv4-bg); border-color: var(--lv4-bd); color: var(--text-main); }
+  .travel-inspector :global(.travel-status-badge.is-lv3) { background: var(--lv3-bg); border-color: var(--lv3-bd); color: var(--text-main); }
+  .travel-inspector :global(.travel-status-badge.is-lv2) { background: var(--lv2-bg); border-color: var(--lv2-bd); color: var(--text-main); }
+  .travel-inspector :global(.travel-status-badge.is-lv1) { background: var(--lv1-bg); border-color: var(--lv1-bd); color: var(--text-main); }
+  .travel-inspector :global(.travel-status-badge.is-trip) { border-color: var(--accent-cool); color: var(--accent-cool); }
+
+  .travel-inspector :global(.travel-inspector-cities) {
+    margin: 0;
+    font-size: .82rem;
+    color: var(--accent-strong);
+  }
+
+  .travel-inspector :global(.travel-inspector-note) {
+    margin: 0;
+    font-size: .8rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .travel-inspector :global(.travel-inspector-trips) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    margin-top: .15rem;
+  }
+
+  .travel-inspector :global(.travel-inspector-trip-btn) {
+    padding: .2rem .55rem;
+    border: 1px solid var(--border-color);
+    background: var(--bg-page);
+    color: var(--accent-strong);
+    font-size: .74rem;
+  }
+
+  .travel-inspector :global(.travel-inspector-trip-btn:hover) {
+    border-color: var(--accent-strong);
+  }
+
+  .travel-trip-card {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    transition: border-color 150ms ease;
+  }
+
+  .travel-trip-card.is-active {
+    border-color: var(--accent-strong);
+  }
+
+  .travel-stops-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: .76rem;
+  }
+
+  .travel-stops-list li {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+  }
+
+  .travel-stop-arrow {
+    color: var(--text-muted);
+    font-size: .72rem;
+  }
+
+  .travel-stop-chip {
+    padding: .1rem .4rem;
+    border: 1px solid var(--border-color);
+    background: var(--bg-page);
+    color: var(--text-main);
+    font-size: .74rem;
+    transition: border-color 150ms ease, color 150ms ease;
+  }
+
+  .travel-stop-chip:hover {
+    border-color: var(--accent-strong);
+    color: var(--accent-strong);
+  }
+
+  .travel-card-btn {
+    padding: .3rem .75rem;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--accent-strong);
+    font-size: .76rem;
+    font-weight: 700;
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  }
+
+  .travel-card-btn:hover,
+  .travel-card-btn[aria-pressed="true"] {
+    border-color: var(--accent-strong);
+    background: var(--accent-strong);
+    color: var(--bg-card);
+  }
+
+  @media (max-width: 639px) {
+    .travel-map-panel {
+      padding: .75rem;
+    }
+
+    .travel-stat-card {
+      padding: .6rem .7rem;
+    }
+
+    .travel-stat-card strong {
+      font-size: 1.2rem;
+    }
+  }
+</style>

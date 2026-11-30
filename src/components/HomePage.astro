@@ -16,7 +16,7 @@ import { format, splitJapaneseNames, useLanguage } from '../i18n/index.js';
 // 各言語のトップページの中身（src/pages/index.astro・en/・ko/ から使う）。
 // t はボタンなどの文言、tr() はプロフィールや作品の翻訳（src/i18n/）
 const { lang } = Astro.props;
-const { t, tr, langOf } = useLanguage(lang);
+const { language, t, tr, langOf } = useLanguage(lang);
 
 // よそのサーバーの大きな画像（GitHub に貼った画面写真など）は weserv で縮小・WebP 化する。
 // 自分のドメイン（*.yonu.work のドット絵 OGP など）や public/ の画像はにじまないようそのまま使う
@@ -260,18 +260,26 @@ const sectionTitles = {
           </Fragment>
         ))}
       </div>
-      {history.length > VISIBLE_HISTORY && (
-        <button
-          id="history-toggle"
-          type="button"
-          class="mt-4 border border-[var(--border-color)] px-4 py-2 text-xs font-bold text-[var(--accent-strong)] hover:border-[var(--accent-strong)] transition-colors"
-          aria-expanded="false"
-          data-show={format(t.showAllHistory, { n: history.length })}
-          data-collapse={t.collapseHistory}
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        {history.length > VISIBLE_HISTORY && (
+          <button
+            id="history-toggle"
+            type="button"
+            class="border border-[var(--border-color)] px-4 py-2 text-xs font-bold text-[var(--accent-strong)] hover:border-[var(--accent-strong)] transition-colors"
+            aria-expanded="false"
+            data-show={format(t.showAllHistory, { n: history.length })}
+            data-collapse={t.collapseHistory}
+          >
+            {format(t.showAllHistory, { n: history.length })}
+          </button>
+        )}
+        <a
+          href={`${language.path}travel/`}
+          class="border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-2 text-xs font-bold text-[var(--accent-strong)] hover:border-[var(--accent-strong)] transition-colors"
         >
-          {format(t.showAllHistory, { n: history.length })}
-        </button>
-      )}
+          {t.travelMapLink}
+        </a>
+      </div>
     </section>
 
     <div id="articles" data-scroll-scene="articles" class="article-sign-wrap mb-16 md:mb-20 scroll-mt-24">
