@@ -126,7 +126,7 @@ export const trips = [
       en: 'A five-day local-train and ferry loop from Aizu-Wakamatsu to Beppu in Kyushu and back to Sendai.',
       ko: '아이즈와카마쓰에서 보통열차와 페리를 이어 타고 규슈 벳푸까지 다녀와 5일 만에 센다이로 돌아온 철도 여행.',
     },
-    // 出発地・宿泊地・到着地（乗り換えただけの駅は、下の transfers に書く）
+    // 出発地・滞在地・到着地（乗り換えただけの駅は、下の transfers に書く）。別府は泊まっていないが、この旅で一番長くいた
     stops: [
       { region: 'jp-fukushima', name: { ja: '会津若松', en: 'Aizu-Wakamatsu', ko: '아이즈와카마쓰' } },
       { region: 'jp-hyogo', name: { ja: '姫路', en: 'Himeji', ko: '히메지' } },
@@ -161,7 +161,10 @@ export const trips = [
           { region: 'jp-okayama', name: { ja: '岡山', en: 'Okayama', ko: '오카야마' } },
           { region: 'jp-hiroshima', name: { ja: '三原', en: 'Mihara', ko: '미하라' } },
           { region: 'jp-hiroshima', name: { ja: '大野浦', en: 'Onoura', ko: '오노우라' } },
-          // TODO: 大野浦と南福岡の間の乗換駅（確認待ち。そろうまで公開しない）
+          { region: 'jp-yamaguchi', name: { ja: '岩国', en: 'Iwakuni', ko: '이와쿠니' } },
+          { region: 'jp-yamaguchi', name: { ja: '下関', en: 'Shimonoseki', ko: '시모노세키' } },
+          { region: 'jp-fukuoka', name: { ja: '門司', en: 'Moji', ko: '모지' } },
+          { region: 'jp-fukuoka', name: { ja: '博多', en: 'Hakata', ko: '하카타' } },
         ],
       },
       {
@@ -184,7 +187,11 @@ export const trips = [
           { region: 'jp-ehime', name: { ja: '八幡浜', en: 'Yawatahama', ko: '야와타하마' } },
           { region: 'jp-ehime', name: { ja: '伊予市', en: 'Iyoshi', ko: '이요시' } },
           { region: 'jp-ehime', name: { ja: '伊予西条', en: 'Iyo-Saijo', ko: '이요사이조' } },
-          // TODO: 伊予西条と浜松の間の乗換駅（確認待ち。そろうまで公開しない）
+          { region: 'jp-kagawa', name: { ja: '高松', en: 'Takamatsu', ko: '다카마쓰' } },
+          { region: 'jp-okayama', name: { ja: '岡山', en: 'Okayama', ko: '오카야마' } },
+          { region: 'jp-shiga', name: { ja: '米原', en: 'Maibara', ko: '마이바라' } },
+          { region: 'jp-gifu', name: { ja: '大垣', en: 'Ogaki', ko: '오가키' } },
+          { region: 'jp-shizuoka', name: { ja: '浜松', en: 'Hamamatsu', ko: '하마마쓰' } },
         ],
       },
       {
