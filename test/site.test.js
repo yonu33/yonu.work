@@ -296,7 +296,17 @@ describe('翻訳（src/i18n）のチェック', () => {
       }
     }
 
-    const { stats } = buildTravelSummary();
+    const { stats, regionStates, tripRoutes } = buildTravelSummary();
+    for (const { trip, points } of tripRoutes) {
+      for (const stop of trip.stops) {
+        const related = regionStates.find(({ region }) => region.id === stop.region).relatedTrips.find((entry) => entry.trip === trip);
+        assert.ok(related?.stops.includes(stop), `${trip.id}: ${stop.name.ja} が ${stop.region} の詳細に出ません`);
+      }
+      points.forEach((a, i) => points.slice(i + 1).forEach((b) => {
+        const apart = Math.abs(a.pinX - b.pinX) >= 14 || Math.abs(a.pinY - b.pinY) >= 14;
+        assert.ok(apart, `${trip.id}: 番号 ${a.index} と ${b.index} のピンが重なっています`);
+      }));
+    }
     assert.equal(stats.japanScore, 104, '日本の経県値合計が 104 点と一致しません');
     assert.ok(stats.japanVisited > 0 && stats.koreaVisited > 0 && stats.tripCount === trips.length);
   });
