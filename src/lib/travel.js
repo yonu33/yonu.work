@@ -82,12 +82,13 @@ export function buildTravelSummary() {
   const tripRoutes = trips.map((trip) => {
     // 同じ地域の中で続けて移動したところは、1 回と数える
     const visits = trip.stops.map((stop) => stop.region).filter((id, i, ids) => id !== ids[i - 1]);
-    // ピンは地域ごとに 1 つ。何度も行った地域は番号をまとめ、右端をそろえて左に伸ばす
+    // ピンは地域ごとに 1 つ。何度も行った地域は番号をまとめ、右端をそろえて左に伸ばす（マスより広いときは中央に置く）
     const pins = [...new Set(visits)].map((id) => {
       const rect = tileRect(regionById.get(id));
       const label = visits.flatMap((visit, i) => (visit === id ? [i + 1] : [])).join('·');
       const width = pinWidth(label);
-      return { label, width, x: rect.x + rect.width + 2 - width / 2, y: rect.y + 5, cx: rect.cx, lineY: routeY(rect), tile: rect };
+      const x = Math.max(rect.cx, rect.x + rect.width + 2 - width / 2);
+      return { label, width, x, y: rect.y + 5, cx: rect.cx, lineY: routeY(rect), tile: rect };
     });
     // 線は、乗換駅（transfers）があればその地域を順に通る。なければ stops をそのまま結ぶ
     const path = trip.transfers?.flatMap((day) => day.stations) ?? trip.stops;

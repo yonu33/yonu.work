@@ -106,6 +106,7 @@ export const trips = [
     stops: [
       { region: 'kr-seoul', name: { ja: 'ソウル', en: 'Seoul', ko: '서울' } },
       { region: 'kr-gyeonggi', name: { ja: '義王', en: 'Uiwang', ko: '의왕' } },
+      { region: 'kr-seoul', name: { ja: 'ソウル', en: 'Seoul', ko: '서울' } },
       { region: 'kr-busan', name: { ja: '釜山', en: 'Busan', ko: '부산' } },
       { region: 'kr-seoul', name: { ja: 'ソウル', en: 'Seoul', ko: '서울' } },
       { region: 'kr-jeonbuk', name: { ja: '全州', en: 'Jeonju', ko: '전주' } },
