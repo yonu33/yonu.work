@@ -3,7 +3,7 @@
  *
  * - 3つの言語で同じ項目をそろえる（足りない項目があると npm test が失敗する）。
  * - {n} や {title} は、表示するときに数や作品名に置き換わる。
- * - japaneseOnly は、日本語のまま載せているところ（年表と記事）の見出しに添える。日本語版では空にする。
+ * - japaneseOnly は、記事の見出しに添える（題名は翻訳しても、記事の中身は日本語なので）。日本語版では空にする。
  */
 export const ui = {
   ja: {
@@ -13,6 +13,7 @@ export const ui = {
     japaneseOnly: '',
 
     // ヘッダーと目次
+    clock: '会津の今の時刻（日本時間）',
     language: '言語',
     toggleTheme: 'テーマを切り替える',
     contents: '目次',
@@ -81,6 +82,7 @@ export const ui = {
     ogImageAlt: 'A card styled like a train ticket, with a pixel-art cat, “yonu”, a tagline in Japanese, and “yonu.work”',
     japaneseOnly: '(in Japanese)',
 
+    clock: 'Current time in Aizu (Japan time)',
     language: 'Language',
     toggleTheme: 'Switch theme',
     contents: 'Contents',
@@ -141,6 +143,7 @@ export const ui = {
     ogImageAlt: '승차권 모양의 틀에 도트 그림 고양이와 “yonu”, 일본어 문구, “yonu.work”가 들어간 이미지',
     japaneseOnly: '(일본어)',
 
+    clock: '아이즈의 현재 시각(일본 시간)',
     language: '언어',
     toggleTheme: '테마 전환',
     contents: '목차',

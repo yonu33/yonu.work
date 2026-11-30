@@ -1,6 +1,6 @@
 ---
 import { useLanguage } from '../i18n/index.js';
-const { t } = useLanguage(Astro.props.lang);
+const { t, tr, langOf } = useLanguage(Astro.props.lang);
 // 取得した記事のサービス名のうち、言語によって書き方が変わるもの
 const platformName = (platform) => (platform === 'はてなブログ' ? t.hatenaBlog : platform);
 
@@ -29,6 +29,12 @@ const toProxyUrl = (thumbnail) => {
 // ビルド時に Qiita / Zenn / note / はてなブログ から新しい順に取得する（src/lib/articles.js）
 import { getArticles } from '../lib/articles.js';
 const articles = await getArticles();
+
+// 新しい記事の題名は、src/i18n/articles.js に翻訳を足すまで日本語のまま出す。足し忘れに気づけるよう、ビルドのログに出す
+const untranslated = articles.filter(article => langOf(article.title)).map(article => article.title);
+if (untranslated.length > 0) {
+  console.warn(`[i18n] 翻訳がない記事の題名（${Astro.props.lang}）: ${untranslated.join(' / ')}`);
+}
 ---
 
 <div>
@@ -59,8 +65,8 @@ const articles = await getArticles();
             <span class="text-[10px] text-[var(--text-muted)] font-mono">{article.date}</span>
           </div>
           
-          <h3 lang="ja" class="text-base md:text-lg font-bold text-[var(--text-main)] group-hover:text-[var(--accent-strong)] transition-colors leading-snug">
-            {article.title}
+          <h3 lang={langOf(article.title)} class="text-base md:text-lg font-bold text-[var(--text-main)] group-hover:text-[var(--accent-strong)] transition-colors leading-snug">
+            {tr(article.title)}
           </h3>
         </a>
       );

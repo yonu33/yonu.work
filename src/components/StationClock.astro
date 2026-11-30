@@ -1,0 +1,76 @@
+---
+// ヘッダーの駅の時計。どの国から見ても、会津（日本時間）の今の時刻を出す。
+// 広い画面では「AIZU 12:34 JST」、スマホでは時刻だけ。幅 360px より狭い画面では場所が足りないので出さない
+const { label } = Astro.props;
+---
+
+{/* 時刻はスクリプトで入れるので、動かない環境では隠したままにする */}
+<p class="station-clock" title={label} data-station-clock hidden>
+  <span class="station-clock-note">AIZU</span>
+  <time></time>
+  <span class="station-clock-note">JST</span>
+</p>
+
+<script is:inline>
+  {
+    const clock = document.querySelector('[data-station-clock]');
+    const time = clock.querySelector('time');
+    let timer = 0;
+
+    // 毎秒は動かさず、分が変わるときにだけ書き換える
+    const update = () => {
+      clearTimeout(timer);
+      const japanTime = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString(); // 日本は夏時間がないので、いつも UTC+9
+      time.textContent = japanTime.slice(11, 16);
+      time.dateTime = `${japanTime.slice(0, 16)}+09:00`;
+      timer = setTimeout(update, 60000 - (Date.now() % 60000) + 50);
+    };
+
+    update();
+    clock.hidden = false;
+    // 別のタブを見ている間やスリープ中は更新が遅れるので、戻ってきたらすぐ合わせる
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) update();
+    });
+  }
+</script>
+
+<style>
+  .station-clock {
+    margin: 0 .5rem 0 0;
+    color: var(--accent-cool);
+    font-size: .85rem;
+    white-space: nowrap;
+  }
+
+  .station-clock-note {
+    display: none;
+    color: var(--text-muted);
+    font-size: .75rem;
+    letter-spacing: .08em;
+  }
+
+  @media (max-width: 359px) {
+    .station-clock {
+      display: none;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .station-clock {
+      margin-right: 1.25rem;
+      font-size: 1rem;
+      letter-spacing: .06em;
+    }
+
+    .station-clock-note {
+      display: inline;
+    }
+  }
+
+  @media print {
+    .station-clock {
+      display: none;
+    }
+  }
+</style>

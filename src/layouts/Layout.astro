@@ -4,6 +4,7 @@
 import '@fontsource/dotgothic16';
 import '../styles/global.css';
 import LanguageSwitch from '../components/LanguageSwitch.astro';
+import StationClock from '../components/StationClock.astro';
 import ThemeIcon from '../components/ThemeIcon.astro';
 import { profile } from '../data/profile.js';
 import { useLanguage } from '../i18n/index.js';
@@ -180,6 +181,7 @@ const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
           <span>yonu.work</span>
         </a>
         <div class="flex items-center">
+          <StationClock label={t.clock} />
           <LanguageSwitch label={t.language} current={isHome ? language.code : undefined} />
           <ThemeIcon label={t.toggleTheme} />
         </div>
