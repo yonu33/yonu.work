@@ -44,38 +44,65 @@ const scissorsPath = 'M19 3l-6 6l2 2l7-7V3m-10 9.5a.5.5 0 0 1-.5-.5a.5.5 0 0 1 .
   </div>
 </footer>
 
-<script is:inline>
-  {
-    // アクセスカウンター（functions/api/visits.js）。
-    // トップページ（どの言語でも）を開いたときに、同じブラウザからは 1 日 1 回だけ数を 1 増やす（ブラウザには数えた日付だけを残す）。
-    // それ以外のとき（同じ日の 2 回目以降や 404 ページ）は数を読むだけ。取れなければ何も出さない。
-    // ページの表示を邪魔しないよう、読み込みが終わってから問い合わせる
-    const counter = document.querySelector('[data-visit-counter]');
-    const KEY = 'visit-counted-on';
+<script>
+  // アクセスカウンター（functions/api/visits.js）。
+  // トップページ（どの言語でも）を開いたときに、同じブラウザからは 1 日 1 回だけ数を 1 増やす（ブラウザには数えた日付だけを残す）。
+  // それ以外のとき（同じ日の 2 回目以降や 404 ページ）は数を読むだけ。取れなければ何も出さない。
+  const KEY = 'visit-counted-on';
+  let cachedCount: number | null = null;
+  let controller: AbortController | null = null;
+
+  const renderCount = (counter: HTMLElement, count: number) => {
+    const target = counter.querySelector('[data-visit-count]');
+    if (!target) return;
+    target.textContent = String(count).padStart(6, '0');
+    counter.hidden = false;
+  };
+
+  const initVisitCounter = () => {
+    controller?.abort();
+    const counter = document.querySelector<HTMLElement>('[data-visit-counter]');
+    if (!counter) return;
+
     const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10); // 日本時間の日付
     let countedToday = false;
     try { countedToday = localStorage.getItem(KEY) === today; } catch {}
-    const shouldCount = Boolean(counter?.hasAttribute('data-count-visit')) && !countedToday;
+    const shouldCount = counter.hasAttribute('data-count-visit') && !countedToday;
+
+    // 言語切替などで再表示するとき、すでに数を取得済みかつ加算不要ならすぐに出す
+    if (cachedCount !== null && !shouldCount) {
+      renderCount(counter, cachedCount);
+      return;
+    }
+
+    const currentController = new AbortController();
+    controller = currentController;
 
     const show = async () => {
       try {
-        const res = await fetch('/api/visits', { method: shouldCount ? 'POST' : 'GET' });
+        const res = await fetch('/api/visits', {
+          method: shouldCount ? 'POST' : 'GET',
+          signal: currentController.signal,
+        });
         if (!res.ok) return;
         const { count } = await res.json();
         if (!Number.isFinite(count) || count <= 0) return;
+        cachedCount = count;
         if (shouldCount) {
           try { localStorage.setItem(KEY, today); } catch {}
         }
-        counter.querySelector('[data-visit-count]').textContent = String(count).padStart(6, '0');
-        counter.hidden = false;
+        renderCount(counter, count);
       } catch {}
     };
 
-    if (counter) {
-      if (document.readyState === 'complete') show();
-      else window.addEventListener('load', show, { once: true });
-    }
-  }
+    // ページの表示を邪魔しないよう、読み込みが終わってから問い合わせる
+    if (document.readyState === 'complete') show();
+    else window.addEventListener('load', show, { once: true, signal: currentController.signal });
+  };
+
+  initVisitCounter();
+  document.addEventListener('astro:before-swap', () => controller?.abort());
+  document.addEventListener('astro:after-swap', initVisitCounter);
 </script>
 
 <style>

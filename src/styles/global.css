@@ -729,6 +729,8 @@
     align-items: center;
     justify-content: center;
     gap: .55rem;
+    min-width: 0;
+    overflow: hidden;
     border-right: 1px dashed var(--border-color);
   }
 
@@ -854,6 +856,7 @@
     color: var(--text-main);
     font-size: .82rem;
     line-height: 1.7;
+    overflow-wrap: break-word;
   }
 
   .ticket-role {
@@ -893,6 +896,10 @@
 
     .ticket-name {
       padding: 1.1rem .85rem;
+    }
+
+    .ticket-title-row {
+      gap: .5rem;
     }
 
     .ticket-name h1 {
@@ -1489,7 +1496,7 @@ html[lang="ko"] [lang="ja"] {
 
 /* トップのチケット */
 .ticket-photo span { font-size: .75rem; letter-spacing: .06em; }   /* 旅好きな学生エンジニア */
-.ticket-caption { word-break: keep-all; overflow-wrap: normal; text-align: center; }
+.ticket-caption { max-width: 100%; word-break: keep-all; overflow-wrap: normal; text-align: center; }
 
 /* PC では、肩書きが日本語は 1 行、英語と韓国語は 2 行になる。増えた 1 行を上に伸ばして、どの言語でも猫を同じ位置に置く */
 @media (min-width: 768px) {
@@ -1572,4 +1579,40 @@ footer .text-\[11px\] { font-size: .78rem; }
   .ticket-name > p.ticket-meta-line { font-size: .62rem; }
 
   .section-dock strong { font-size: .66rem; }
+}
+
+@media (max-width: 359px) {
+  .ticket-name h1 { font-size: 2.35rem; }
+}
+
+/* ---------- ページ遷移アニメーション（Astro ClientRouter） ---------- */
+@keyframes page-out-forward {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-6px); }
+}
+
+@keyframes page-in-forward {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes page-out-back {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes page-in-back {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+::view-transition { background: var(--bg-page); }
+::view-transition-group(side-toc),
+::view-transition-group(side-next),
+::view-transition-group(section-dock) { z-index: 2; }
+::view-transition-group(site-header) { z-index: 3; }
+
+/* 言語切替（JA / EN / KO）のときはスムーズスクロールを止めて、見ている位置にそのまま留める */
+html[data-lang-switch] {
+  scroll-behavior: auto !important;
 }

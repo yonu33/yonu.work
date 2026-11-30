@@ -2,6 +2,7 @@
 // ドット文字のフォント（DotGothic16、SIL Open Font License）。Google Fonts ではなく yonu.work から配信する。
 // 文字の範囲ごとに分かれたファイルのうち、ページで使う文字の分だけをブラウザが読む
 import '@fontsource/dotgothic16';
+import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import CatArt from '../components/CatArt.astro';
 import LanguageSwitch from '../components/LanguageSwitch.astro';
@@ -23,6 +24,18 @@ const ogImageAlt = t.ogImageAlt;
 const pageTitle = title ? `${title} | ${siteName}` : siteName;
 
 const discordEmbedColor = "#008578";
+
+// ページ遷移（ClientRouter）のアニメーション。言語切替や 404 からの戻りを控えめなフェード＋縦スライドでつなぐ
+const pageTransition = {
+  forwards: {
+    old: { name: 'page-out-forward', duration: '140ms', easing: 'cubic-bezier(0.4, 0, 1, 1)', fillMode: 'both' },
+    new: { name: 'page-in-forward', duration: '240ms', easing: 'cubic-bezier(0.2, 0, 0, 1)', delay: '40ms', fillMode: 'both' },
+  },
+  backwards: {
+    old: { name: 'page-out-back', duration: '140ms', easing: 'cubic-bezier(0.4, 0, 1, 1)', fillMode: 'both' },
+    new: { name: 'page-in-back', duration: '240ms', easing: 'cubic-bezier(0.2, 0, 0, 1)', delay: '40ms', fillMode: 'both' },
+  },
+};
 
 // 左サイドの目次（画面幅1280px以上で表示）。id はトップページのセクション id
 const tocItems = [
@@ -89,7 +102,7 @@ const jsonLd = {
 const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 ---
 
-<html lang={language.code}>
+<html lang={language.code} transition:animate={pageTransition}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -132,30 +145,27 @@ const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
     <meta name="twitter:image:alt" content={ogImageAlt} />
     {isHome && lang === 'ja' && <script type="application/ld+json" set:html={jsonLdText} />}
     {koreanFontCss && <style is:inline set:html={koreanFontCss}></style>}
-  
-    <script is:inline>
-      const theme = (() => {
-        if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
-          return localStorage.getItem('theme');
-        }
-        if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-          return 'dark';
-        }
-        return 'light';
-      })();
+    <ClientRouter />
 
-      if (theme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
+    <script is:inline>
+      const applyTheme = (root) => {
+        const stored = typeof localStorage !== 'undefined' ? localStorage.getItem('theme') : null;
+        const theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        root.classList.toggle('dark', theme === 'dark');
+      };
+
+      applyTheme(document.documentElement);
+      // ページ遷移（ClientRouter）で <html> が差し替わる前にテーマを引き継ぎ、一瞬白くなるのを防ぐ
+      document.addEventListener('astro:before-swap', (event) => {
+        applyTheme(event.newDocument.documentElement);
+      });
     </script>
   </head>
   <body class="bg-[var(--bg-page)] text-[var(--text-main)] font-sans antialiased min-h-screen transition-colors duration-300">
     {/* 左右の余白（1280px以上で表示）：左＝全セクションの目次、右＝次のセクション。
          現在地の強調と右の中身は HomePage.astro のスクリプトが更新する */}
     {isHome && (
-      <nav class="side-route side-left side-toc" aria-label={t.contents}>
+      <nav class="side-route side-left side-toc" aria-label={t.contents} transition:name="side-toc">
         <ol class="side-toc-list">
           {tocItems.map(item => (
             <li>
@@ -170,14 +180,14 @@ const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
       </nav>
     )}
     {isHome && (
-      <a id="scene-right-link" href="#profile" class="side-route side-right">
+      <a id="scene-right-link" href="#profile" class="side-route side-right" transition:name="side-next">
         <span class="side-arrow" aria-hidden="true">→</span>
         <strong id="scene-right-main">PROFILE</strong>
         <span id="scene-right-sub">{t.profileTitle}</span>
         <span class="side-line" aria-hidden="true"></span>
       </a>
     )}
-    <nav class="sticky top-0 z-50 bg-[var(--bg-card)] border-b border-[var(--border-color)]">
+    <nav class="sticky top-0 z-50 bg-[var(--bg-card)] border-b border-[var(--border-color)]" transition:name="site-header" transition:animate="none">
       <div class="mx-auto max-w-5xl px-5 md:px-8 h-14 flex items-center justify-between">
         <a href={language.path} class="flex items-center gap-2 font-bold text-lg md:text-xl tracking-tight text-[var(--text-main)] shrink-0">
           <CatArt size={32} />
@@ -194,7 +204,7 @@ const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
       <slot />
     </main>
     {isHome && (
-      <nav class="section-dock" aria-label={t.pageSections}>
+      <nav class="section-dock" aria-label={t.pageSections} transition:name="section-dock">
         {dockItems.map(item => (
           <a href={item.href}>
             <span aria-hidden="true">

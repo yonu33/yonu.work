@@ -22,14 +22,19 @@ const { label, current } = Astro.props;
   ))}
 </nav>
 
-<script is:inline>
+<script>
   // 見ていたセクションのまま切り替わるよう、リンクの行き先に今のセクションの #id を付ける（先頭にいるときは付けない）
-  document.querySelectorAll('[data-language-link]').forEach(link => {
-    link.addEventListener('click', () => {
-      const section = document.querySelector('[data-toc-id][aria-current]')?.dataset.tocId;
-      link.hash = section && section !== 'top' ? section : '';
+  const initLanguageSwitch = () => {
+    document.querySelectorAll<HTMLAnchorElement>('[data-language-link]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const section = document.querySelector<HTMLElement>('[data-toc-id][aria-current]')?.dataset.tocId;
+        link.hash = section && section !== 'top' ? section : '';
+      });
     });
-  });
+  };
+
+  initLanguageSwitch();
+  document.addEventListener('astro:after-swap', initLanguageSwitch);
 </script>
 
 <style>

@@ -74,11 +74,14 @@ const initialStampDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString()
   </nav>
 </header>
 
-<script is:inline>
-  {
+<script>
+  const initTicketStamp = () => {
     const el = document.querySelector('[data-ticket-stamp-date]');
     if (el) {
       el.textContent = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(2, 10).replaceAll('-', '.');
     }
-  }
+  };
+
+  initTicketStamp();
+  document.addEventListener('astro:after-swap', initTicketStamp);
 </script>

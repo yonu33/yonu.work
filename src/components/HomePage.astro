@@ -275,55 +275,6 @@ const sectionTitles = {
           {format(t.showAllHistory, { n: history.length })}
         </button>
       )}
-      <script is:inline>
-        {
-          // 「すべて」のときは新しい順に数件だけ出し、残りは「すべて表示」で開く。
-          // 種類を選んだときは、その種類の記録を全部出す（「すべて表示」ボタンは隠す）
-          const filterBar = document.getElementById('history-filter');
-          const historyToggle = document.getElementById('history-toggle');
-          const historySection = document.getElementById('history');
-          const rows = [...document.querySelectorAll('#history .marsu-row')];
-          const years = [...document.querySelectorAll('#history .marsu-year')];
-          let currentFilter = 'all';
-          let expanded = false;
-
-          const render = () => {
-            rows.forEach(row => {
-              row.hidden = currentFilter === 'all'
-                ? !expanded && row.hasAttribute('data-history-extra')
-                : row.dataset.historyType !== currentFilter;
-            });
-            years.forEach(year => {
-              year.hidden = !rows.some(row => !row.hidden && row.dataset.historyYear === year.dataset.historyYear);
-            });
-            filterBar.querySelectorAll('button').forEach(button => {
-              button.setAttribute('aria-pressed', String(button.dataset.historyFilter === currentFilter));
-            });
-            if (historyToggle) {
-              historyToggle.hidden = currentFilter !== 'all';
-              historyToggle.setAttribute('aria-expanded', String(expanded));
-              historyToggle.textContent = expanded ? historyToggle.dataset.collapse : historyToggle.dataset.show;
-            }
-          };
-
-          filterBar.hidden = false;
-          filterBar.addEventListener('click', event => {
-            const button = event.target.closest('button[data-history-filter]');
-            if (!button) return;
-            currentFilter = button.dataset.historyFilter;
-            render();
-          });
-          historyToggle?.addEventListener('click', () => {
-            expanded = !expanded;
-            render();
-            // 下まで読んでから折りたたんだとき、通り過ぎて迷子にならないよう年表の先頭へ戻す
-            if (!expanded && historySection && historySection.getBoundingClientRect().top < 0) {
-              const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-              historySection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-            }
-          });
-        }
-      </script>
     </section>
 
     <div id="articles" data-scroll-scene="articles" class="article-sign-wrap mb-16 md:mb-20 scroll-mt-24">
@@ -364,50 +315,32 @@ const sectionTitles = {
               <span class="retro-label text-[10px]">{contact.label}</span>
               <span class="flex items-center gap-2">
                 <span class="text-sm font-bold text-[var(--accent-strong)]">{contact.val}</span>
-                <span class="contact-copy-badge" data-copy-status>{t.copy}</span>
+                <span class="contact-copy-badge" data-copy-status data-label={t.copy}>{t.copy}</span>
               </span>
             </button>
           )
         ))}
       </div>
-      <script is:inline>
-        // メールアドレスは HTML 上では [at] のままにしておき、押されたときにだけ @ に直してコピーする
-        document.querySelectorAll('#links [data-copy-email]').forEach(button => {
-          const status = button.querySelector('[data-copy-status]');
-          const label = status?.textContent;
-          button.addEventListener('click', async () => {
-            const address = button.dataset.copyEmail.replace('[at]', '@');
-            try {
-              await navigator.clipboard.writeText(address);
-              if (status) status.textContent = button.dataset.copied;
-            } catch {
-              if (status) status.textContent = button.dataset.copyFailed;
-            }
-            setTimeout(() => { if (status) status.textContent = label; }, 1500);
-          });
-        });
-      </script>
     </section>
 
     <MutualLinks lang={lang} />
 
     <Footer lang={lang} countVisit />
   </div>
-  {/* プロジェクト詳細のポップアップ一式。slot="overlay" で main の外（body 直下）に出して、ヘッダーや下部バーより手前に重ねる。
-       スクリプトもここに置き、ポップアップの要素より後で実行されるようにする */}
+  {/* プロジェクト詳細のポップアップ一式。slot="overlay" で main の外（body 直下）に出して、ヘッダーや下部バーより手前に重ねる */}
   <Fragment slot="overlay">
-  <div id="project-backdrop" class="project-backdrop hidden" aria-hidden="true"></div>
-  <aside
-    id="project-popover"
-    class="project-popover hidden"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="project-popover-title"
-    data-image-alt={t.imageAlt}
-    data-latest-commit={t.latestCommit}
-    data-open-site={t.openSite}
-    data-read-article={t.readArticle}
-  >
+    <div id="project-backdrop" class="project-backdrop hidden" aria-hidden="true"></div>
+    <aside
+      id="project-popover"
+      class="project-popover hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="project-popover-title"
+      data-image-alt={t.imageAlt}
+      data-latest-commit={t.latestCommit}
+      data-open-site={t.openSite}
+      data-read-article={t.readArticle}
+    >
       <div class="project-popover-head">
         <span class="flex items-center gap-2">
           <span id="project-popover-index"></span>
@@ -435,33 +368,133 @@ const sectionTitles = {
           <strong id="project-popover-next-title"></strong>
         </button>
       </nav>
-  </aside>
-  <script is:inline>
-    // プロジェクト詳細：カードの data-project-* 属性から中身を作って開く。
-    // クリック / Enter / Space で開き、× ボタン / Esc / 背景クリック / ブラウザの「戻る」で閉じる。
-    // 開いている間は下の PREV / NEXT ボタンや左右矢印キーで前後の作品に切り替えられる。
-    // URL の #id（例: /#tecupid）とも連動するので、特定作品の詳細をそのままリンク共有できる。
-    (() => {
+    </aside>
+  </Fragment>
+
+  <script type="application/json" id="section-titles" set:html={JSON.stringify(sectionTitles)} />
+  <script>
+    import {
+      captureScrollAnchor,
+      captureTextSnapshot,
+      isLanguageSwitch,
+      playTextFlip,
+      restoreScrollAnchor,
+    } from '../lib/textFlip.js';
+
+    // 左右の目次に出すセクション（ページ上の並び順）。scene は data-scroll-scene の値
+    const tocSections = [
+      { scene: 'passport', id: 'top', name: 'TOP' },
+      { scene: 'train', id: 'profile', name: 'PROFILE' },
+      { scene: 'plane', id: 'projects', name: 'PROJECTS' },
+      { scene: 'bus', id: 'history', name: 'HISTORY' },
+      { scene: 'articles', id: 'articles', name: 'ARTICLES' },
+      { scene: 'links', id: 'links', name: 'CONNECTION' },
+      { scene: 'mutual', id: 'mutual-links', name: 'LINKS' },
+    ];
+
+    let cleanup = () => {};
+    let stopTextFlip = (_restore?: boolean) => {};
+    let pendingTextSnapshot: ReturnType<typeof captureTextSnapshot> | null = null;
+    let pendingScrollAnchor: ReturnType<typeof captureScrollAnchor> | null = null;
+    let switchingLanguage = false;
+
+    const initHistory = () => {
+      // 「すべて」のときは新しい順に数件だけ出し、残りは「すべて表示」で開く。
+      // 種類を選んだときは、その種類の記録を全部出す（「すべて表示」ボタンは隠す）
+      const filterBar = document.getElementById('history-filter');
+      if (!filterBar) return;
+      const historyToggle = document.getElementById('history-toggle') as HTMLButtonElement | null;
+      const historySection = document.getElementById('history');
+      const rows = [...document.querySelectorAll<HTMLElement>('#history .marsu-row')];
+      const years = [...document.querySelectorAll<HTMLElement>('#history .marsu-year')];
+      let currentFilter = 'all';
+      let expanded = false;
+
+      const render = () => {
+        rows.forEach((row) => {
+          row.hidden = currentFilter === 'all'
+            ? !expanded && row.hasAttribute('data-history-extra')
+            : row.dataset.historyType !== currentFilter;
+        });
+        years.forEach((year) => {
+          year.hidden = !rows.some((row) => !row.hidden && row.dataset.historyYear === year.dataset.historyYear);
+        });
+        filterBar.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.historyFilter === currentFilter));
+        });
+        if (historyToggle) {
+          historyToggle.hidden = currentFilter !== 'all';
+          historyToggle.setAttribute('aria-expanded', String(expanded));
+          historyToggle.textContent = expanded ? (historyToggle.dataset.collapse ?? '') : (historyToggle.dataset.show ?? '');
+        }
+      };
+
+      filterBar.hidden = false;
+      filterBar.addEventListener('click', (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        const button = target?.closest<HTMLButtonElement>('button[data-history-filter]');
+        if (!button) return;
+        currentFilter = button.dataset.historyFilter ?? 'all';
+        render();
+      });
+      historyToggle?.addEventListener('click', () => {
+        expanded = !expanded;
+        render();
+        // 下まで読んでから折りたたんだとき、通り過ぎて迷子にならないよう年表の先頭へ戻す
+        if (!expanded && historySection && historySection.getBoundingClientRect().top < 0) {
+          const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          historySection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+      });
+    };
+
+    const initEmailCopy = () => {
+      // メールアドレスは HTML 上では [at] のままにしておき、押されたときにだけ @ に直してコピーする
+      document.querySelectorAll<HTMLButtonElement>('#links [data-copy-email]').forEach((button) => {
+        const status = button.querySelector<HTMLElement>('[data-copy-status]');
+        const label = status?.dataset.label ?? status?.textContent ?? '';
+        button.addEventListener('click', async () => {
+          const address = (button.dataset.copyEmail ?? '').replace('[at]', '@');
+          try {
+            await navigator.clipboard.writeText(address);
+            if (status) status.textContent = button.dataset.copied ?? label;
+          } catch {
+            if (status) status.textContent = button.dataset.copyFailed ?? label;
+          }
+          window.setTimeout(() => { if (status) status.textContent = label; }, 1500);
+        });
+      });
+    };
+
+    const initProjectPopover = (signal: AbortSignal) => {
+      // プロジェクト詳細：カードの data-project-* 属性から中身を作って開く。
+      // クリック / Enter / Space で開き、× ボタン / Esc / 背景クリック / ブラウザの「戻る」で閉じる。
+      // 開いている間は下の PREV / NEXT ボタンや左右矢印キーで前後の作品に切り替えられる。
+      // URL の #id（例: /#tecupid）とも連動するので、特定作品の詳細をそのままリンク共有できる。
       const popover = document.getElementById('project-popover');
       const backdrop = document.getElementById('project-backdrop');
       if (!popover || !backdrop) return;
-      const cards = [...document.querySelectorAll('[data-project-card]')];
+
+      const cards = [...document.querySelectorAll<HTMLElement>('[data-project-card]')];
       const text = popover.dataset; // 言語ごとの文言
-      const field = id => popover.querySelector(`#project-popover-${id}`);
-      let openedFrom = null;
+      const field = <T extends HTMLElement = HTMLElement>(id: string) => popover.querySelector<T>(`#project-popover-${id}`);
+      const pagePath = location.pathname;
+      let openedFrom: HTMLElement | null = null;
       let pushedHash = false;
+      let closingViaHistory = false;
 
       // 開いている間は、ポップアップ以外（ヘッダー・本文・下部バーなど）を操作できなくする。
       // クリックだけでなく、Tab キーで背景のリンクに移ることも防ぐ
-      const setBackgroundInert = inert => {
+      const setBackgroundInert = (inert: boolean) => {
         for (const el of document.body.children) {
+          if (!(el instanceof HTMLElement)) continue;
           if (el === popover || el === backdrop || el.tagName === 'SCRIPT' || el.tagName === 'ASTRO-DEV-TOOLBAR') continue;
           el.inert = inert;
         }
       };
 
-      const externalLink = (href, text) => Object.assign(document.createElement('a'), {
-        href, textContent: text, target: '_blank', rel: 'noopener noreferrer'
+      const externalLink = (href: string, label: string) => Object.assign(document.createElement('a'), {
+        href, textContent: label, target: '_blank', rel: 'noopener noreferrer',
       });
 
       const findCardByHash = () => {
@@ -473,23 +506,23 @@ const sectionTitles = {
         return el?.hasAttribute('data-project-card') ? el : null;
       };
 
-      const open = (card, { updateUrl = true } = {}) => {
+      const open = (card: HTMLElement, { updateUrl = true } = {}) => {
         const wasOpen = !popover.classList.contains('hidden');
         if (openedFrom === card && wasOpen) return;
         if (openedFrom && openedFrom !== card) openedFrom.setAttribute('aria-expanded', 'false');
 
         const index = cards.indexOf(card);
         const d = card.dataset;
-        field('index').textContent = `LOG / ${String(index + 1).padStart(2, '0')}`;
-        field('title').textContent = d.projectTitle;
-        field('period').textContent = d.projectPeriod;
-        field('live').hidden = !d.projectSite;
+        field('index')!.textContent = `LOG / ${String(index + 1).padStart(2, '0')}`;
+        field('title')!.textContent = d.projectTitle ?? '';
+        field('period')!.textContent = d.projectPeriod ?? '';
+        field('live')!.hidden = !d.projectSite;
 
-        const fig = field('figure');
-        const img = field('image');
+        const fig = field('figure')!;
+        const img = field<HTMLImageElement>('image')!;
         if (d.projectImage) {
           img.src = d.projectImage;
-          img.alt = d.projectImageAlt || text.imageAlt.replace('{title}', d.projectTitle);
+          img.alt = d.projectImageAlt || (text.imageAlt ?? '').replace('{title}', d.projectTitle ?? '');
           fig.hidden = false;
         } else {
           img.removeAttribute('src');
@@ -497,36 +530,36 @@ const sectionTitles = {
           fig.hidden = true;
         }
 
-        field('description').textContent = d.projectDescription;
-        field('stack').replaceChildren(...Object.entries(JSON.parse(d.projectStack || '{}')).map(([category, value]) => {
+        field('description')!.textContent = d.projectDescription ?? '';
+        field('stack')!.replaceChildren(...Object.entries(JSON.parse(d.projectStack || '{}') as Record<string, string>).map(([category, value]) => {
           const row = document.createElement('div');
           row.append(
             Object.assign(document.createElement('dt'), { textContent: category }),
-            Object.assign(document.createElement('dd'), { textContent: value })
+            Object.assign(document.createElement('dd'), { textContent: value }),
           );
           return row;
         }));
         // リポジトリの情報（スターは 1 以上のときだけ）。どちらもなければ行ごと隠す
-        const repoInfo = [];
+        const repoInfo: string[] = [];
         if (Number(d.projectStars) > 0) repoInfo.push(`★ ${d.projectStars}`);
         if (d.projectLastCommit) repoInfo.push(`${text.latestCommit} ${d.projectLastCommit}`);
-        field('repo').textContent = repoInfo.join(' ・ ');
-        field('repo').hidden = repoInfo.length === 0;
+        field('repo')!.textContent = repoInfo.join(' ・ ');
+        field('repo')!.hidden = repoInfo.length === 0;
 
-        const links = [];
-        if (d.projectSite) links.push(externalLink(d.projectSite, text.openSite));
-        if (d.projectArticle) links.push(externalLink(d.projectArticle, text.readArticle));
+        const links: HTMLAnchorElement[] = [];
+        if (d.projectSite) links.push(externalLink(d.projectSite, text.openSite ?? ''));
+        if (d.projectArticle) links.push(externalLink(d.projectArticle, text.readArticle ?? ''));
         if (d.projectGithub && d.projectGithub !== '非公開') links.push(externalLink(d.projectGithub, 'GitHub →'));
-        field('links').replaceChildren(...links);
-        field('links').hidden = links.length === 0;
+        field('links')!.replaceChildren(...links);
+        field('links')!.hidden = links.length === 0;
 
         // 前後の作品ボタン（端まで行ったら反対側へ循環する）
-        const nav = field('nav');
+        const nav = field('nav')!;
         if (cards.length > 1 && index >= 0) {
           const prevCard = cards[(index - 1 + cards.length) % cards.length];
           const nextCard = cards[(index + 1) % cards.length];
-          field('prev-title').textContent = prevCard.dataset.projectTitle;
-          field('next-title').textContent = nextCard.dataset.projectTitle;
+          field('prev-title')!.textContent = prevCard.dataset.projectTitle ?? '';
+          field('next-title')!.textContent = nextCard.dataset.projectTitle ?? '';
           nav.hidden = false;
         } else {
           nav.hidden = true;
@@ -543,7 +576,7 @@ const sectionTitles = {
         if (updateUrl && card.id && location.hash !== `#${card.id}`) {
           if (wasOpen) {
             // すでに開いている状態での前後移動は履歴を増やさず URL だけ差し替える（戻る 1 回で閉じられるようにする）
-            history.replaceState(null, '', `#${card.id}`);
+            history.replaceState(pushedHash ? null : history.state, '', `#${card.id}`);
           } else {
             history.pushState(null, '', `#${card.id}`);
             pushedHash = true;
@@ -551,11 +584,11 @@ const sectionTitles = {
         }
 
         if (!wasOpen) {
-          popover.querySelector('[data-popover-close]').focus();
+          popover.querySelector<HTMLElement>('[data-popover-close]')?.focus();
         }
       };
 
-      const step = delta => {
+      const step = (delta: number) => {
         if (popover.classList.contains('hidden') || cards.length < 2 || !openedFrom) return;
         const index = cards.indexOf(openedFrom);
         if (index < 0) return;
@@ -576,45 +609,47 @@ const sectionTitles = {
           pushedHash = false;
         } else if (pushedHash) {
           pushedHash = false;
+          closingViaHistory = true;
           history.back();
         } else if (findCardByHash()) {
-          history.replaceState(null, '', location.pathname + location.search);
+          // Astro ClientRouter が保持する history.state を壊さないようそのまま引き継ぐ
+          history.replaceState(history.state, '', location.pathname + location.search);
         }
       };
 
-      const syncFromHash = () => {
+      const syncFromHash = (event?: PopStateEvent) => {
         const card = findCardByHash();
         if (card) {
-          pushedHash = false;
+          pushedHash = event?.state === null;
           open(card, { updateUrl: false });
         } else {
           close({ fromHistory: true });
         }
       };
 
-      cards.forEach(card => {
+      cards.forEach((card) => {
         card.addEventListener('click', () => open(card));
-        card.addEventListener('keydown', event => {
+        card.addEventListener('keydown', (event) => {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
             open(card);
           }
         });
       });
-      popover.querySelector('[data-popover-close]').addEventListener('click', () => close());
-      popover.querySelector('[data-popover-prev]').addEventListener('click', () => step(-1));
-      popover.querySelector('[data-popover-next]').addEventListener('click', () => step(1));
+      popover.querySelector('[data-popover-close]')?.addEventListener('click', () => close());
+      popover.querySelector('[data-popover-prev]')?.addEventListener('click', () => step(-1));
+      popover.querySelector('[data-popover-next]')?.addEventListener('click', () => step(1));
       backdrop.addEventListener('click', () => close());
 
       // スマホ等での左右スワイプ切り替え（縦スクロールと誤認しないよう横移動が十分大きいときだけ反応）
       let touchStartX = 0;
       let touchStartY = 0;
-      popover.addEventListener('touchstart', event => {
+      popover.addEventListener('touchstart', (event) => {
         if (event.touches.length !== 1) return;
         touchStartX = event.touches[0].clientX;
         touchStartY = event.touches[0].clientY;
       }, { passive: true });
-      popover.addEventListener('touchend', event => {
+      popover.addEventListener('touchend', (event) => {
         if (popover.classList.contains('hidden') || event.changedTouches.length !== 1) return;
         const dx = event.changedTouches[0].clientX - touchStartX;
         const dy = event.changedTouches[0].clientY - touchStartY;
@@ -623,119 +658,185 @@ const sectionTitles = {
         }
       }, { passive: true });
 
-      document.addEventListener('keydown', event => {
+      document.addEventListener('keydown', (event) => {
         if (popover.classList.contains('hidden')) return;
         if (event.key === 'Escape') close();
         if (!event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
           if (event.key === 'ArrowLeft') { event.preventDefault(); step(-1); }
           if (event.key === 'ArrowRight') { event.preventDefault(); step(1); }
         }
+      }, { signal });
+
+      // モーダルが pushState で積んだ #id を「戻る」で閉じる際は、ClientRouter のページ遷移が走らないように止める
+      window.addEventListener('popstate', (event) => {
+        if (location.pathname !== pagePath) return;
+        if (closingViaHistory) {
+          closingViaHistory = false;
+          event.stopImmediatePropagation();
+          return;
+        }
+        if (openedFrom && pushedHash) {
+          event.stopImmediatePropagation();
+          syncFromHash(event);
+          return;
+        }
+        if (event.state === null) {
+          syncFromHash(event);
+        }
+      }, { capture: true, signal });
+
+      window.addEventListener('hashchange', () => syncFromHash(), { signal });
+      signal.addEventListener('abort', () => {
+        document.body.classList.remove('project-detail-open');
       });
-      window.addEventListener('popstate', syncFromHash);
-      window.addEventListener('hashchange', syncFromHash);
+
       if (location.hash) syncFromHash();
-    })();
-  </script>
-  </Fragment>
-
-  <script type="application/json" id="section-titles" set:html={JSON.stringify(sectionTitles)} />
-  <script is:inline>
-    // 左右の目次に出すセクション（ページ上の並び順）。scene は data-scroll-scene の値。見出しは言語ごとに #section-titles に入れてある
-    const sectionTitles = JSON.parse(document.getElementById('section-titles').textContent);
-    const tocSections = [
-      { scene: 'passport', id: 'top', name: 'TOP' },
-      { scene: 'train', id: 'profile', name: 'PROFILE' },
-      { scene: 'plane', id: 'projects', name: 'PROJECTS' },
-      { scene: 'bus', id: 'history', name: 'HISTORY' },
-      { scene: 'articles', id: 'articles', name: 'ARTICLES' },
-      { scene: 'links', id: 'links', name: 'CONNECTION' },
-      { scene: 'mutual', id: 'mutual-links', name: 'LINKS' }
-    ];
-    const tocLinks = document.querySelectorAll('[data-toc-id]');
-    const sceneRightLink = document.getElementById('scene-right-link');
-    const sceneRightMain = document.getElementById('scene-right-main');
-    const sceneRightSub = document.getElementById('scene-right-sub');
-    const sceneRightArrow = sceneRightLink?.querySelector('.side-arrow');
-
-    // 左＝目次の中で今いるセクションを強調、右＝次のセクション（最後まで来たら先頭へ戻るリンク）
-    const updateSideToc = (scene) => {
-      const index = tocSections.findIndex(section => section.scene === scene);
-      if (index < 0) return;
-      const current = tocSections[index];
-      const isLast = index === tocSections.length - 1;
-      const next = isLast ? tocSections[0] : tocSections[index + 1];
-      tocLinks.forEach(link => link.toggleAttribute('aria-current', link.dataset.tocId === current.id));
-      if (sceneRightLink) sceneRightLink.href = `#${next.id}`;
-      if (sceneRightMain) sceneRightMain.textContent = next.name;
-      if (sceneRightSub) sceneRightSub.textContent = sectionTitles[next.id];
-      if (sceneRightArrow) sceneRightArrow.textContent = isLast ? '↑' : '→';
     };
 
-    const setScene = (scene) => {
-      document.documentElement.dataset.scene = scene;
-      // スマホの下部バーは6項目なので、相互リンクの位置でも Links を強調したままにする
-      const sceneTargets = {
-        passport: 'top',
-        train: 'profile',
-        plane: 'projects',
-        bus: 'history',
-        articles: 'articles',
-        links: 'links',
-        mutual: 'links'
+    const initSideToc = (signal: AbortSignal) => {
+      // 見出しは言語ごとに #section-titles に入れてある
+      const sectionTitlesEl = document.getElementById('section-titles');
+      if (!sectionTitlesEl) return;
+      const sectionTitles = JSON.parse(sectionTitlesEl.textContent || '{}') as Record<string, string>;
+      const tocLinks = document.querySelectorAll<HTMLElement>('[data-toc-id]');
+      const sceneRightLink = document.getElementById('scene-right-link') as HTMLAnchorElement | null;
+      const sceneRightMain = document.getElementById('scene-right-main');
+      const sceneRightSub = document.getElementById('scene-right-sub');
+      const sceneRightArrow = sceneRightLink?.querySelector('.side-arrow');
+
+      // 左＝目次の中で今いるセクションを強調、右＝次のセクション（最後まで来たら先頭へ戻るリンク）
+      const updateSideToc = (scene: string) => {
+        const index = tocSections.findIndex((section) => section.scene === scene);
+        if (index < 0) return;
+        const current = tocSections[index];
+        const isLast = index === tocSections.length - 1;
+        const next = isLast ? tocSections[0] : tocSections[index + 1];
+        tocLinks.forEach((link) => link.toggleAttribute('aria-current', link.dataset.tocId === current.id));
+        if (sceneRightLink) sceneRightLink.href = `#${next.id}`;
+        if (sceneRightMain) sceneRightMain.textContent = next.name;
+        if (sceneRightSub) sceneRightSub.textContent = sectionTitles[next.id] ?? '';
+        if (sceneRightArrow) sceneRightArrow.textContent = isLast ? '↑' : '→';
       };
-      document.querySelectorAll('.section-dock a').forEach(link => {
-        const active = link.getAttribute('href')?.endsWith(`#${sceneTargets[scene]}`);
-        link.toggleAttribute('aria-current', Boolean(active));
-      });
-      updateSideToc(scene);
+
+      const setScene = (scene: string) => {
+        document.documentElement.dataset.scene = scene;
+        // スマホの下部バーは6項目なので、相互リンクの位置でも Links を強調したままにする
+        const sceneTargets: Record<string, string> = {
+          passport: 'top',
+          train: 'profile',
+          plane: 'projects',
+          bus: 'history',
+          articles: 'articles',
+          links: 'links',
+          mutual: 'links',
+        };
+        document.querySelectorAll<HTMLAnchorElement>('.section-dock a').forEach((link) => {
+          const active = link.getAttribute('href')?.endsWith(`#${sceneTargets[scene]}`);
+          link.toggleAttribute('aria-current', Boolean(active));
+        });
+        updateSideToc(scene);
+      };
+
+      const updateCurrentSection = () => {
+        const sections = [
+          { id: 'profile', element: document.getElementById('profile') },
+          { id: 'projects', element: document.getElementById('projects') },
+          { id: 'history', element: document.getElementById('history') },
+          { id: 'articles', element: document.getElementById('articles') },
+          { id: 'links', element: document.getElementById('links') },
+          { id: 'mutual-links', element: document.getElementById('mutual-links') },
+        ];
+        const marker = window.innerHeight * 0.28;
+        let current = window.scrollY < 240 ? 'top' : 'profile';
+        sections.forEach((section) => {
+          if (!section.element) return;
+          const rect = section.element.getBoundingClientRect();
+          if (rect.top <= marker) current = section.id;
+        });
+        // 縦長の画面で最下部までスクロールしたときは、最後のセクション（相互リンク）として扱う
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
+          current = 'mutual-links';
+        }
+        const sceneById: Record<string, string> = {
+          top: 'passport',
+          profile: 'train',
+          projects: 'plane',
+          history: 'bus',
+          articles: 'articles',
+          links: 'links',
+          'mutual-links': 'mutual',
+        };
+        setScene(sceneById[current]);
+      };
+
+      let scrollFrame = 0;
+      const onScroll = () => {
+        if (scrollFrame) return;
+        scrollFrame = requestAnimationFrame(() => {
+          scrollFrame = 0;
+          updateCurrentSection();
+        });
+      };
+
+      signal.addEventListener('abort', () => cancelAnimationFrame(scrollFrame));
+
+      // 初回表示中は位置を測らず（レイアウト計算の前倒しを避ける）、読み込み完了後や遷移後に現在地を合わせる
+      setScene('passport');
+      if (document.readyState === 'complete') updateCurrentSection();
+      else window.addEventListener('load', onScroll, { once: true, signal });
+      window.addEventListener('scroll', onScroll, { passive: true, signal });
     };
 
-    const updateCurrentSection = () => {
-      const sections = [
-        { id: 'profile', element: document.getElementById('profile') },
-        { id: 'projects', element: document.getElementById('projects') },
-        { id: 'history', element: document.getElementById('history') },
-        { id: 'articles', element: document.getElementById('articles') },
-        { id: 'links', element: document.getElementById('links') },
-        { id: 'mutual-links', element: document.getElementById('mutual-links') }
-      ];
-      const marker = window.innerHeight * 0.28;
-      let current = window.scrollY < 240 ? 'top' : 'profile';
-      sections.forEach(section => {
-        if (!section.element) return;
-        const rect = section.element.getBoundingClientRect();
-        if (rect.top <= marker) current = section.id;
-      });
-      // 縦長の画面で最下部までスクロールしたときは、最後のセクション（相互リンク）として扱う
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
-        current = 'mutual-links';
+    const initHomePage = () => {
+      cleanup();
+      const controller = new AbortController();
+      cleanup = () => controller.abort();
+
+      initHistory();
+      initEmailCopy();
+      initProjectPopover(controller.signal);
+
+      // 言語切替直後は、見ていたセクションを元の画面位置に戻してから目次と文字替えを開始する
+      if (pendingScrollAnchor) {
+        restoreScrollAnchor(pendingScrollAnchor);
+        pendingScrollAnchor = null;
       }
-      const sceneById = {
-        top: 'passport',
-        profile: 'train',
-        projects: 'plane',
-        history: 'bus',
-        articles: 'articles',
-        links: 'links',
-        'mutual-links': 'mutual'
-      };
-      setScene(sceneById[current]);
+      initSideToc(controller.signal);
+
+      if (pendingTextSnapshot) {
+        const snapshot = pendingTextSnapshot;
+        pendingTextSnapshot = null;
+        stopTextFlip = playTextFlip(snapshot);
+      }
     };
 
-    let scrollFrame = 0;
-    const onScroll = () => {
-      if (scrollFrame) return;
-      scrollFrame = requestAnimationFrame(() => {
-        scrollFrame = 0;
-        updateCurrentSection();
-      });
-    };
-
-    // 最初はページの先頭（TOP）として表示し、位置を測るのは読み込みが終わってからにする
-    // （読み込み中に位置やスクロール量を読むとレイアウト計算が前倒しになり、スマホでは表示が遅くなる）。
-    // #history などのリンクや再読み込みで途中から開いたときも、load とスクロールで正しい位置に直る
-    setScene('passport');
-    window.addEventListener('load', onScroll, { once: true });
-    window.addEventListener('scroll', onScroll, { passive: true });
+    initHomePage();
+    document.addEventListener('astro:before-preparation', (event) => {
+      switchingLanguage = isLanguageSwitch(event.from.pathname, event.to.pathname);
+      if (switchingLanguage) document.documentElement.dataset.langSwitch = '';
+      else delete document.documentElement.dataset.langSwitch;
+    });
+    document.addEventListener('astro:before-swap', (event) => {
+      if (switchingLanguage) {
+        pendingScrollAnchor = captureScrollAnchor(document);
+        pendingTextSnapshot = captureTextSnapshot(document);
+        event.newDocument.documentElement.dataset.langSwitch = '';
+        // 言語切替は枠を動かさず文字だけ差し替えるため、View Transition の画面合成（残像）をスキップする
+        event.viewTransition?.skipTransition();
+        stopTextFlip(false);
+      } else {
+        pendingScrollAnchor = null;
+        pendingTextSnapshot = null;
+        delete event.newDocument.documentElement.dataset.langSwitch;
+        stopTextFlip(true);
+      }
+      stopTextFlip = () => {};
+      cleanup();
+    });
+    document.addEventListener('astro:after-swap', initHomePage);
+    document.addEventListener('astro:page-load', () => {
+      switchingLanguage = false;
+      delete document.documentElement.dataset.langSwitch;
+    });
   </script>
 </Layout>
