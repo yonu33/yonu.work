@@ -26,6 +26,7 @@ import { decodePng, encodePng, toPaths, toScanlines, toSvg } from '../src/lib/pi
 import { flipFrame, isLanguageSwitch } from '../src/lib/textFlip.js';
 import { buildTravelSummary, GAP } from '../src/lib/travel.js';
 import { OPENED_ON, openDay } from '../src/lib/openDays.js';
+import { walkingCatSize } from '../src/lib/walkingCat.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sectionIds = new Set(['top', 'profile', 'projects', 'history', 'articles', 'links', 'mutual-links']);
@@ -338,6 +339,27 @@ describe('開設からの日数のチェック', () => {
 });
 
 describe('猫のドット絵のチェック', () => {
+  it('walkingCatSize: 足跡マップの猫が、マスと同じくらいの大きさで、どのドットも同じ大きさになる', () => {
+    // パソコンのようにマスが 32px 以上なら 32px
+    for (const tile of [32, 33.1, 55.6]) for (const ratio of [1, 1.25, 2, 3]) assert.equal(walkingCatSize(tile, ratio), 32);
+    // 幅 390px のスマホ（日本の地図のマスは約 15.6px、韓国は約 26.3px）
+    assert.equal(walkingCatSize(15.6, 2), 16);
+    assert.equal(walkingCatSize(26.3, 2), 24);
+    assert.ok(Math.abs(walkingCatSize(15.6, 3) - 16) < 1e-9);
+    assert.ok(Math.abs(walkingCatSize(26.3, 3) - 80 / 3) < 1e-9);
+    for (const ratio of [0.5, 1, 1.25, 1.5, 2, 2.625, 3, 3.5]) {
+      for (let tile = 8; tile < 32; tile += 0.5) {
+        const size = walkingCatSize(tile, ratio);
+        const dot = (size / 16) * Math.max(1, ratio);
+        assert.ok(dot >= 1 && Math.abs(dot - Math.round(dot)) < 1e-9, `マス ${tile}px・画面 ${ratio} 倍: 1 ドットが ${dot} ピクセルです`);
+        assert.ok(size <= 32 && size >= 10, `マス ${tile}px・画面 ${ratio} 倍: 猫が ${size}px です`);
+        // 1.15 倍を超えてよいのは、それより小さくすると 10px を下回るときだけ
+        const smaller = size - 16 / Math.max(1, ratio);
+        assert.ok(size <= tile * 1.15 + 1e-9 || smaller < 10, `マス ${tile}px・画面 ${ratio} 倍: 猫が ${size}px で大きすぎます`);
+      }
+    }
+  });
+
   it('cat.js: どの顔も 16×16 で、色を決めた文字だけを使っている', () => {
     for (const [char, color] of Object.entries(catColors)) {
       assert.equal([...char].length, 1, `catColors の「${char}」は 1 文字にしてください`);
