@@ -23,6 +23,9 @@ export function tileRect(region) {
   return { x, y, width, height, cx: x + width / 2, cy: y + height / 2 };
 }
 
+/** ルート線の高さ。タイル中央の地名テキストに重ならないよう、少し下を通す */
+const routeY = (rect) => rect.y + rect.height - 6;
+
 /** 表示範囲キー（all / jp / kr）を SVG の viewBox 文字列に変換する */
 export function viewBoxFor(key) {
   const box = MAP_VIEWS[key] ?? MAP_VIEWS.all;
@@ -70,12 +73,16 @@ export function buildTravelSummary() {
     const points = trip.stops.map((stop, index) => {
       const region = regionById.get(stop.region);
       const rect = tileRect(region);
-      // タイル中央の地名テキストに重ならないよう、ルート線は少し下を通す
-      const lineY = rect.y + rect.height - 6;
-      return { index: index + 1, stop, region, cx: rect.cx, cy: rect.cy, lineY, pinX: rect.x + rect.width - 5, pinY: rect.y + 5 };
+      return { index: index + 1, stop, region, cx: rect.cx, cy: rect.cy, lineY: routeY(rect), pinX: rect.x + rect.width - 5, pinY: rect.y + 5 };
     });
-    const polyline = points.map((p) => `${p.cx},${p.lineY}`).join(' ');
-    return { trip, points, polyline, regionIds: [...new Set(trip.stops.map((s) => s.region))] };
+    // 線は、乗換駅（transfers）があればその地域を順に通る。なければ stops をそのまま結ぶ
+    const path = trip.transfers?.flatMap((day) => day.stations) ?? trip.stops;
+    const route = path.map((place) => place.region).filter((id, i, ids) => id !== ids[i - 1]);
+    const polyline = route
+      .map((id) => tileRect(regionById.get(id)))
+      .map((rect) => `${rect.cx},${routeY(rect)}`)
+      .join(' ');
+    return { trip, points, polyline, regionIds: [...new Set([...route, ...trip.stops.map((s) => s.region)])] };
   });
 
   return {

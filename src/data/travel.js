@@ -6,6 +6,8 @@
  *     5: 居住（住んだ） / 4: 宿泊（泊まった） / 3: 訪問（歩いた） /
  *     2: 接地（降り立った） / 1: 通過（通過した） / 0: 未踏（書いていない地域）
  * - trips の stops に含まれる地域は、regionLevels に未記入なら自動で 3（訪問）として扱う。
+ * - transfers（省略可）は日ごとの乗換駅。カードに折りたたんで表示し、地図の線もその地域を順に通る。
+ *   乗り換えただけの地域を「訪問」にしないため、regionLevels には反映しない。
  * - 新しい旅や訪問地を足したら `npm test` で ID の誤字や翻訳漏れを確認できる。
  */
 
@@ -124,6 +126,7 @@ export const trips = [
       en: 'A five-day local-train and ferry loop from Aizu-Wakamatsu to Beppu in Kyushu and back to Sendai.',
       ko: '아이즈와카마쓰에서 보통열차와 페리를 이어 타고 규슈 벳푸까지 다녀와 5일 만에 센다이로 돌아온 철도 여행.',
     },
+    // 出発地・宿泊地・到着地（乗り換えただけの駅は、下の transfers に書く）
     stops: [
       { region: 'jp-fukushima', name: { ja: '会津若松', en: 'Aizu-Wakamatsu', ko: '아이즈와카마쓰' } },
       { region: 'jp-hyogo', name: { ja: '姫路', en: 'Himeji', ko: '히메지' } },
@@ -132,6 +135,69 @@ export const trips = [
       { region: 'jp-ehime', name: { ja: '八幡浜', en: 'Yawatahama', ko: '야와타하마' } },
       { region: 'jp-shizuoka', name: { ja: '浜松', en: 'Hamamatsu', ko: '하마마쓰' } },
       { region: 'jp-miyagi', name: { ja: '仙台', en: 'Sendai', ko: '센다이' } },
+    ],
+    transfers: [
+      {
+        date: '03.07',
+        stations: [
+          { region: 'jp-fukushima', name: { ja: '会津若松', en: 'Aizu-Wakamatsu', ko: '아이즈와카마쓰' } },
+          { region: 'jp-fukushima', name: { ja: '郡山', en: 'Koriyama', ko: '고리야마' } },
+          { region: 'jp-fukushima', name: { ja: '新白河', en: 'Shin-Shirakawa', ko: '신시라카와' } },
+          { region: 'jp-tochigi', name: { ja: '黒磯', en: 'Kuroiso', ko: '구로이소' } },
+          { region: 'jp-tochigi', name: { ja: '宇都宮', en: 'Utsunomiya', ko: '우쓰노미야' } },
+          { region: 'jp-kanagawa', name: { ja: '平塚', en: 'Hiratsuka', ko: '히라쓰카' } },
+          { region: 'jp-shizuoka', name: { ja: '熱海', en: 'Atami', ko: '아타미' } },
+          { region: 'jp-shizuoka', name: { ja: '静岡', en: 'Shizuoka', ko: '시즈오카' } },
+          { region: 'jp-shizuoka', name: { ja: '浜松', en: 'Hamamatsu', ko: '하마마쓰' } },
+          { region: 'jp-aichi', name: { ja: '豊橋', en: 'Toyohashi', ko: '도요하시' } },
+          { region: 'jp-shiga', name: { ja: '米原', en: 'Maibara', ko: '마이바라' } },
+          { region: 'jp-hyogo', name: { ja: '姫路', en: 'Himeji', ko: '히메지' } },
+        ],
+      },
+      {
+        date: '03.08',
+        stations: [
+          { region: 'jp-hyogo', name: { ja: '播州赤穂', en: 'Banshu-Ako', ko: '반슈아코' } },
+          { region: 'jp-okayama', name: { ja: '岡山', en: 'Okayama', ko: '오카야마' } },
+          { region: 'jp-hiroshima', name: { ja: '三原', en: 'Mihara', ko: '미하라' } },
+          { region: 'jp-hiroshima', name: { ja: '大野浦', en: 'Onoura', ko: '오노우라' } },
+          // TODO: 大野浦と南福岡の間の乗換駅（確認待ち。そろうまで公開しない）
+        ],
+      },
+      {
+        date: '03.09',
+        stations: [
+          { region: 'jp-fukuoka', name: { ja: '南福岡', en: 'Minami-Fukuoka', ko: '미나미후쿠오카' } },
+          { region: 'jp-fukuoka', name: { ja: '水城', en: 'Mizuki', ko: '미즈키' } },
+          { region: 'jp-fukuoka', name: { ja: '竹下', en: 'Takeshita', ko: '다케시타' } },
+          { region: 'jp-fukuoka', name: { ja: '小倉', en: 'Kokura', ko: '고쿠라' } },
+          { region: 'jp-oita', name: { ja: '中津', en: 'Nakatsu', ko: '나카쓰' } },
+          { region: 'jp-oita', name: { ja: '別府', en: 'Beppu', ko: '벳푸' } },
+          { region: 'jp-oita', name: { ja: '大分', en: 'Oita', ko: '오이타' } },
+          { region: 'jp-oita', name: { ja: '臼杵', en: 'Usuki', ko: '우스키' } },
+          { region: 'jp-oita', name: { ja: '臼杵港（フェリー）', en: 'Usuki Port (ferry)', ko: '우스키항(페리)' } },
+        ],
+      },
+      {
+        date: '03.10',
+        stations: [
+          { region: 'jp-ehime', name: { ja: '八幡浜', en: 'Yawatahama', ko: '야와타하마' } },
+          { region: 'jp-ehime', name: { ja: '伊予市', en: 'Iyoshi', ko: '이요시' } },
+          { region: 'jp-ehime', name: { ja: '伊予西条', en: 'Iyo-Saijo', ko: '이요사이조' } },
+          // TODO: 伊予西条と浜松の間の乗換駅（確認待ち。そろうまで公開しない）
+        ],
+      },
+      {
+        date: '03.11',
+        stations: [
+          { region: 'jp-shizuoka', name: { ja: '浜松', en: 'Hamamatsu', ko: '하마마쓰' } },
+          { region: 'jp-shizuoka', name: { ja: '沼津', en: 'Numazu', ko: '누마즈' } },
+          { region: 'jp-tokyo', name: { ja: '品川', en: 'Shinagawa', ko: '시나가와' } },
+          { region: 'jp-ibaraki', name: { ja: '水戸', en: 'Mito', ko: '미토' } },
+          { region: 'jp-fukushima', name: { ja: '原ノ町', en: 'Haranomachi', ko: '하라노마치' } },
+          { region: 'jp-miyagi', name: { ja: '仙台', en: 'Sendai', ko: '센다이' } },
+        ],
+      },
     ],
   },
   {

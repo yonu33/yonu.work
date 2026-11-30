@@ -279,6 +279,21 @@ describe('翻訳（src/i18n）のチェック', () => {
           assert.ok(stop.name[code]?.trim(), `${trip.id}/${stop.region}: ${code} の都市名が空です`);
         }
       }
+      for (const { date, stations } of trip.transfers ?? []) {
+        assert.match(date, /^\d{2}\.\d{2}$/, `${trip.id}: 乗換駅の日付は 03.07 のように書いてください（${date}）`);
+        for (const station of stations) {
+          assert.ok(regionById.has(station.region), `${trip.id}/${station.name.ja}: 不明な地域 ID (${station.region})`);
+          for (const code of ['ja', 'en', 'ko']) {
+            assert.ok(station.name[code]?.trim(), `${trip.id}/${station.name.ja}: ${code} の駅名が空です`);
+          }
+        }
+      }
+      if (trip.transfers) {
+        const passed = new Set(trip.transfers.flatMap((day) => day.stations.map((station) => station.region)));
+        for (const stop of trip.stops) {
+          assert.ok(passed.has(stop.region), `${trip.id}: ${stop.name.ja}（${stop.region}）に乗換駅がなく、地図の線が通りません`);
+        }
+      }
     }
 
     const { stats } = buildTravelSummary();
