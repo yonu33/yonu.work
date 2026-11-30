@@ -2,8 +2,8 @@
  * 韓国語版で使うハングルのドット文字フォント（Galmuri14）を、ビルド時に必要な文字だけに絞る。
  *
  * - DotGothic16 にはハングルがないので、ハングルだけ Galmuri14 で表示する。
- * - 対象は src/i18n/ の韓国語（ui.js・content.js）に出てくるハングル。文を変えれば自動で作り直される。
- *   記事の題名など、ほかのところに出てくるハングルは端末のフォントで表示される。
+ * - 対象は src/i18n/ の韓国語（文言とすべての翻訳）に出てくるハングル。文を変えれば自動で作り直される。
+ *   相互リンクの紹介文など、ほかのところに出てくるハングルは端末のフォントで表示される。
  * - ファイル名に中身のハッシュを入れるので、長期間キャッシュしてよい（public/_headers の /fonts/*）。
  * - 絞り込みに失敗したら、元のフォント（約 550KB）をそのまま使う（ビルドは止めない）。
  *
@@ -15,7 +15,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import subsetFont from 'subset-font';
 
-import { content } from '../i18n/content.js';
+import { translationEntries } from '../i18n/index.js';
 import { ui } from '../i18n/ui.js';
 
 const SOURCE = join(process.cwd(), 'src', 'assets', 'fonts', 'Galmuri14.woff2');
@@ -23,7 +23,7 @@ const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힯]/g;
 
 /** 韓国語の文言に出てくるハングル（重複なし） */
 export function koreanCharacters() {
-  const text = JSON.stringify(ui.ko) + content.map((entry) => entry.ko).join('');
+  const text = JSON.stringify(ui.ko) + translationEntries.map((entry) => entry.ko).join('');
   return [...new Set(text.match(HANGUL) ?? [])].sort().join('');
 }
 

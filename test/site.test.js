@@ -9,8 +9,10 @@ import { history, historyTypes } from '../src/data/history.js';
 import { mutualLinks } from '../src/data/mutualLinks.js';
 import { profile } from '../src/data/profile.js';
 import { projects } from '../src/data/projects.js';
+import { articleTitles } from '../src/i18n/articles.js';
 import { content } from '../src/i18n/content.js';
-import { format, splitCaption, useLanguage } from '../src/i18n/index.js';
+import { historyTexts } from '../src/i18n/history.js';
+import { format, splitCaption, translationEntries, useLanguage } from '../src/i18n/index.js';
 import { languages } from '../src/i18n/languages.js';
 import { ui } from '../src/i18n/ui.js';
 import { fetchHatena } from '../src/lib/articles.js';
@@ -95,7 +97,9 @@ describe('src/data の整合性チェック', () => {
 describe('翻訳（src/i18n）のチェック', () => {
   // かな・カナ・漢字と、日本語の文で使う全角の記号
   const hasJapanese = (text) => /[ぁ-んァ-ヶ一-龠（）「」『』、。・＆]/.test(text);
-  // 翻訳の対象になる日本語（年表の本文・記事・相互リンクの紹介文は対象外）
+  // 読み方が分からず、英語版と韓国語版でも日本語のまま載せる名前
+  const untranslatableNames = /karan堂/g;
+  // content.js で翻訳する日本語（年表の本文と記事の題名は、下の別のテストで調べる。相互リンクの紹介文は翻訳しない）
   const sourceTexts = [
     profile.bio,
     ...profile.personal.flatMap((item) => [item.label, item.value]),
@@ -122,15 +126,33 @@ describe('翻訳（src/i18n）のチェック', () => {
     assert.deepEqual(missing, [], 'content.js に翻訳がない日本語があります（日本語を変えたときは ja も直してください）');
     const unused = keys.filter((text) => !sourceTexts.includes(text));
     assert.deepEqual(unused, [], 'content.js に、今の日本語と一致しない（使われていない）翻訳があります');
-    for (const entry of content) {
-      assert.ok(entry.en?.trim() && entry.ko?.trim(), `content.js に空の翻訳があります: ${entry.ja}`);
+  });
+
+  it('history.js: すべての記録に翻訳があり、使われていない翻訳がなく、並び順も同じ', () => {
+    assert.deepEqual(
+      historyTexts.map((entry) => entry.ja),
+      [...new Set(history.map((item) => item.text))],
+      'src/i18n/history.js の ja が、src/data/history.js の text と違います（足し忘れ・直し忘れ・並び順を確認してください）',
+    );
+  });
+
+  it('articles.js: 予備の記事の題名に翻訳がある', () => {
+    const titles = articleTitles.map((entry) => entry.ja);
+    assert.deepEqual(fallbackArticles.map((article) => article.title).filter((title) => !titles.includes(title)), []);
+  });
+
+  it('すべての翻訳: 同じ日本語が重複せず、空欄がない', () => {
+    const keys = translationEntries.map((entry) => entry.ja);
+    assert.deepEqual(keys.filter((key, i) => keys.indexOf(key) !== i), [], '同じ日本語の翻訳が 2 つ以上あります');
+    for (const entry of translationEntries) {
+      assert.ok(entry.en?.trim() && entry.ko?.trim(), `空の翻訳があります: ${entry.ja}`);
     }
   });
 
   it('英語版・韓国語版の文言に日本語が混ざっていない', () => {
     for (const code of ['en', 'ko']) {
-      const texts = [...Object.values(ui[code]), ...content.map((entry) => entry[code])];
-      assert.deepEqual(texts.filter(hasJapanese), [], `${code} の文言に日本語が混ざっています`);
+      const texts = [...Object.values(ui[code]), ...translationEntries.map((entry) => entry[code])];
+      assert.deepEqual(texts.filter((text) => hasJapanese(text.replace(untranslatableNames, ''))), [], `${code} の文言に日本語が混ざっています`);
     }
   });
 
@@ -138,6 +160,9 @@ describe('翻訳（src/i18n）のチェック', () => {
     assert.equal(useLanguage('en').tr('名前'), 'Name');
     assert.equal(useLanguage('ko').tr('まだ訳していない文'), 'まだ訳していない文');
     assert.equal(useLanguage('ja').tr('名前'), '名前');
+    assert.equal(useLanguage('en').langOf('名前'), undefined);
+    assert.equal(useLanguage('en').langOf('まだ訳していない文'), 'ja');
+    assert.equal(useLanguage('ja').langOf('まだ訳していない文'), undefined);
     assert.equal(format('{title} の {n} 件目・{unknown}', { title: 'A', n: 2 }), 'A の 2 件目・{unknown}');
   });
 

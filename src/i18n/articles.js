@@ -1,0 +1,19 @@
+/**
+ * 記事の題名の翻訳。書き方は content.js と同じ。記事の中身は日本語のまま（リンク先も同じ）。
+ *
+ * - 記事はビルドのたびに自動で取得するので、新しい記事の題名は、ここに足すまで日本語のまま表示する。
+ *   翻訳がない題名は、ビルドのログに [i18n] として出る。
+ * - ja は、記事の題名と 1 文字も違わないように書く。
+ */
+export const articleTitles = [
+  {
+    ja: '大学メールアドレスによるメール認証システムを作ってDiscordの大学コミュニティに導入した話',
+    en: 'How I Built an Email Verification System Using University Addresses and Introduced It to a University Discord Community',
+    ko: '대학 이메일 주소로 인증하는 시스템을 만들어 Discord 대학 커뮤니티에 도입한 이야기',
+  },
+  {
+    ja: 'Visual Studio CodeでRemote SSHのすすめ～自宅でも大学の課題をする方法～【会津大生向け】',
+    en: 'Why I Recommend Remote SSH in Visual Studio Code: How to Do University Assignments at Home (for University of Aizu Students)',
+    ko: 'Visual Studio Code에서 Remote SSH를 추천하는 이유: 집에서도 대학 과제를 하는 방법(아이즈대학 학생용)',
+  },
+];

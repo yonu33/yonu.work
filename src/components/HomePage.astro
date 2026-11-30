@@ -16,7 +16,7 @@ import { format, useLanguage } from '../i18n/index.js';
 // 各言語のトップページの中身（src/pages/index.astro・en/・ko/ から使う）。
 // t はボタンなどの文言、tr() はプロフィールや作品の翻訳（src/i18n/）
 const { lang } = Astro.props;
-const { t, tr } = useLanguage(lang);
+const { t, tr, langOf } = useLanguage(lang);
 
 // よそのサーバーの大きな画像（GitHub に貼った画面写真など）は weserv で縮小・WebP 化する。
 // 自分のドメイン（*.yonu.work のドット絵 OGP など）や public/ の画像はにじまないようそのまま使う
@@ -220,7 +220,7 @@ const sectionTitles = {
         <span>03</span>
         <div>
           <p>HISTORY</p>
-          <h2>{t.historyTitle}{t.japaneseOnly && <small class="section-note">{t.japaneseOnly}</small>}</h2>
+          <h2>{t.historyTitle}</h2>
         </div>
       </div>
       {/* 種類で絞り込むボタン。JavaScript が動かないと押しても何も起きないので、最初は隠しておきスクリプトで出す */}
@@ -250,11 +250,11 @@ const sectionTitles = {
               <time class="ticket-label pt-0.5"><span class="mars-dot"></span>{item.date}</time>
               <span class="history-type">{tr(historyTypes[item.type])}</span>
               {item.href ? (
-                <a lang="ja" href={item.href} target="_blank" rel="noopener noreferrer" class="text-sm leading-relaxed hover:underline">
-                  {item.text}
+                <a lang={langOf(item.text)} href={item.href} target="_blank" rel="noopener noreferrer" class="text-sm leading-relaxed hover:underline">
+                  {tr(item.text)}
                 </a>
               ) : (
-                <span lang="ja" class="text-sm leading-relaxed">{item.text}</span>
+                <span lang={langOf(item.text)} class="text-sm leading-relaxed">{tr(item.text)}</span>
               )}
             </div>
           </Fragment>
