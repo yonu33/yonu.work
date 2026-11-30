@@ -10,10 +10,10 @@
 export const content = [
   // ---------- プロフィール（profile.js） ----------
   {
-    // トップの切符に出る。英語が長いと折り返しで切符が縦に伸び、言語を切り替えたときに猫の位置がずれるので短くする
-    // （正式な学部名は、下の「所属」に載せている）
+    // トップの切符に出る。翻訳が日本語より多い行数に折り返すと、切符が縦に伸びて猫の位置がずれるので、短くする
+    // （行数が少ない分には、Hero.astro が日本語と同じ高さを確保する。学部の正式名は、下の「所属」に載せている）
     ja: '会津大学コンピュータ理工学部 2025年度入学生（UoA33）',
-    en: 'CS & Engineering, University of Aizu (since 2025, UoA33)',
+    en: 'CSE, The University of Aizu (since 2025, UoA33)',
     ko: '아이즈대학 컴퓨터이공학부 2025년 입학(UoA33)',
   },
   { ja: '名前', en: 'Name', ko: '이름' },
@@ -24,7 +24,7 @@ export const content = [
   { ja: '所属', en: 'Affiliation', ko: '소속' },
   {
     ja: '会津大学コンピュータ理工学部（2025年度入学・33期生）、GDGoC Aizu（Main Organizer）',
-    en: 'School of Computer Science and Engineering, University of Aizu (entered in 2025, 33rd class); GDGoC Aizu (Main Organizer)',
+    en: 'School of Computer Science and Engineering, The University of Aizu (entered in 2025, 33rd class); GDGoC Aizu (Main Organizer)',
     ko: '아이즈대학 컴퓨터이공학부(2025년 입학·33기), GDGoC Aizu(Main Organizer)',
   },
   { ja: 'サークル', en: 'Clubs', ko: '동아리' },

@@ -1490,6 +1490,20 @@ html[lang="ko"] [lang="ja"] {
 }
 
 .ticket-bio { font-size: .95rem; }                                   /* 会津大学… */
+
+/* 切符の説明文と、高さをそろえるための見えない日本語の文を、同じ場所に重ねる（Hero.astro） */
+.ticket-bio-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ticket-bio-stack > span { grid-area: 1 / 1; }
+
+.ticket-bio-stack > [data-height-of]::before {
+  content: attr(data-height-of);
+  visibility: hidden;
+}
+
 .ticket-role { font-size: .8rem; line-height: 1.6; }                 /* GDGoC Aizu Organizer / … */
 
 /* 見出し・ラベル */
