@@ -22,7 +22,7 @@ export const projects = [
     tags: ["JavaScript", "Cloudflare Workers", "Discord"],
     period: "2025.11 -",
     summary: "毎日定時に会津大学の学食メニューをDiscordへ通知するBot",
-    description: "Discordで学食が分かると便利だと思い制作。毎日定時に会津大学の学食メニューをDiscordへ通知するアプリケーション。10:00に『日替わりランチ』、15:30に『夕食セット』、19:00に『明日のメニュー予告』を通知する。",
+    description: "献立がDiscordに自動で届くと便利だと思い制作。毎日定時に会津大学の学食メニューをDiscordへ通知するアプリケーション。10:00に『日替わりランチ』、15:30に『夕食セット』、19:00に『明日のメニュー予告』を通知する。",
     stack: {
       Frontend: "Discord Client",
       Backend: "Discord Webhook API, JavaScript",
@@ -39,7 +39,7 @@ export const projects = [
     tags: ["JavaScript", "Cloudflare Workers", "GAS"],
     period: "2025.11",
     summary: "大学Discordのメール認証＆自動ロール付与システム",
-    description: "手作業での会津大生の確認に限界があったため制作。大学コミュニティや関連団体のDiscordサーバー参加者向けのメール認証システム。大学ドメインのメールアドレスで認証し、自動でロールを付与する。",
+    description: "手作業だった会津大生の確認を自動化したくて制作。大学コミュニティや関連団体のDiscordサーバー参加者向けのメール認証システム。大学ドメインのメールアドレスで認証し、自動でロールを付与する。",
     stack: {
       Frontend: "Discord Client, HTML, CSS",
       Backend: "JavaScript (Discord API, Gmail API)",
@@ -57,7 +57,7 @@ export const projects = [
     tags: ["Python", "discord.py", "Docker"],
     period: "2026.01",
     summary: "会津弁で喋る中規模コミュニティ向けリマインダーBot",
-    description: "全員に共通の予定は、一度に通知できたほうが便利だと思い制作。Discord上で登録した予定をロールまたはユーザ個人単位に向けて会津弁でメンションする、中規模コミュニティ向けリマインダーBot。",
+    description: "全員に共通の予定を、まとめて自動で通知したくて制作。Discord上で登録した予定をロールまたはユーザ個人単位に向けて会津弁でメンションする、中規模コミュニティ向けリマインダーBot。",
     stack: {
       Frontend: "Discord Client",
       Backend: "Python 3.11 (discord.py, python-dateutil)",
