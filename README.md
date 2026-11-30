@@ -24,6 +24,7 @@ Astro と Tailwind CSS で作った 1 ページの静的サイトで、Cloudflar
 | トップのチケット（SNS リンク・発券情報） | `src/components/Hero.astro` |
 | 見出し・ボタンなどの文言と、サイトの説明文（検索結果や SNS で共有したときに出る文） | `src/i18n/ui.js` |
 | ヘッダーの時計（会津＝日本時間。幅 360px より狭い画面では出さない） | `src/components/StationClock.astro` |
+| 404 ページ（無効な切符） | `src/components/NotFoundPage.astro`（文言は `src/i18n/ui.js`） |
 | フッター（切符の半券。最終更新日は最新の Git コミット日が自動で入る） | `src/components/Footer.astro` |
 
 ### 作ったもの（`projects.js`）
@@ -130,7 +131,7 @@ npm run cards     # 作ったもののプレビュー画像（public/projects/*.
 | `public/_redirects` | 以前の構成のページ（`/top`・`/about`・`/projects`）を、トップページの該当セクションへ転送する |
 | `public/robots.txt` | 検索エンジン向けの設定 |
 | `src/pages/sitemap.xml.js` | `sitemap.xml` をビルド時に作る。各言語のトップページは自動で入る。ほかのページを増やしたら `paths` に追加する |
-| `src/pages/404.astro` | 存在しない URL のときのページ |
+| `src/pages/404.astro`・`en/404.astro`・`ko/404.astro` | 存在しない URL のときのページ。英語版と韓国語版は、ビルドの最後に `en/404.html`・`ko/404.html` に移す（`astro.config.mjs`）。Cloudflare Pages は、開いた URL に一番近い `404.html` を出す |
 
 アクセス解析は Cloudflare Web Analytics を使っています（ダッシュボードで設定。コードの変更は不要）。
 
