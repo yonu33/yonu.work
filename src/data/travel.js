@@ -51,13 +51,15 @@ export const regionLevels = {
   'jp-mie': 1,
 
   // 韓国（trips に登場する地域は自動でも 3 以上になる。宿泊などに分けたいときはここで 4 等を指定）
-  'kr-incheon': 3,
-  'kr-seoul': 3,
-  'kr-gyeonggi': 3,
+  // 4: 宿泊
+  'kr-seoul': 4,
+  'kr-busan': 4,
+  'kr-jeonbuk': 4, // 全州・益山
+  'kr-gyeonggi': 4, // 坡州・東灘
+  'kr-incheon': 4, // ホテルに泊まっただけ（2025 年）
+  // 3: 訪問
   'kr-daejeon': 3,
-  'kr-jeonbuk': 3,
   'kr-gwangju': 3,
-  'kr-busan': 3,
 };
 
 /** 地域ごとの補足メモ（都市名や説明を出したい地域だけ書く） */
@@ -217,9 +219,9 @@ export const trips = [
       ko: '한국 8일 여행',
     },
     summary: {
-      ja: 'ソウル・仁川・京畿エリア（金浦・坡州・東灘）と釜山をめぐった8日間の滞在。',
-      en: 'An 8-day stay visiting Seoul, Incheon, Gyeonggi (Gimpo, Paju, Dongtan), and Busan.',
-      ko: '서울·인천·경기 지역(김포·파주·동탄)과 부산을 둘러본 8일간의 체류.',
+      ja: 'ソウル・京畿エリア（金浦・坡州・東灘）と釜山をめぐり、仁川にも泊まった8日間の旅。',
+      en: 'An 8-day trip around Seoul, Gyeonggi (Gimpo, Paju, Dongtan), and Busan, plus a hotel stay in Incheon.',
+      ko: '서울·경기 지역(김포·파주·동탄)과 부산을 둘러보고, 인천에서도 묵은 8일간의 여행.',
     },
     stops: [
       { region: 'kr-incheon', name: { ja: '仁川', en: 'Incheon', ko: '인천' } },
