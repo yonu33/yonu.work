@@ -22,6 +22,12 @@ export function toPaths(rows, colors) {
   return [...paths].map(([color, d]) => ({ color, d }));
 }
 
+/** SVG ファイル用：背景透明の独立した .svg ファイルの中身を作る */
+export function toSvg(rows, colors) {
+  const paths = toPaths(rows, colors).map(({ color, d }) => `<path fill="${color}" d="${d}"/>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges">${paths}</svg>`;
+}
+
 /**
  * PNG 用：size × size の正方形の真ん中に、1 ドットを dot × dot の大きさで並べた画素データ（余りは透明な余白）。
  * 1 行ごとに先頭に 0 を付ける（PNG で「加工なし」を表す印）

@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { catImages } from '../scripts/cat-images.mjs';
+import { catImages, catSvg } from '../scripts/cat-images.mjs';
 import { fallbackArticles } from '../src/data/articles.js';
 import { catColors, catFrames } from '../src/data/cat.js';
 import { history, historyTypes } from '../src/data/history.js';
@@ -20,7 +20,7 @@ import { ui } from '../src/i18n/ui.js';
 import { fetchHatena } from '../src/lib/articles.js';
 import { getKoreanFont, koreanCharacters } from '../src/lib/koreanFont.js';
 import { descriptionOf, iconUrlOf, siteNameOf } from '../src/lib/mutualLinks.js';
-import { decodePng, encodePng, toPaths, toScanlines } from '../src/lib/pixelArt.js';
+import { decodePng, encodePng, toPaths, toScanlines, toSvg } from '../src/lib/pixelArt.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sectionIds = new Set(['top', 'profile', 'projects', 'history', 'articles', 'links', 'mutual-links']);
@@ -73,7 +73,7 @@ describe('src/data の整合性チェック', () => {
       assert.ok(article.platform && article.title && /^https:\/\//.test(article.url));
     }
 
-    for (const asset of ['og.png', 'favicon.png', 'favicon-192.png', 'apple-touch-icon.png']) {
+    for (const asset of ['og.png', 'favicon.svg', 'favicon.png', 'favicon-192.png', 'apple-touch-icon.png']) {
       const p = join(root, 'public', asset);
       assert.ok(existsSync(p) && statSync(p).size > 0, `public/${asset} が存在しません`);
     }
@@ -229,7 +229,9 @@ describe('猫のドット絵のチェック', () => {
     }
   });
 
-  it('アイコンと OGP 用の猫の PNG が、今の cat.js から作られている（違うときは npm run cat）', () => {
+  it('アイコン（SVG・PNG）と OGP 用の猫が、今の cat.js から作られている（違うときは npm run cat）', () => {
+    const svg = readFileSync(join(root, catSvg), 'utf8');
+    assert.equal(svg, toSvg(catFrames.normal, catColors), `${catSvg} が今の cat.js と違います。npm run cat で作り直してください`);
     for (const { file, size, dot } of catImages) {
       assert.ok(Number.isInteger(dot) && dot * 16 <= size, `${file}: 16 ドットが画像に収まりません`);
       const png = readFileSync(join(root, file));
@@ -245,6 +247,10 @@ describe('猫のドット絵のチェック', () => {
       { color: '#ff0000', d: 'M0 0h2v1h-2zM2 1h1v1h-1z' },
       { color: '#0000ff', d: 'M1 1h1v1h-1z' },
     ]);
+    assert.equal(
+      toSvg(['aa.', '.ba'], colors),
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2" shape-rendering="crispEdges"><path fill="#ff0000" d="M0 0h2v1h-2zM2 1h1v1h-1z"/><path fill="#0000ff" d="M1 1h1v1h-1z"/></svg>',
+    );
     // 2×2 ドットの絵を、1 ドット 1px で 4×4 の真ん中に置く
     const scanlines = toScanlines(['a.', '.b'], colors, { size: 4, dot: 1 });
     const pixel = (x, y) => scanlines.toString('hex', y * 17 + 1 + x * 4, y * 17 + 5 + x * 4);
