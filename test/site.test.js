@@ -187,6 +187,13 @@ describe('翻訳（src/i18n）のチェック', () => {
     assert.deepEqual(splitCaption('Student engineer |who loves travel'), ['Student\u00a0engineer ', 'who\u00a0loves\u00a0travel']);
   });
 
+  it('各言語の 404 ページ（src/pages）があり、その言語を指定している', () => {
+    for (const { code, path } of languages) {
+      const source = readFileSync(join(root, 'src/pages', path, '404.astro'), 'utf8');
+      assert.ok(source.includes(`<NotFoundPage lang="${code}" />`), `src/pages${path}404.astro の lang が ${code} ではありません`);
+    }
+  });
+
   it('各言語のトップページ（src/pages）があり、その言語を指定している', () => {
     for (const { code, path } of languages) {
       const source = readFileSync(join(root, 'src/pages', path, 'index.astro'), 'utf8');

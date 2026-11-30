@@ -1,0 +1,33 @@
+---
+// 存在しないページを開いたときの表示（無効な切符）。
+// 中身は全言語で共通で、各言語の 404.astro（src/pages/）から使う。文言は src/i18n/ui.js
+import Layout from '../layouts/Layout.astro';
+import Footer from './Footer.astro';
+import { useLanguage } from '../i18n/index.js';
+
+const { lang } = Astro.props;
+const { language, t } = useLanguage(lang);
+---
+
+<Layout title="404" lang={lang}>
+  <div class="py-10">
+    <section class="ticket-hero invalid-ticket mb-12 md:mb-16" aria-labelledby="not-found-title">
+      <div class="ticket-main">
+        <div class="ticket-photo">
+          <span>NO BOARDING</span>
+          <img src="/favicon.png" alt="" width="118" height="118" />
+        </div>
+        <div class="ticket-name">
+          <p class="ticket-meta-line">FROM: ??? / TO: ??? / STATUS: 404 NOT FOUND</p>
+          <h1 id="not-found-title">404</h1>
+          <p class="ticket-bio">{t.notFoundMessage}</p>
+          <p class="ticket-role">{t.notFoundReason}</p>
+          <a href={language.path} class="invalid-ticket-back">{t.backToHome}</a>
+        </div>
+      </div>
+      <span class="invalid-ticket-stamp" aria-hidden="true">VOID</span>
+    </section>
+
+    <Footer lang={lang} />
+  </div>
+</Layout>

@@ -73,6 +73,11 @@ export const ui = {
 
     // フッター
     visitors: '訪問者数（同じブラウザからは1日1回まで）',
+
+    // 404 ページ
+    notFoundMessage: 'この切符は無効です。お探しのページは見つかりませんでした。',
+    notFoundReason: 'ページは移動または削除された可能性があります。',
+    backToHome: 'トップページへ戻る →',
   },
 
   en: {
@@ -133,6 +138,10 @@ export const ui = {
     linkKitIcon: 'Icon',
 
     visitors: 'Visitors (counted up to once a day per browser)',
+
+    notFoundMessage: 'This ticket is not valid. The page you are looking for could not be found.',
+    notFoundReason: 'It may have been moved or deleted.',
+    backToHome: 'Back to the top page →',
   },
 
   ko: {
@@ -193,5 +202,9 @@ export const ui = {
     linkKitIcon: '아이콘',
 
     visitors: '방문자 수(같은 브라우저에서는 하루에 한 번만 집계)',
+
+    notFoundMessage: '이 승차권은 유효하지 않습니다. 찾으시는 페이지가 없습니다.',
+    notFoundReason: '페이지가 이동되었거나 삭제되었을 수 있습니다.',
+    backToHome: '첫 페이지로 돌아가기 →',
   },
 };
