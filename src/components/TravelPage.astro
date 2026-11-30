@@ -150,7 +150,7 @@ const clientPayload = JSON.stringify({
         </div>
       </div>
 
-      <div class="travel-map-frame">
+      <div class="travel-map-frame" id="travel-map" data-scroll-anchor>
         <svg
           id="travel-svg"
           viewBox={mapViews.all}
@@ -235,7 +235,7 @@ const clientPayload = JSON.stringify({
       </p>
 
       {/* 選択した地域 or 旅ルートの詳細バー */}
-      <div id="travel-inspector" class="travel-inspector" aria-live="polite">
+      <div id="travel-inspector" class="travel-inspector" aria-live="polite" data-scroll-anchor>
         <p class="travel-inspector-hint">{t.travelSelectHint}</p>
       </div>
     </section>
@@ -246,13 +246,13 @@ const clientPayload = JSON.stringify({
         <span>LOG</span>
         <div>
           <p>TRIPS</p>
-          <h2 id="travel-trips-heading">{t.travelTripsTitle}</h2>
+          <h2 id="travel-trips-heading" data-scroll-anchor>{t.travelTripsTitle}</h2>
         </div>
       </div>
 
       <div class="grid gap-4 md:grid-cols-2">
         {tripRoutes.map(({ trip }, index) => (
-          <article class="retro-panel travel-trip-card" data-trip-card={trip.id}>
+          <article class="retro-panel travel-trip-card" id={`trip-${trip.id}`} data-trip-card={trip.id} data-scroll-anchor>
             <div class="journey-card-head px-4 py-2.5 flex items-center justify-between gap-2">
               <span>TRIP / {String(index + 1).padStart(2, '0')}</span>
               <span>{trip.date}</span>
@@ -297,7 +297,10 @@ const clientPayload = JSON.stringify({
 
   <script type="application/json" id="travel-data" set:html={clientPayload} />
   <script>
+    import { finishFlip, flipText, justSwitchedLanguage, restoreView } from '../lib/languageSwitch.js';
     import { walkingCatSize } from '../lib/walkingCat.js';
+
+    const PAGE_PATH = 'travel/'; // 言語を除いた、このページのパス
 
     type RegionDetail = {
       name: string;
@@ -333,6 +336,17 @@ const clientPayload = JSON.stringify({
       };
     };
 
+    // 言語を切り替えても、選んでいる旅・地図・地域と、開いている乗換駅を引き継ぐ
+    type TravelState = {
+      trip: string;
+      view: string;
+      region: string | null;
+      details: { kind: 'region' | 'trip'; id: string } | null; // 地図の下に出している地域か旅
+      openTransfers: string[];
+    };
+    let readState: (() => TravelState) | null = null;
+    let savedState: TravelState | null = null;
+
     const initTravelPage = () => {
       const root = document.querySelector<HTMLElement>('[data-travel-page]');
       const dataEl = document.getElementById('travel-data');
@@ -356,6 +370,7 @@ const clientPayload = JSON.stringify({
       let activeTrip = 'all';
       let activeView = 'all';
       let selectedRegion: string | null = null;
+      let details: TravelState['details'] = null;
 
       // ---------- 猫が旅の線に沿って進む（再生を押したときだけ動き、終点で止まる） ----------
       const CAT_SPEED = 120; // 1 秒に進む距離（地図の座標で、マス 1 つ分が 40）
@@ -385,6 +400,7 @@ const clientPayload = JSON.stringify({
       };
 
       const syncPlayButton = () => {
+        finishFlip(); // 文字替えの途中なら、先に終わらせてからボタンの文字を変える
         const trip = payload.trips[activeTrip];
         playButton.hidden = !trip || (activeView !== 'all' && activeView !== trip.area);
         playButton.classList.toggle('is-playing', catFrame !== 0);
@@ -458,6 +474,7 @@ const clientPayload = JSON.stringify({
       const renderRegionInspector = (regionId: string) => {
         const info = payload.regions[regionId];
         if (!info) return;
+        details = { kind: 'region', id: regionId };
 
         const wrap = document.createElement('div');
         wrap.className = 'travel-inspector-body';
@@ -506,6 +523,7 @@ const clientPayload = JSON.stringify({
       const renderTripInspector = (tripId: string) => {
         const trip = payload.trips[tripId];
         if (!trip) return;
+        details = { kind: 'trip', id: tripId };
 
         const wrap = document.createElement('div');
         wrap.className = 'travel-inspector-body';
@@ -534,6 +552,7 @@ const clientPayload = JSON.stringify({
       };
 
       const syncMapHighlights = () => {
+        finishFlip();
         const trip = activeTrip !== 'all' ? payload.trips[activeTrip] : null;
         const tripRegions = trip ? new Set(trip.regionIds) : null;
 
@@ -630,10 +649,39 @@ const clientPayload = JSON.stringify({
         });
       });
 
+      const transfersOf = (card: HTMLElement) => card.querySelector<HTMLDetailsElement>('.travel-transfers');
+      readState = () => ({
+        trip: activeTrip,
+        view: activeView,
+        region: selectedRegion,
+        details,
+        openTransfers: tripCards.filter((card) => transfersOf(card)?.open).map((card) => card.dataset.tripCard ?? ''),
+      });
+
+      const state = justSwitchedLanguage(PAGE_PATH) ? savedState : null;
+      savedState = null;
+      if (state) {
+        activeTrip = state.trip;
+        selectedRegion = state.region;
+        setView(state.view);
+        if (state.details?.kind === 'region') renderRegionInspector(state.details.id);
+        if (state.details?.kind === 'trip') renderTripInspector(state.details.id);
+        tripCards.forEach((card) => {
+          const transfers = transfersOf(card);
+          if (transfers) transfers.open = state.openTransfers.includes(card.dataset.tripCard ?? '');
+        });
+      }
+
       syncMapHighlights();
+      restoreView(PAGE_PATH);
+      flipText(PAGE_PATH);
     };
 
     initTravelPage();
+    document.addEventListener('astro:before-swap', () => {
+      savedState = readState?.() ?? null;
+      readState = null;
+    });
     document.addEventListener('astro:after-swap', initTravelPage);
   </script>
 </Layout>

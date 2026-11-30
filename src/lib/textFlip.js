@@ -8,18 +8,29 @@
  */
 import { languages } from '../i18n/languages.js';
 
-const languagePaths = new Set(languages.map((language) => language.path));
+// '/en/' などを '/'（日本語）より先に調べるため、長い順に並べる
+const languagePaths = languages.map((language) => language.path).sort((a, b) => b.length - a.length);
+
+// 文字替えの対象（下の TARGET_GROUPS）があるページ。言語を除いたパスで書く（'' はトップページ、'travel/' は足跡マップ）
+const FLIP_PAGES = ['', 'travel/'];
 
 // どの言語のフォント（DotGothic16 / Galmuri14）でも崩れない ASCII 記号だけをフリップ中の中間文字に使う
 const FLIP_GLYPHS = ['/', '-', ':', '+'];
 
 const normalizePath = (pathname) => (pathname.endsWith('/') ? pathname : `${pathname}/`);
 
-/** トップページ同士の別言語への移動かどうかを判定する */
-export function isLanguageSwitch(fromPathname, toPathname) {
-  const from = normalizePath(fromPathname);
-  const to = normalizePath(toPathname);
-  return from !== to && languagePaths.has(from) && languagePaths.has(to);
+/** パスを、言語の部分（'/' や '/en/'）と、言語を除いた部分（トップページは ''）に分ける */
+const splitPath = (pathname) => {
+  const path = normalizePath(pathname);
+  const language = languagePaths.find((prefix) => path.startsWith(prefix)) ?? '';
+  return { language, page: path.slice(language.length) };
+};
+
+/** 同じページの別言語版への移動なら、言語を除いたパス（トップページは ''）を返す。それ以外の移動は null */
+export function languageSwitchPage(fromPathname, toPathname) {
+  const from = splitPath(fromPathname);
+  const to = splitPath(toPathname);
+  return from.language !== to.language && from.page === to.page && FLIP_PAGES.includes(to.page) ? to.page : null;
 }
 
 /**
@@ -61,6 +72,8 @@ export function flipFrame(oldChars, newChars, progress, step = 0) {
 //   element   … 要素全体の文字を差し替え、終了時に元の childNodes（<span lang="ja"> 等）を復元する
 //   firstText … 先頭のテキストノードだけを差し替える（横の件数 <span> や <small> 注記を残すため）
 //   textNodes … 要素内の各テキストノードをそのまま個別に差し替える（.ticket-caption の <wbr> 折り返しを崩さないため）
+// lock を付けた要素は、文字替えの間だけ、大きさを新しい言語のときの大きさに固定する。
+// 足跡マップは、ボタンや文章の折り返しが途中で変わると、下にある地図が上下に動いてしまうため。
 const TARGET_GROUPS = [
   { selector: '.ticket-caption', mode: 'textNodes' },
   { selector: '.ticket-bio-stack > span:first-child', mode: 'element' },
@@ -88,14 +101,51 @@ const TARGET_GROUPS = [
   { selector: '.link-kit dt', mode: 'element' },
   { selector: '.link-kit dd code', mode: 'element' },
   { selector: '.link-kit button', mode: 'element' },
+  // ---------- 足跡マップ（見出しの h2 は、上の .section-title h2 と同じ） ----------
+  { selector: '.travel-back-link', mode: 'element', lock: true },
+  { selector: '.travel-page .section-title h1', mode: 'element', lock: true },
+  { selector: '.travel-page > header > p', mode: 'element', lock: true },
+  { selector: '.travel-stat-card dt', mode: 'element', lock: true },
+  { selector: '.travel-stat-card dd span', mode: 'element', lock: true },
+  { selector: '.travel-route-bar button', mode: 'firstText', lock: true },
+  { selector: '.travel-view-bar button', mode: 'element', lock: true },
+  { selector: '.travel-tile text', mode: 'element' },
+  { selector: '.travel-play', mode: 'element', lock: true },
+  { selector: '.travel-legend span', mode: 'firstText', lock: true },
+  { selector: '.travel-source', mode: 'firstText', lock: true },
+  { selector: '.travel-inspector-hint', mode: 'element', lock: true },
+  { selector: '.travel-inspector-head strong', mode: 'element', lock: true },
+  { selector: '.travel-status-badge', mode: 'element', lock: true },
+  { selector: '.travel-inspector-cities', mode: 'element', lock: true },
+  { selector: '.travel-inspector-note', mode: 'element', lock: true },
+  { selector: '.travel-inspector-trip-btn', mode: 'element', lock: true },
+  { selector: '.travel-trip-card h3', mode: 'element', lock: true },
+  { selector: '.travel-trip-card h3 + p', mode: 'element', lock: true },
+  { selector: '.travel-stop-chip', mode: 'element', lock: true },
+  { selector: '.travel-transfers summary', mode: 'element', lock: true },
+  { selector: '.travel-transfers dd', mode: 'element', lock: true },
+  { selector: '.travel-card-btn', mode: 'element', lock: true },
 ];
 
 // 下のセクションから順に見て、現在表示しているセクションの画面上端からの位置を覚えておく
 const SCROLL_ANCHOR_IDS = ['mutual-links', 'links', 'articles', 'history', 'projects', 'profile', 'top'];
 
+// トップページ以外では、id と data-scroll-anchor を付けた要素のうち、画面の上から 2 割の高さに一番近いものを目印にする
+// （まだ画面の下に隠れているものは除く。カードのように小さい要素が並ぶので、画面の中央より上のものに合わせると、見ている段がずれる）
+const nearestAnchor = (root) => {
+  const line = window.innerHeight * 0.2;
+  const [nearest] = [...root.querySelectorAll('[id][data-scroll-anchor]')]
+    .map((el) => ({ id: el.id, top: el.getBoundingClientRect().top }))
+    .filter(({ top }) => top < window.innerHeight)
+    .sort((a, b) => Math.abs(a.top - line) - Math.abs(b.top - line));
+  return nearest ?? null;
+};
+
 /** 言語切替前のスクロール位置（見ているセクションの上端との相対位置）を記録する */
 export function captureScrollAnchor(root = document) {
   if (window.scrollY < 40) return { id: null, offset: window.scrollY };
+  const nearest = nearestAnchor(root);
+  if (nearest) return nearest;
   for (const id of SCROLL_ANCHOR_IDS) {
     const el = root.getElementById(id);
     if (!el) continue;
@@ -136,6 +186,22 @@ const isInViewport = (el) => {
   return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
 };
 
+/** 文字が 1 行に収まっているかどうか */
+const isOneLine = (el) => {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const style = getComputedStyle(el);
+  const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5;
+  return range.getBoundingClientRect().height < lineHeight * 1.6;
+};
+
+/** lock を付けた要素の大きさを、今（新しい言語）の大きさに固定するスタイル。SVG の文字は大きさが変わらないので要らない */
+const lockedSize = (el, rect) => {
+  if (!(el instanceof HTMLElement)) return {};
+  const size = { width: `${rect.width}px`, height: `${rect.height}px`, overflow: 'clip' };
+  return isOneLine(el) ? { ...size, whiteSpace: 'nowrap' } : size;
+};
+
 /** 現在のページの対象要素のテキストをグループごとに記録する */
 export function captureTextSnapshot(root = document) {
   return TARGET_GROUPS.map(({ selector, mode }) =>
@@ -154,7 +220,7 @@ export function playTextFlip(snapshot, root = document) {
   }
 
   const items = [];
-  const pushTextNodeItem = (el, textNode, oldText, newText, top) => {
+  const pushTextNodeItem = (el, textNode, oldText, newText, top, styles = {}) => {
     if (!oldText || !newText || oldText === newText) return;
     const oldChars = [...oldText];
     const newChars = [...newText];
@@ -165,8 +231,8 @@ export function playTextFlip(snapshot, root = document) {
       mode: 'firstText',
       textNode,
       savedNodes: null,
-      prevMinHeight: '',
-      lockHeight: '',
+      styles,
+      prevStyles: {},
       oldChars,
       newChars,
       duration,
@@ -176,12 +242,12 @@ export function playTextFlip(snapshot, root = document) {
     });
   };
 
-  TARGET_GROUPS.forEach(({ selector, mode }, groupIndex) => {
+  TARGET_GROUPS.forEach(({ selector, mode, lock }, groupIndex) => {
     const prevTexts = snapshot[groupIndex];
     if (!prevTexts) return;
     const elements = [...root.querySelectorAll(selector)];
     elements.forEach((el, index) => {
-      if (!(el instanceof HTMLElement) || !isInViewport(el)) return;
+      if (!(el instanceof HTMLElement || el instanceof SVGElement) || !isInViewport(el)) return;
       const rect = el.getBoundingClientRect();
 
       if (mode === 'textNodes') {
@@ -193,10 +259,7 @@ export function playTextFlip(snapshot, root = document) {
         });
         // 途中フレームで一時的に 1 行に縮んで猫が上下しないよう、要素全体の高さを固定する
         if (items.length > startCount && rect.height > 0) {
-          const prevMinHeight = el.style.minHeight;
-          const lockHeight = `${Math.ceil(rect.height)}px`;
-          items[startCount].prevMinHeight = prevMinHeight;
-          items[startCount].lockHeight = lockHeight;
+          items[startCount].styles = { minHeight: `${Math.ceil(rect.height)}px` };
         }
         return;
       }
@@ -207,7 +270,7 @@ export function playTextFlip(snapshot, root = document) {
 
       if (mode === 'firstText') {
         const textNode = firstTextNodeOf(el);
-        if (textNode) pushTextNodeItem(el, textNode, oldText, newText, rect.top);
+        if (textNode) pushTextNodeItem(el, textNode, oldText, newText, rect.top, lock ? lockedSize(el, rect) : {});
         return;
       }
 
@@ -222,8 +285,8 @@ export function playTextFlip(snapshot, root = document) {
         mode,
         textNode: null,
         savedNodes: [...el.childNodes],
-        prevMinHeight: el.style.minHeight,
-        lockHeight: rect.height > 0 ? `${Math.ceil(rect.height)}px` : '',
+        styles: lock || el instanceof SVGElement ? lockedSize(el, rect) : { minHeight: `${Math.ceil(rect.height)}px` },
+        prevStyles: {},
         oldChars,
         newChars,
         duration,
@@ -236,11 +299,26 @@ export function playTextFlip(snapshot, root = document) {
 
   if (items.length === 0) return () => {};
 
+  // 読み上げる欄（aria-live）の中の文字を差し替える間は、途中の文字が読み上げられないように止めておく
+  const liveRegions = new Map();
+  for (const { el } of items) {
+    const region = el.closest('[aria-live]');
+    if (region && !liveRegions.has(region)) liveRegions.set(region, region.getAttribute('aria-live'));
+  }
+  for (const region of liveRegions.keys()) region.setAttribute('aria-live', 'off');
+  const restoreLiveRegions = () => {
+    for (const [region, value] of liveRegions) region.setAttribute('aria-live', value);
+    liveRegions.clear();
+  };
+
   // 画面の上から下へごくわずかな時差を付けて、案内板が波打つように切り替える
   items.sort((a, b) => a.top - b.top);
   items.forEach((item, index) => {
     item.delay = Math.min(120, index * 16);
-    if (item.lockHeight) item.el.style.minHeight = item.lockHeight;
+    for (const [name, value] of Object.entries(item.styles)) {
+      item.prevStyles[name] = item.el.style[name];
+      item.el.style[name] = value;
+    }
     // スワップ直後の初回ペイントで新テキストが一瞬見えないよう、フレーム 0 に旧テキストをセットしておく
     const initial = item.oldChars.join('');
     if (item.mode === 'firstText' && item.textNode) item.textNode.textContent = initial;
@@ -255,7 +333,7 @@ export function playTextFlip(snapshot, root = document) {
     } else if (item.savedNodes) {
       item.el.replaceChildren(...item.savedNodes);
     }
-    if (item.lockHeight) item.el.style.minHeight = item.prevMinHeight;
+    Object.assign(item.el.style, item.prevStyles);
   };
 
   let rafId = 0;
@@ -290,6 +368,7 @@ export function playTextFlip(snapshot, root = document) {
       rafId = requestAnimationFrame(tick);
     } else {
       rafId = 0;
+      restoreLiveRegions();
     }
   };
 
@@ -300,5 +379,6 @@ export function playTextFlip(snapshot, root = document) {
     cancelAnimationFrame(rafId);
     rafId = 0;
     if (restore) items.forEach(restoreItem);
+    restoreLiveRegions();
   };
 }
