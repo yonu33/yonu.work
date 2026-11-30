@@ -29,6 +29,7 @@ export function koreanCharacters() {
     ...regions.flatMap((r) => [r.short.ko, r.name.ko]),
     ...regionNotes.flatMap((entry) => [entry.city.ko, entry.note.ko]),
     ...trips.flatMap((trip) => [trip.title.ko, trip.shortTitle?.ko ?? '', trip.summary.ko, ...trip.stops.map((stop) => stop.name.ko)]),
+    ...trips.flatMap((trip) => (trip.transfers ?? []).flatMap((day) => day.stations.map((station) => station.name.ko))),
   ].join('');
   const text = JSON.stringify(ui.ko) + translationEntries.map((entry) => entry.ko).join('') + travelText;
   return [...new Set(text.match(HANGUL) ?? [])].sort().join('');
