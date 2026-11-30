@@ -57,7 +57,7 @@ export const projects = [
     tags: ["Python", "discord.py", "Docker"],
     period: "2026.01",
     summary: "会津弁で喋る中規模コミュニティ向けリマインダーBot",
-    description: "Discord上で登録した予定をロールまたはユーザ個人単位に向けて会津弁でメンションする、中規模コミュニティ向けリマインダーBot。",
+    description: "全員に共通の予定は、一度に通知できたほうが便利だと思い制作。Discord上で登録した予定をロールまたはユーザ個人単位に向けて会津弁でメンションする、中規模コミュニティ向けリマインダーBot。",
     stack: {
       Frontend: "Discord Client",
       Backend: "Python 3.11 (discord.py, python-dateutil)",
