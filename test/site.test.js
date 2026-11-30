@@ -24,7 +24,7 @@ import { getKoreanFont, koreanCharacters } from '../src/lib/koreanFont.js';
 import { descriptionOf, iconUrlOf, siteNameOf } from '../src/lib/mutualLinks.js';
 import { decodePng, encodePng, toPaths, toScanlines, toSvg } from '../src/lib/pixelArt.js';
 import { flipFrame, isLanguageSwitch } from '../src/lib/textFlip.js';
-import { buildTravelSummary } from '../src/lib/travel.js';
+import { buildTravelSummary, GAP } from '../src/lib/travel.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sectionIds = new Set(['top', 'profile', 'projects', 'history', 'articles', 'links', 'mutual-links']);
@@ -303,8 +303,13 @@ describe('翻訳（src/i18n）のチェック', () => {
         assert.ok(related?.stops.includes(stop), `${trip.id}: ${stop.name.ja} が ${stop.region} の詳細に出ません`);
       }
       for (const { label, width, x, tile } of pins) {
-        assert.ok(x - width / 2 >= tile.x, `${trip.id}: 番号 ${label} のピンが、左のマスにはみ出しています`);
+        const inside = x - width / 2 >= tile.x - GAP && x + width / 2 <= tile.x + tile.width + GAP;
+        assert.ok(inside, `${trip.id}: 番号 ${label} のピンが、となりのマスにはみ出しています`);
       }
+      pins.forEach((a, i) => pins.slice(i + 1).forEach((b) => {
+        const apart = Math.abs(a.x - b.x) >= (a.width + b.width) / 2 || Math.abs(a.y - b.y) >= 14;
+        assert.ok(apart, `${trip.id}: 番号 ${a.label} と ${b.label} のピンが重なっています`);
+      }));
     }
     assert.equal(stats.japanScore, 104, '日本の経県値合計が 104 点と一致しません');
     assert.ok(stats.japanVisited > 0 && stats.koreaVisited > 0 && stats.tripCount === trips.length);
