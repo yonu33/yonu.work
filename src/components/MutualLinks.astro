@@ -12,7 +12,8 @@ const linkKit = [
   { label: t.linkKitName, value: 'yonu.work' },
   { label: 'URL', value: new URL(language.path, 'https://yonu.work').href },
   { label: t.linkKitDescription, value: t.siteDescription },
-  { label: t.linkKitIcon, value: 'https://yonu.work/favicon.png' },
+  { label: format(t.linkKitIcon, { format: 'PNG' }), value: 'https://yonu.work/favicon.png' },
+  { label: format(t.linkKitIcon, { format: 'SVG' }), value: 'https://yonu.work/favicon.svg' },
 ];
 ---
 

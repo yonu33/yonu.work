@@ -1378,7 +1378,7 @@ html[lang="ko"] [lang="ja"] {
 
 .link-kit-rows div {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
+  grid-template-columns: 6.2rem minmax(0, 1fr);
   align-items: center;
   gap: .75rem;
   padding: .45rem 0;
