@@ -1,5 +1,6 @@
 ---
 import { profile } from '../data/profile.js';
+import PixelCat from './PixelCat.astro';
 import { format, splitCaption, useLanguage } from '../i18n/index.js';
 import githubSvg from '../assets/icons/github.svg?raw';
 import xSvg from '../assets/icons/x.svg?raw';
@@ -20,8 +21,6 @@ const captionParts = splitCaption(t.caption);
 const ticketMeta = ['FROM: SENDAI', 'VIA: AIZU', 'TO: TBD', 'ID: YONU33', 'ISSUE DATE: 2025.11.01'];
 // 入鋏スタンプの初期表示（スクリプトで訪問当日の日本時間に更新する）
 const initialStampDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(2, 10).replaceAll('-', '.');
-// 表示枠（118×118、高解像度画面で2倍の236px）に合わせて GitHub から 240px 四方で受け取る
-const avatarSrc = `${profile.avatar}${profile.avatar.includes('?') ? '&' : '?'}s=240`;
 ---
 
 <header class="ticket-hero mb-12 md:mb-16">
@@ -29,7 +28,7 @@ const avatarSrc = `${profile.avatar}${profile.avatar.includes('?') ? '&' : '?'}s
     <div class="ticket-photo">
       {/* 日本語は <wbr> と word-break: keep-all で、「旅好きな／学生エンジニア」の位置でだけ改行する */}
       <span class="ticket-caption">{captionParts.map((part, i) => <Fragment>{i > 0 && <wbr />}{part}</Fragment>)}</span>
-      <img src={avatarSrc} alt={format(t.avatarAlt, { name: profile.name })} width="118" height="118" fetchpriority="high" decoding="async" />
+      <PixelCat label={format(t.catLabel, { name: profile.name })} />
     </div>
     <div class="ticket-name">
       <p class="ticket-meta-line">

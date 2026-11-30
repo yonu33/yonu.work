@@ -4,7 +4,9 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { catImages } from '../scripts/cat-images.mjs';
 import { fallbackArticles } from '../src/data/articles.js';
+import { catColors, catFrames } from '../src/data/cat.js';
 import { history, historyTypes } from '../src/data/history.js';
 import { mutualLinks } from '../src/data/mutualLinks.js';
 import { profile } from '../src/data/profile.js';
@@ -18,6 +20,7 @@ import { ui } from '../src/i18n/ui.js';
 import { fetchHatena } from '../src/lib/articles.js';
 import { getKoreanFont, koreanCharacters } from '../src/lib/koreanFont.js';
 import { descriptionOf, iconUrlOf, siteNameOf } from '../src/lib/mutualLinks.js';
+import { decodePng, encodePng, toPaths, toScanlines } from '../src/lib/pixelArt.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sectionIds = new Set(['top', 'profile', 'projects', 'history', 'articles', 'links', 'mutual-links']);
@@ -207,6 +210,46 @@ describe('翻訳（src/i18n）のチェック', () => {
     assert.match(fileName, /^galmuri14-ko\.[0-9a-f]{10}\.woff2$/);
     assert.equal(Buffer.from(data).subarray(0, 4).toString('latin1'), 'wOF2');
     assert.ok(data.length < 60 * 1024, `フォントが大きすぎます（${Math.round(data.length / 1024)}KB）。文字を絞れていない可能性があります`);
+  });
+});
+
+describe('猫のドット絵のチェック', () => {
+  it('cat.js: どの顔も 16×16 で、色を決めた文字だけを使っている', () => {
+    for (const [char, color] of Object.entries(catColors)) {
+      assert.equal([...char].length, 1, `catColors の「${char}」は 1 文字にしてください`);
+      assert.match(color, /^(transparent|#[0-9a-f]{6})$/, `catColors の「${char}」の色は #rrggbb か transparent にしてください`);
+    }
+    for (const [name, rows] of Object.entries(catFrames)) {
+      assert.equal(rows.length, 16, `cat.js の ${name} が 16 行ではありません（${rows.length} 行）`);
+      rows.forEach((row, y) => {
+        assert.equal(row.length, 16, `cat.js の ${name} の ${y + 1} 行目が 16 文字ではありません（${row.length} 文字）`);
+        const unknown = [...row].filter((char) => !(char in catColors));
+        assert.deepEqual(unknown, [], `cat.js の ${name} の ${y + 1} 行目に、catColors にない文字があります`);
+      });
+    }
+  });
+
+  it('アイコンと OGP 用の猫の PNG が、今の cat.js から作られている（違うときは npm run cat）', () => {
+    for (const { file, size, dot } of catImages) {
+      assert.ok(Number.isInteger(dot) && dot * 16 <= size, `${file}: 16 ドットが画像に収まりません`);
+      const png = readFileSync(join(root, file));
+      assert.equal(png.readUInt32BE(16), size, `${file} の大きさが違います。npm run cat で作り直してください`);
+      const same = decodePng(png).equals(toScanlines(catFrames.normal, catColors, { size, dot }));
+      assert.ok(same, `${file} が今の cat.js と違います。npm run cat で作り直してください`);
+    }
+  });
+
+  it('pixelArt: 文字から SVG と PNG を作れる', () => {
+    const colors = { '.': 'transparent', a: '#ff0000', b: '#0000ff' };
+    assert.deepEqual(toPaths(['aa.', '.ba'], colors), [
+      { color: '#ff0000', d: 'M0 0h2v1h-2zM2 1h1v1h-1z' },
+      { color: '#0000ff', d: 'M1 1h1v1h-1z' },
+    ]);
+    // 2×2 ドットの絵を、1 ドット 1px で 4×4 の真ん中に置く
+    const scanlines = toScanlines(['a.', '.b'], colors, { size: 4, dot: 1 });
+    const pixel = (x, y) => scanlines.toString('hex', y * 17 + 1 + x * 4, y * 17 + 5 + x * 4);
+    assert.deepEqual([pixel(0, 0), pixel(1, 1), pixel(2, 1), pixel(2, 2)], ['00000000', 'ff0000ff', '00000000', '0000ffff']);
+    assert.ok(decodePng(encodePng(scanlines, 4)).equals(scanlines));
   });
 });
 

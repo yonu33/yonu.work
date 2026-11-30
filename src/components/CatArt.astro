@@ -1,0 +1,20 @@
+---
+// 猫のドット絵（src/data/cat.js）を SVG で描く。ページに出る猫は、すべてこれを使う。
+//   size   … 1 辺の大きさ（px）。省略したときは CSS で決める。
+//            16 の倍数にすると、どのドットも同じ大きさになる（そうでないと、ドットの大きさがばらついてガビガビに見える）
+//   frames … 描く顔（省略したときはいつもの顔だけ）。2 つ以上のときは、使う側の CSS でどれか 1 つだけを表示する
+// 飾りなので読み上げない（説明がいるときは、使う側で付ける）
+import { catColors, catFrames } from '../data/cat.js';
+import { toPaths } from '../lib/pixelArt.js';
+
+const { size, frames = ['normal'], class: className } = Astro.props;
+const viewBox = `0 0 ${catFrames.normal[0].length} ${catFrames.normal.length}`;
+---
+
+<svg viewBox={viewBox} width={size} height={size} shape-rendering="crispEdges" aria-hidden="true" class={className}>
+  {frames.map((name) => (
+    <g data-cat-frame={name}>
+      {toPaths(catFrames[name], catColors).map(({ color, d }) => <path fill={color} d={d} />)}
+    </g>
+  ))}
+</svg>
