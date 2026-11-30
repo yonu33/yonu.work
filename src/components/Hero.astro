@@ -15,6 +15,7 @@ const { lang } = Astro.props;
 const { t, tr } = useLanguage(lang);
 const captionParts = splitCaption(t.caption);
 const bio = tr(profile.bio);
+const translated = bio !== profile.bio;
 
 // 切符の発券情報。仙台発・会津経由で、行き先は TBD（To Be Determined＝未定）。
 // 乗車券の「経由」と同じく、発 → 経由 → 着 の順に並べる。
@@ -25,7 +26,7 @@ const initialStampDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString()
 ---
 
 <header class="ticket-hero mb-12 md:mb-16">
-  <div class="ticket-main">
+  <div class:list={['ticket-main', translated && 'ticket-main-translated']}>
     <div class="ticket-photo">
       {/* 日本語は <wbr> と word-break: keep-all で、「旅好きな／学生エンジニア」の位置でだけ改行する */}
       <span class="ticket-caption">{captionParts.map((part, i) => <Fragment>{i > 0 && <wbr />}{part}</Fragment>)}</span>
@@ -46,13 +47,21 @@ const initialStampDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString()
           <span class="ticket-stamp-sub">{t.stamp}</span>
         </div>
       </div>
-      {/* 英語版と韓国語版では、見えない日本語の文を重ねて、日本語版と同じ高さを確保する（折り返しの行数が違っても猫がずれない） */}
+      {/* 英語版と韓国語版では、見えない日本語の文を重ねて、日本語版と同じ高さを確保する（日本語より短くても猫がずれない） */}
       <p class="ticket-bio ticket-bio-stack">
         <span>{bio}</span>
-        {bio !== profile.bio && <span lang="ja" aria-hidden="true" data-height-of={profile.bio}></span>}
+        {translated && <span lang="ja" aria-hidden="true" data-height-of={profile.bio}></span>}
       </p>
       <p class="ticket-role">{profile.role}</p>
     </div>
+    {/* 翻訳した文が日本語より長いと、その分だけ切符が下に伸びる。2 つの見えない文の高さの差から、伸びた分を
+        猫の欄の外に出して、猫を日本語版と同じ位置に置く（global.css の .ticket-main-translated） */}
+    {translated && (
+      <Fragment>
+        <p class="ticket-bio ticket-bio-measure" lang="ja" aria-hidden="true" data-height-of={profile.bio}></p>
+        <p class="ticket-bio ticket-bio-measure" aria-hidden="true" data-height-of={bio}></p>
+      </Fragment>
+    )}
   </div>
   <nav class="ticket-socials" aria-label={t.socialLinks}>
     <a href="https://github.com/yonu33" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub"><Fragment set:html={githubSvg} /></a>
