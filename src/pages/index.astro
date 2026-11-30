@@ -435,7 +435,9 @@ const historyFilters = Object.entries(historyTypes).map(([type, label]) => ({
       });
 
       const findCardByHash = () => {
-        const id = decodeURIComponent(location.hash.slice(1));
+        let id = '';
+        // 「#%」のような壊れた URL は decodeURIComponent が例外を投げるので、作品の指定なしとして扱う
+        try { id = decodeURIComponent(location.hash.slice(1)); } catch {}
         if (!id) return null;
         const el = document.getElementById(id);
         return el?.hasAttribute('data-project-card') ? el : null;
