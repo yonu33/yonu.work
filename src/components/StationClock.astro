@@ -11,11 +11,17 @@ const { label } = Astro.props;
   <span class="station-clock-note">JST</span>
 </p>
 
-<script is:inline>
-  {
-    const clock = document.querySelector('[data-station-clock]');
-    const time = clock.querySelector('time');
+<script>
+  let cleanup = () => {};
+
+  const initStationClock = () => {
+    cleanup();
+    const clock = document.querySelector<HTMLElement>('[data-station-clock]');
+    const time = clock?.querySelector('time');
+    if (!clock || !time) return;
+
     let timer = 0;
+    const controller = new AbortController();
 
     // 毎秒は動かさず、分が変わるときにだけ書き換える
     const update = () => {
@@ -23,7 +29,7 @@ const { label } = Astro.props;
       const japanTime = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString(); // 日本は夏時間がないので、いつも UTC+9
       time.textContent = japanTime.slice(11, 16);
       time.dateTime = `${japanTime.slice(0, 16)}+09:00`;
-      timer = setTimeout(update, 60000 - (Date.now() % 60000) + 50);
+      timer = window.setTimeout(update, 60000 - (Date.now() % 60000) + 50);
     };
 
     update();
@@ -31,8 +37,17 @@ const { label } = Astro.props;
     // 別のタブを見ている間やスリープ中は更新が遅れるので、戻ってきたらすぐ合わせる
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) update();
-    });
-  }
+    }, { signal: controller.signal });
+
+    cleanup = () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  };
+
+  initStationClock();
+  document.addEventListener('astro:before-swap', () => cleanup());
+  document.addEventListener('astro:after-swap', initStationClock);
 </script>
 
 <style>

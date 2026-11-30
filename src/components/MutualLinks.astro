@@ -90,7 +90,7 @@ const linkKit = [
           <dt>{row.label}</dt>
           <dd>
             <code>{row.value}</code>
-            <button type="button" data-copy={row.value} data-copied={t.copied} data-copy-failed={t.copyFailed} aria-label={format(t.copyItem, { label: row.label })}>{t.copy}</button>
+            <button type="button" data-copy={row.value} data-label={t.copy} data-copied={t.copied} data-copy-failed={t.copyFailed} aria-label={format(t.copyItem, { label: row.label })}>{t.copy}</button>
           </dd>
         </div>
       ))}
@@ -98,17 +98,22 @@ const linkKit = [
   </div>
 </section>
 
-<script is:inline>
-  document.querySelectorAll('.link-kit [data-copy]').forEach(button => {
-    const label = button.textContent;
-    button.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(button.dataset.copy);
-        button.textContent = button.dataset.copied;
-      } catch {
-        button.textContent = button.dataset.copyFailed;
-      }
-      setTimeout(() => { button.textContent = label; }, 1500);
+<script>
+  const initLinkKitCopy = () => {
+    document.querySelectorAll<HTMLButtonElement>('.link-kit [data-copy]').forEach((button) => {
+      const label = button.dataset.label ?? button.textContent ?? '';
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(button.dataset.copy ?? '');
+          button.textContent = button.dataset.copied ?? label;
+        } catch {
+          button.textContent = button.dataset.copyFailed ?? label;
+        }
+        window.setTimeout(() => { button.textContent = label; }, 1500);
+      });
     });
-  });
+  };
+
+  initLinkKitCopy();
+  document.addEventListener('astro:after-swap', initLinkKitCopy);
 </script>

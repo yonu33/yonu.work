@@ -10,18 +10,25 @@ const { label } = Astro.props;
   <CatArt frames={['normal', 'pressed']} class="ticket-cat" />
 </button>
 
-<script is:inline>
-  {
-    const PRESSED_MS = 1000;
+<script>
+  const PRESSED_MS = 1000;
+  let timer = 0;
+
+  const initPixelCat = () => {
+    clearTimeout(timer);
     const cat = document.querySelector('[data-cat]');
-    let timer = 0;
+    if (!cat) return;
 
     cat.addEventListener('click', () => {
       clearTimeout(timer); // 続けて押したときは、最後に押したときから数え直す
       cat.classList.add('is-pressed');
-      timer = setTimeout(() => cat.classList.remove('is-pressed'), PRESSED_MS);
+      timer = window.setTimeout(() => cat.classList.remove('is-pressed'), PRESSED_MS);
     });
-  }
+  };
+
+  initPixelCat();
+  document.addEventListener('astro:before-swap', () => clearTimeout(timer));
+  document.addEventListener('astro:after-swap', initPixelCat);
 </script>
 
 <style>

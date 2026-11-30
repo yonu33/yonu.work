@@ -21,6 +21,7 @@ import { fetchHatena } from '../src/lib/articles.js';
 import { getKoreanFont, koreanCharacters } from '../src/lib/koreanFont.js';
 import { descriptionOf, iconUrlOf, siteNameOf } from '../src/lib/mutualLinks.js';
 import { decodePng, encodePng, toPaths, toScanlines, toSvg } from '../src/lib/pixelArt.js';
+import { flipFrame, isLanguageSwitch } from '../src/lib/textFlip.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sectionIds = new Set(['top', 'profile', 'projects', 'history', 'articles', 'links', 'mutual-links']);
@@ -183,6 +184,23 @@ describe('翻訳（src/i18n）のチェック', () => {
     assert.equal(useLanguage('en').langOf('まだ訳していない文'), 'ja');
     assert.equal(useLanguage('ja').langOf('まだ訳していない文'), undefined);
     assert.equal(format('{title} の {n} 件目・{unknown}', { title: 'A', n: 2 }), 'A の 2 件目・{unknown}');
+  });
+
+  it('textFlip: 言語切替の判定と、一文字ずつ切り替わる途中文字列を作れる', () => {
+    assert.equal(isLanguageSwitch('/', '/en/'), true);
+    assert.equal(isLanguageSwitch('/en', '/ko/'), true);
+    assert.equal(isLanguageSwitch('/', '/'), false);
+    assert.equal(isLanguageSwitch('/404.html', '/'), false);
+
+    const oldChars = [...'自分について'];
+    const newChars = [...'About Me'];
+    assert.equal(flipFrame(oldChars, newChars, 0), '自分について');
+    assert.equal(flipFrame(oldChars, newChars, 1), 'About Me');
+    const mid = flipFrame(oldChars, newChars, 0.5, 0);
+    assert.ok(mid.startsWith('Abou'), `途中フレームの先頭が新テキストになっていません: ${mid}`);
+    assert.ok(mid.endsWith('て'), `途中フレームの末尾が旧テキストを残していません: ${mid}`);
+    // 空白文字の位置はフリップ記号に置き換えない
+    assert.equal(flipFrame([...'あいうえおか'], [...'A B'], 1 / 6, 0)[1], ' ');
   });
 
   it('切符の肩書き: | の位置でだけ折り返せる', () => {
