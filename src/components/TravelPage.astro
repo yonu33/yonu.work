@@ -4,6 +4,7 @@
  * 日本 47 都道府県＋韓国 17 広域自治体のドット／タイル風 SVG マップと、旅ごとのルート表示・記録一覧をまとめる。
  */
 import Layout from '../layouts/Layout.astro';
+import CatArt from './CatArt.astro';
 import Footer from './Footer.astro';
 import { useLanguage } from '../i18n/index.js';
 import {
@@ -43,7 +44,7 @@ const regionDetails = Object.fromEntries(
 );
 
 const tripDetails = Object.fromEntries(
-  tripRoutes.map(({ trip, regionIds }) => [
+  tripRoutes.map(({ trip, regionIds, walk }) => [
     trip.id,
     {
       id: trip.id,
@@ -52,6 +53,7 @@ const tripDetails = Object.fromEntries(
       title: pick(trip.title),
       summary: pick(trip.summary),
       regionIds,
+      walk,
       stops: trip.stops.map((stop) => ({ region: stop.region, name: pick(stop.name) })),
     },
   ]),
@@ -87,6 +89,8 @@ const clientPayload = JSON.stringify({
     ],
     showOnMap: t.travelShowOnMap,
     showingOnMap: t.travelShowingOnMap,
+    play: t.travelPlay,
+    stop: t.travelStop,
   },
 }).replaceAll('<', '\\u003c');
 ---
@@ -210,6 +214,9 @@ const clientPayload = JSON.stringify({
             </g>
           ))}
         </svg>
+        {/* 再生ボタンを押すと、選んだ旅の線に沿って猫が進む。ドットがくずれないように、SVG の中ではなく上に重ねて 32px で描く */}
+        <div class="travel-cat" data-walk-cat hidden><CatArt size={32} /></div>
+        <button type="button" class="travel-play" data-walk-play hidden>{t.travelPlay}</button>
       </div>
 
       {/* 凡例（経県値 6 段階） */}
@@ -302,6 +309,7 @@ const clientPayload = JSON.stringify({
       title: string;
       summary: string;
       regionIds: string[];
+      walk: [number, number][];
       stops: { region: string; name: string }[];
     };
 
@@ -313,6 +321,8 @@ const clientPayload = JSON.stringify({
         levels: string[];
         showOnMap: string;
         showingOnMap: string;
+        play: string;
+        stop: string;
       };
     };
 
@@ -321,7 +331,10 @@ const clientPayload = JSON.stringify({
       const dataEl = document.getElementById('travel-data');
       const svg = document.getElementById('travel-svg');
       const inspector = document.getElementById('travel-inspector');
-      if (!root || !dataEl || !svg || !inspector) return;
+      const frame = root?.querySelector<HTMLElement>('.travel-map-frame');
+      const cat = root?.querySelector<HTMLElement>('[data-walk-cat]');
+      const playButton = root?.querySelector<HTMLButtonElement>('[data-walk-play]');
+      if (!root || !dataEl || !svg || !inspector || !frame || !cat || !playButton) return;
 
       const payload = JSON.parse(dataEl.textContent || '{}') as TravelPayload;
       const tiles = [...svg.querySelectorAll<SVGGElement>('[data-region-id]')];
@@ -337,6 +350,83 @@ const clientPayload = JSON.stringify({
       let activeView = 'all';
       let selectedRegion: string | null = null;
 
+      // ---------- 猫が旅の線に沿って進む（再生を押したときだけ動き、終点で止まる） ----------
+      const CAT_SPEED = 120; // 1 秒に進む距離（地図の座標で、マス 1 つ分が 40）
+      const CAT_PAUSE = 200; // 地域に着くたびに止まる時間（ミリ秒）
+      let catFrame = 0;
+      let catAt: [number, number] | null = null;
+
+      const placeCat = (x: number, y: number, hop = 0) => {
+        catAt = [x, y];
+        const matrix = (svg as unknown as SVGSVGElement).getScreenCTM();
+        if (!matrix) return;
+        const point = new DOMPoint(x, y).matrixTransform(matrix);
+        const box = frame.getBoundingClientRect();
+        // ドットがくずれないように、1px 単位にそろえて置く
+        const left = Math.round(point.x - box.left - frame.clientLeft);
+        const top = Math.round(point.y - box.top - frame.clientTop) - hop;
+        cat.style.transform = `translate(${left}px, ${top}px)`;
+      };
+
+      const syncPlayButton = () => {
+        const trip = payload.trips[activeTrip];
+        playButton.hidden = !trip || (activeView !== 'all' && activeView !== trip.area);
+        playButton.classList.toggle('is-playing', catFrame !== 0);
+        playButton.textContent = catFrame !== 0 ? payload.labels.stop : payload.labels.play;
+      };
+
+      const stopCat = () => {
+        cancelAnimationFrame(catFrame);
+        catFrame = 0;
+        catAt = null;
+        cat.hidden = true;
+        syncPlayButton();
+      };
+
+      const playCat = () => {
+        const walk = payload.trips[activeTrip]?.walk;
+        if (!walk) return;
+        // 視差効果を減らす設定のときは、すべらせずに地域から地域へ移す
+        const jump = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const legs = walk.slice(1).map((to, i) => {
+          const from = walk[i];
+          return { from, to, ms: (Math.hypot(to[0] - from[0], to[1] - from[1]) / CAT_SPEED) * 1000 };
+        });
+        let elapsed = -CAT_PAUSE;
+        let last = performance.now();
+
+        const step = (now: number) => {
+          if (!cat.isConnected) return; // 別のページに移った
+          elapsed += Math.min(Math.max(now - last, 0), 100); // 別のタブを見ている間は進めない
+          last = now;
+          let rest = Math.max(elapsed, 0);
+          for (const { from, to, ms } of legs) {
+            if (rest < ms + CAT_PAUSE) {
+              const moving = elapsed > 0 && rest < ms;
+              const progress = rest >= ms ? 1 : jump ? 0 : rest / ms;
+              const hop = moving && !jump && Math.floor(rest / 160) % 2 === 1 ? 2 : 0;
+              placeCat(from[0] + (to[0] - from[0]) * progress, from[1] + (to[1] - from[1]) * progress, hop);
+              catFrame = requestAnimationFrame(step);
+              return;
+            }
+            rest -= ms + CAT_PAUSE;
+          }
+          catFrame = 0;
+          syncPlayButton();
+        };
+
+        cat.hidden = false;
+        placeCat(walk[0][0], walk[0][1]);
+        catFrame = requestAnimationFrame(step);
+        syncPlayButton();
+      };
+
+      playButton.addEventListener('click', () => (catFrame !== 0 ? stopCat() : playCat()));
+      // 画面の幅が変わっても、猫を線の上に置き直す
+      new ResizeObserver(() => {
+        if (catAt) placeCat(catAt[0], catAt[1]);
+      }).observe(frame);
+
       const setView = (viewKey: string) => {
         if (!payload.views[viewKey]) return;
         activeView = viewKey;
@@ -346,6 +436,7 @@ const clientPayload = JSON.stringify({
         });
         straitLine?.toggleAttribute('hidden', activeView !== 'all');
         viewButtons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.mapView === activeView)));
+        stopCat();
       };
 
       const renderRegionInspector = (regionId: string) => {
@@ -638,9 +729,55 @@ const clientPayload = JSON.stringify({
   }
 
   .travel-map-frame {
+    position: relative;
     border: 1px solid var(--border-color);
     background: color-mix(in srgb, var(--bg-page) 65%, var(--bg-card));
     overflow: hidden;
+  }
+
+  /* 猫の足元の中央が、線の上に来る */
+  .travel-cat {
+    position: absolute;
+    top: -32px;
+    left: -16px;
+    pointer-events: none;
+  }
+
+  .travel-play {
+    position: absolute;
+    right: .5rem;
+    bottom: .5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .3rem .65rem;
+    border: 1px solid var(--accent-strong);
+    background: var(--bg-card);
+    color: var(--accent-strong);
+    font-size: .76rem;
+    line-height: 1.3;
+  }
+
+  .travel-play[hidden] {
+    display: none;
+  }
+
+  .travel-play:hover {
+    background: var(--accent-strong);
+    color: var(--bg-card);
+  }
+
+  /* 再生（三角）と停止（四角）のマーク */
+  .travel-play::before {
+    content: "";
+    width: .6rem;
+    height: .6rem;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .travel-play.is-playing::before {
+    clip-path: none;
   }
 
   .travel-svg {

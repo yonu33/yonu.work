@@ -89,6 +89,8 @@ export const ui = {
     travelTransfers: '乗換駅を見る',
     travelShowOnMap: 'マップで見る',
     travelShowingOnMap: '表示中',
+    travelPlay: '再生',
+    travelStop: '止める',
     travelMapAria: '日本と韓国の足跡マップ',
 
     // 記事・発信
@@ -193,6 +195,8 @@ export const ui = {
     travelTransfers: 'Transfer stations',
     travelShowOnMap: 'Show on map',
     travelShowingOnMap: 'Showing',
+    travelPlay: 'Play',
+    travelStop: 'Stop',
     travelMapAria: 'Footprint map of Japan and South Korea',
 
     hatenaBlog: 'Hatena Blog',
@@ -293,6 +297,8 @@ export const ui = {
     travelTransfers: '환승역 보기',
     travelShowOnMap: '지도에서 보기',
     travelShowingOnMap: '표시 중',
+    travelPlay: '재생',
+    travelStop: '정지',
     travelMapAria: '일본과 한국의 발자취 지도',
 
     hatenaBlog: '하테나 블로그',
