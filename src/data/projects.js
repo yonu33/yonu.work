@@ -39,7 +39,7 @@ export const projects = [
     tags: ["JavaScript", "Cloudflare Workers", "GAS"],
     period: "2025.11",
     summary: "大学Discordのメール認証＆自動ロール付与システム",
-    description: "大学コミュニティや関連団体のDiscordサーバー参加者向けのメール認証システム。大学ドメインのメールアドレスで認証し、自動でロールを付与する。",
+    description: "手作業での会津大生の確認に限界があったため制作。大学コミュニティや関連団体のDiscordサーバー参加者向けのメール認証システム。大学ドメインのメールアドレスで認証し、自動でロールを付与する。",
     stack: {
       Frontend: "Discord Client, HTML, CSS",
       Backend: "JavaScript (Discord API, Gmail API)",
@@ -92,7 +92,7 @@ export const projects = [
     tags: ["TypeScript", "Astro", "Cloudflare Workers"],
     period: "2026.11",
     summary: "エンジニアのための技術マッチングアプリ",
-    description: "技術名を伏せた「特徴カード」に「すき」か「興味なし」で答えると、言語やフレームワークなど9部門から、次に学ぶ技術を推薦するWebアプリ。マッチングした結果は、サムネイル付きでXに共有できる。",
+    description: "次に何を学ぶか選ぶための指標がほしくて制作。技術名を伏せた「特徴カード」に「すき」か「興味なし」で答えると、言語やフレームワークなど9部門から、次に学ぶ技術を推薦するWebアプリ。マッチングした結果は、サムネイル付きでXに共有できる。",
     stack: {
       Frontend: "Astro 7, React 19, TypeScript",
       Infrastructure: "Cloudflare Workers（Static Assets）",
