@@ -25,6 +25,7 @@ import { descriptionOf, iconUrlOf, siteNameOf } from '../src/lib/mutualLinks.js'
 import { decodePng, encodePng, toPaths, toScanlines, toSvg } from '../src/lib/pixelArt.js';
 import { flipFrame, isLanguageSwitch } from '../src/lib/textFlip.js';
 import { buildTravelSummary, GAP } from '../src/lib/travel.js';
+import { OPENED_ON, openDay } from '../src/lib/openDays.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sectionIds = new Set(['top', 'profile', 'projects', 'history', 'articles', 'links', 'mutual-links']);
@@ -321,6 +322,17 @@ describe('翻訳（src/i18n）のチェック', () => {
     assert.match(fileName, /^galmuri14-ko\.[0-9a-f]{10}\.woff2$/);
     assert.equal(Buffer.from(data).subarray(0, 4).toString('latin1'), 'wOF2');
     assert.ok(data.length < 60 * 1024, `フォントが大きすぎます（${Math.round(data.length / 1024)}KB）。文字を絞れていない可能性があります`);
+  });
+});
+
+describe('開設からの日数のチェック', () => {
+  it('openDay: 開設日が DAY-1 で、日本時間の 0 時に 1 増える', () => {
+    assert.equal(OPENED_ON, '2025-11-01');
+    assert.equal(openDay(Date.parse('2025-11-01T00:00:00+09:00')), 1);
+    assert.equal(openDay(Date.parse('2025-11-01T23:59:59+09:00')), 1);
+    assert.equal(openDay(Date.parse('2025-11-02T00:00:00+09:00')), 2);
+    assert.equal(openDay(Date.parse('2026-11-01T12:00:00+09:00')), 366);
+    assert.equal(openDay(Date.parse('2026-12-01T00:00:00+09:00')), 396);
   });
 });
 

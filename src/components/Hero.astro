@@ -2,6 +2,7 @@
 import { profile } from '../data/profile.js';
 import PixelCat from './PixelCat.astro';
 import { format, splitCaption, useLanguage } from '../i18n/index.js';
+import { OPENED_ON, openDay } from '../lib/openDays.js';
 import githubSvg from '../assets/icons/github.svg?raw';
 import xSvg from '../assets/icons/x.svg?raw';
 import qiitaSvg from '../assets/icons/qiita.svg?raw';
@@ -20,8 +21,8 @@ const translated = bio !== profile.bio;
 // 切符の発券情報。仙台発・会津経由で、行き先は TBD（To Be Determined＝未定）。
 // 乗車券の「経由」と同じく、発 → 経由 → 着 の順に並べる。
 // 狭い画面では項目の途中で折り返さず、「/」の位置でだけ折り返す
-const ticketMeta = ['FROM: SENDAI', 'VIA: AIZU', 'TO: TBD', 'ID: YONU33', 'ISSUE DATE: 2025.11.01'];
-// 入鋏スタンプの初期表示（スクリプトで訪問当日の日本時間に更新する）
+const ticketMeta = ['FROM: SENDAI', 'VIA: AIZU', 'TO: TBD', 'ID: YONU33', `ISSUE DATE: ${OPENED_ON.replaceAll('-', '.')}`];
+// 入鋏スタンプの日付と開設からの日数の初期表示（どちらもスクリプトで訪問当日の日本時間に更新する）
 const initialStampDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(2, 10).replaceAll('-', '.');
 ---
 
@@ -37,6 +38,7 @@ const initialStampDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString()
         {ticketMeta.map((item, i) => (
           <Fragment>{i > 0 && ' / '}<span class="whitespace-nowrap">{item}</span></Fragment>
         ))}
+        {' / '}<span class="whitespace-nowrap">DAY-<span data-open-day>{openDay()}</span></span>
       </p>
       <div class="ticket-title-row">
         <h1>yonu</h1>
@@ -75,11 +77,15 @@ const initialStampDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString()
 </header>
 
 <script>
+  import { openDay } from '../lib/openDays.js';
+
   const initTicketStamp = () => {
     const el = document.querySelector('[data-ticket-stamp-date]');
     if (el) {
       el.textContent = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(2, 10).replaceAll('-', '.');
     }
+    const day = document.querySelector('[data-open-day]');
+    if (day) day.textContent = String(openDay());
   };
 
   initTicketStamp();
