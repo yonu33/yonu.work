@@ -22,7 +22,7 @@ export const projects = [
     tags: ["JavaScript", "Cloudflare Workers", "Discord"],
     period: "2025.11 -",
     summary: "毎日定時に会津大学の学食メニューをDiscordへ通知するBot",
-    description: "毎日定時に会津大学の学食メニューをDiscordへ通知するアプリケーション。10:00に『日替わりランチ』、15:30に『夕食セット』、19:00に『明日のメニュー予告』を通知する。",
+    description: "Discordで学食が分かると便利だと思い制作。毎日定時に会津大学の学食メニューをDiscordへ通知するアプリケーション。10:00に『日替わりランチ』、15:30に『夕食セット』、19:00に『明日のメニュー予告』を通知する。",
     stack: {
       Frontend: "Discord Client",
       Backend: "Discord Webhook API, JavaScript",
