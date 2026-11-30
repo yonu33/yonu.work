@@ -146,7 +146,8 @@ const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
     {isHome && lang === 'ja' && <script type="application/ld+json" set:html={jsonLdText} />}
-    {koreanFontCss && <style is:inline set:html={koreanFontCss}></style>}
+    {/* data-preload-font … 言語を切り替えるとき、ページを差し替える前に読み込むフォントの名前（src/lib/languageSwitch.js） */}
+    {koreanFontCss && <style is:inline data-preload-font="Galmuri14" set:html={koreanFontCss}></style>}
     <ClientRouter />
 
     <script is:inline>

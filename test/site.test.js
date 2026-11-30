@@ -23,7 +23,7 @@ import { fetchHatena } from '../src/lib/articles.js';
 import { getKoreanFont, koreanCharacters } from '../src/lib/koreanFont.js';
 import { descriptionOf, iconUrlOf, siteNameOf } from '../src/lib/mutualLinks.js';
 import { decodePng, encodePng, toPaths, toScanlines, toSvg } from '../src/lib/pixelArt.js';
-import { flipFrame, isLanguageSwitch } from '../src/lib/textFlip.js';
+import { flipFrame, languageSwitchPage } from '../src/lib/textFlip.js';
 import { buildTravelSummary, GAP } from '../src/lib/travel.js';
 import { OPENED_ON, openDay } from '../src/lib/openDays.js';
 import { walkingCatSize } from '../src/lib/walkingCat.js';
@@ -192,10 +192,19 @@ describe('翻訳（src/i18n）のチェック', () => {
   });
 
   it('textFlip: 言語切替の判定と、一文字ずつ切り替わる途中文字列を作れる', () => {
-    assert.equal(isLanguageSwitch('/', '/en/'), true);
-    assert.equal(isLanguageSwitch('/en', '/ko/'), true);
-    assert.equal(isLanguageSwitch('/', '/'), false);
-    assert.equal(isLanguageSwitch('/404.html', '/'), false);
+    // トップページ（言語を除いたパスは ''）
+    assert.equal(languageSwitchPage('/', '/en/'), '');
+    assert.equal(languageSwitchPage('/en', '/ko/'), '');
+    assert.equal(languageSwitchPage('/', '/'), null);
+    assert.equal(languageSwitchPage('/404.html', '/'), null);
+    // 足跡マップ
+    assert.equal(languageSwitchPage('/travel/', '/en/travel/'), 'travel/');
+    assert.equal(languageSwitchPage('/ko/travel', '/travel/'), 'travel/');
+    assert.equal(languageSwitchPage('/travel/', '/travel/'), null);
+    // 別のページへの移動や、文字替えの対象がないページでは動かさない
+    assert.equal(languageSwitchPage('/travel/', '/en/'), null);
+    assert.equal(languageSwitchPage('/', '/ko/travel/'), null);
+    assert.equal(languageSwitchPage('/en/404/', '/ko/404/'), null);
 
     const oldChars = [...'自分について'];
     const newChars = [...'About Me'];

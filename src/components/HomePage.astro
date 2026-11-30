@@ -377,13 +377,7 @@ const sectionTitles = {
 
   <script type="application/json" id="section-titles" set:html={JSON.stringify(sectionTitles)} />
   <script>
-    import {
-      captureScrollAnchor,
-      captureTextSnapshot,
-      isLanguageSwitch,
-      playTextFlip,
-      restoreScrollAnchor,
-    } from '../lib/textFlip.js';
+    import { flipText, restoreView } from '../lib/languageSwitch.js';
 
     // 左右の目次に出すセクション（ページ上の並び順）。scene は data-scroll-scene の値
     const tocSections = [
@@ -397,10 +391,6 @@ const sectionTitles = {
     ];
 
     let cleanup = () => {};
-    let stopTextFlip = (_restore?: boolean) => {};
-    let pendingTextSnapshot: ReturnType<typeof captureTextSnapshot> | null = null;
-    let pendingScrollAnchor: ReturnType<typeof captureScrollAnchor> | null = null;
-    let switchingLanguage = false;
 
     const initHistory = () => {
       // 「すべて」のときは新しい順に数件だけ出し、残りは「すべて表示」で開く。
@@ -800,46 +790,13 @@ const sectionTitles = {
       initProjectPopover(controller.signal);
 
       // 言語切替直後は、見ていたセクションを元の画面位置に戻してから目次と文字替えを開始する
-      if (pendingScrollAnchor) {
-        restoreScrollAnchor(pendingScrollAnchor);
-        pendingScrollAnchor = null;
-      }
+      restoreView('');
       initSideToc(controller.signal);
-
-      if (pendingTextSnapshot) {
-        const snapshot = pendingTextSnapshot;
-        pendingTextSnapshot = null;
-        stopTextFlip = playTextFlip(snapshot);
-      }
+      flipText('');
     };
 
     initHomePage();
-    document.addEventListener('astro:before-preparation', (event) => {
-      switchingLanguage = isLanguageSwitch(event.from.pathname, event.to.pathname);
-      if (switchingLanguage) document.documentElement.dataset.langSwitch = '';
-      else delete document.documentElement.dataset.langSwitch;
-    });
-    document.addEventListener('astro:before-swap', (event) => {
-      if (switchingLanguage) {
-        pendingScrollAnchor = captureScrollAnchor(document);
-        pendingTextSnapshot = captureTextSnapshot(document);
-        event.newDocument.documentElement.dataset.langSwitch = '';
-        // 言語切替は枠を動かさず文字だけ差し替えるため、View Transition の画面合成（残像）をスキップする
-        event.viewTransition?.skipTransition();
-        stopTextFlip(false);
-      } else {
-        pendingScrollAnchor = null;
-        pendingTextSnapshot = null;
-        delete event.newDocument.documentElement.dataset.langSwitch;
-        stopTextFlip(true);
-      }
-      stopTextFlip = () => {};
-      cleanup();
-    });
+    document.addEventListener('astro:before-swap', () => cleanup());
     document.addEventListener('astro:after-swap', initHomePage);
-    document.addEventListener('astro:page-load', () => {
-      switchingLanguage = false;
-      delete document.documentElement.dataset.langSwitch;
-    });
   </script>
 </Layout>
