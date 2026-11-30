@@ -22,6 +22,7 @@ Astro と Tailwind CSS で作った 1 ページの静的サイトで、Cloudflar
 | 相互リンク | `src/data/mutualLinks.js`。サイト名・紹介文・アイコンはビルド時に各サイトから自動で取得し、取れなければ `siteName` / `description` を使う（`src/lib/mutualLinks.js`）。アイコンは相手の画像への直リンクで、他の人の画像のコピーはリポジトリに置かない |
 | このサイトへのリンク（相互リンクしてくれる人向けの情報） | `src/components/MutualLinks.astro` |
 | トップのチケット（SNS リンク・発券情報） | `src/components/Hero.astro` |
+| 猫のドット絵（ページに出る猫、サイトのアイコン、OGP 画像の猫） | `src/data/cat.js`（下の「猫のドット絵」） |
 | 見出し・ボタンなどの文言と、サイトの説明文（検索結果や SNS で共有したときに出る文） | `src/i18n/ui.js` |
 | ヘッダーの時計（会津＝日本時間。幅 360px より狭い画面では出さない） | `src/components/StationClock.astro` |
 | 404 ページ（無効な切符） | `src/components/NotFoundPage.astro`（文言は `src/i18n/ui.js`） |
@@ -88,6 +89,19 @@ en: 'Took part in “Zli Tech Roundtable 2026” ([[Zli 技術座談会 2026]]) 
 
 ハングルは DotGothic16 にないので、韓国語版だけドット文字フォントの [Galmuri14](https://github.com/quiple/galmuri)（SIL Open Font License 1.1）を使います。元のフォント（`src/assets/fonts/`）は約 550KB ありますが、ビルドのたびに `src/i18n/` の韓国語で使う文字だけに自動で絞ります（約 10KB。`src/lib/koreanFont.js`）。日本語版と英語版では読み込みません。
 
+### 猫のドット絵（`cat.js`）
+
+猫は 16×16 のドット絵で、`src/data/cat.js` に文字で書いています。**1 文字が 1 ドット**なので、文字を書き換えると絵が変わります。文字と色の対応は `catColors` です（`.` は透明）。
+
+```js
+'..##ooy#ooy#o##.', // 目のある行（y が黄色、# が黒、o が白）
+```
+
+- `normal` がいつもの顔、`pressed` が切符の猫を押したときの顔です。
+- ページに出る猫（ヘッダー、切符、相互リンク、404）は、このデータから SVG で直接描くので、書き換えるだけで変わります（`src/components/CatArt.astro`）。大きさを変えるときは **16 の倍数** にします。そうしないとドットの大きさがばらつき、ガビガビに見えます。
+- ブラウザのタブなどに出るアイコン（`public/favicon.png` など）と OGP 画像用の猫は、`normal` から作った PNG です。`normal` や色を変えたら `npm run cat` で作り直してコミットします（作り忘れると `npm test` が知らせます）。OGP 画像にも反映するときは、続けて `npm run og` を実行します。画像の一覧と大きさは `scripts/cat-images.mjs` です。
+- 元の絵は GitHub のアイコンです。GitHub のアイコンを変えても自動では変わらないので、`cat.js` も書き換えます。
+
 ### 記事一覧
 
 記事はビルド時に Qiita（`yonu`）・Zenn（`yonu`）・note（`yonu33`）・はてなブログ（`yonu.hatenablog.jp`）から自動で取得し、新しい順に最大 4 件表示します（`src/lib/articles.js`）。
@@ -112,6 +126,7 @@ npm test          # データと翻訳の整合性、RSS・HTML 読み取りの�
 npm run build     # dist/ に静的ビルド
 npm run preview   # ビルド結果をローカルで確認
 npm run og        # リンクを貼ったときの画像（public/og.png）を作り直す
+npm run cat       # 猫のドット絵（src/data/cat.js）から、サイトのアイコンと OGP 画像用の猫を作り直す
 npm run cards     # 作ったもののプレビュー画像（public/projects/*.png）を作り直す
 ```
 
@@ -193,5 +208,5 @@ src/
 functions/      Cloudflare Pages Functions（アクセスカウンターの API）
 db/             アクセスカウンター用の D1 データベースの表の定義
 public/         そのまま配信するファイル（アイコン画像、OGP 画像、_headers、_redirects、robots.txt）
-scripts/        OGP 画像を作るスクリプトとひな形（og/og.html・og/cat.png）
+scripts/        OGP 画像・作品の画像・猫のアイコンを作るスクリプトと、OGP 画像のひな形（og/og.html・og/cat.png）
 ```

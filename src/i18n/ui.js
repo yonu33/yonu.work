@@ -22,7 +22,7 @@ export const ui = {
 
     // トップの切符。caption は | の位置でだけ折り返せる（狭い画面用）
     caption: '旅好きな|学生エンジニア',
-    avatarAlt: '{name}のアイコン',
+    catLabel: '{name}のアイコン（押すと顔が変わります）',
     stamp: '入鋏済',
     socialLinks: 'SNSリンク',
 
@@ -94,7 +94,7 @@ export const ui = {
     backToTop: 'Back to top',
 
     caption: 'Student engineer |who loves travel',
-    avatarAlt: "{name}'s icon",
+    catLabel: "{name}'s icon (its face changes when pressed)",
     stamp: 'PUNCHED',
     socialLinks: 'Social links',
 
@@ -158,7 +158,7 @@ export const ui = {
     backToTop: '맨 위로',
 
     caption: '여행을 좋아하는 |학생 엔지니어',
-    avatarAlt: '{name}의 아이콘',
+    catLabel: '{name}의 아이콘(누르면 표정이 바뀝니다)',
     stamp: '개표 완료',
     socialLinks: 'SNS 링크',
 

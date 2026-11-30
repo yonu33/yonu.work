@@ -1,0 +1,46 @@
+---
+// トップの切符の猫。ふだんは動かず、押すと少しの間だけ顔が変わる（label は読み上げ用の説明）。
+// 絵は src/data/cat.js、大きさは global.css の .ticket-cat
+import CatArt from './CatArt.astro';
+
+const { label } = Astro.props;
+---
+
+<button type="button" class="pixel-cat" aria-label={label} data-cat>
+  <CatArt frames={['normal', 'pressed']} class="ticket-cat" />
+</button>
+
+<script is:inline>
+  {
+    const PRESSED_MS = 1000;
+    const cat = document.querySelector('[data-cat]');
+    let timer = 0;
+
+    cat.addEventListener('click', () => {
+      clearTimeout(timer); // 続けて押したときは、最後に押したときから数え直す
+      cat.classList.add('is-pressed');
+      timer = setTimeout(() => cat.classList.remove('is-pressed'), PRESSED_MS);
+    });
+  }
+</script>
+
+<style>
+  .pixel-cat {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .pixel-cat :global([data-cat-frame="pressed"]),
+  .pixel-cat.is-pressed :global([data-cat-frame="normal"]) {
+    display: none;
+  }
+
+  .pixel-cat.is-pressed :global([data-cat-frame="pressed"]) {
+    display: inline;
+  }
+</style>

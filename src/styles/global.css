@@ -739,12 +739,11 @@
     letter-spacing: .12em;
   }
 
-  .ticket-photo img {
-    width: 118px;
-    height: 118px;
-    object-fit: cover;
-    border: 0;
-    outline: 0;
+  /* 切符の猫（トップと 404）。枠は 118px のまま、1 ドットが 7px でそろう 112px で描き、まわりに 3px の余白を付ける */
+  .ticket-cat {
+    width: 112px;
+    height: 112px;
+    margin: 3px;
   }
 
   .ticket-name {
@@ -885,10 +884,11 @@
       border-right: 1px dashed var(--border-color);
     }
 
-    .ticket-photo img {
-      width: 82px;
-      height: 82px;
-      border-width: 4px;
+    /* スマホの枠は 82px。1 ドットが 5px でそろう 80px で描く */
+    .ticket-cat {
+      width: 80px;
+      height: 80px;
+      margin: 1px;
     }
 
     .ticket-name {
@@ -986,13 +986,6 @@
       padding-left: 1rem;
       padding-right: 1rem;
     }
-  }
-
-  .site-pixel-icon {
-    width: 24px;
-    height: 24px;
-    image-rendering: pixelated;
-    border: 0;
   }
 
   @media (max-width: 767px) {
@@ -1355,12 +1348,6 @@ html[lang="ko"] [lang="ja"] {
   align-items: center;
   gap: .85rem;
   margin-bottom: .75rem;
-}
-
-.link-kit-head img {
-  width: 40px;
-  height: 40px;
-  image-rendering: pixelated;
 }
 
 .link-kit-head h3 {

@@ -13,6 +13,7 @@
     "astro": "astro",
     "test": "node --test",
     "og": "node scripts/generate-og.mjs",
+    "cat": "node scripts/generate-cat.mjs",
     "cards": "node scripts/generate-project-cards.mjs"
   },
   "dependencies": {

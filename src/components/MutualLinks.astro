@@ -1,6 +1,7 @@
 ---
 // 相互リンクの一覧とアイコンは src/data/mutualLinks.js で管理する。
 // 紹介文はビルド時に各サイトから自動で取得する（取れなければ mutualLinks.js の description）
+import CatArt from './CatArt.astro';
 import { format, useLanguage } from '../i18n/index.js';
 import { getMutualLinks } from '../lib/mutualLinks.js';
 const { language, t } = useLanguage(Astro.props.lang);
@@ -76,7 +77,7 @@ const linkKit = [
   {/* 相互リンクしてくれる人向けに、このサイトの情報をコピーできるようにする */}
   <div class="retro-panel link-kit mt-6">
     <div class="link-kit-head">
-      <img src="/favicon.png" alt="" width="40" height="40" />
+      <CatArt size={48} class="shrink-0" />
       <div>
         <h3>{t.linkKitTitle}</h3>
         <p>{t.linkKitText}</p>
