@@ -1493,6 +1493,15 @@ html[lang="ko"] [lang="ja"] {
 /* トップのチケット */
 .ticket-photo span { font-size: .75rem; letter-spacing: .06em; }   /* 旅好きな学生エンジニア */
 .ticket-caption { word-break: keep-all; overflow-wrap: normal; text-align: center; }
+
+/* PC では、肩書きが日本語は 1 行、英語と韓国語は 2 行になる。増えた 1 行を上に伸ばして、どの言語でも猫を同じ位置に置く */
+@media (min-width: 768px) {
+  html:not([lang="ja"]) .ticket-caption {
+    margin-top: -1.5em;
+    line-height: 1.5;
+  }
+}
+
 .ticket-bio { font-size: .95rem; }                                   /* 会津大学… */
 .ticket-role { font-size: .8rem; line-height: 1.6; }                 /* GDGoC Aizu Organizer / … */
 

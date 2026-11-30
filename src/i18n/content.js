@@ -10,8 +10,10 @@
 export const content = [
   // ---------- プロフィール（profile.js） ----------
   {
+    // トップの切符に出る。英語が長いと折り返しで切符が縦に伸び、言語を切り替えたときに猫の位置がずれるので短くする
+    // （正式な学部名は、下の「所属」に載せている）
     ja: '会津大学コンピュータ理工学部 2025年度入学生（UoA33）',
-    en: 'School of Computer Science and Engineering, University of Aizu (entered in 2025, UoA33)',
+    en: 'CS & Engineering, University of Aizu (since 2025, UoA33)',
     ko: '아이즈대학 컴퓨터이공학부 2025년 입학(UoA33)',
   },
   { ja: '名前', en: 'Name', ko: '이름' },
