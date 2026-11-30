@@ -201,6 +201,7 @@ export const trips = [
           { region: 'jp-ehime', name: { ja: '伊予西条', en: 'Iyo-Saijo', ko: '이요사이조' } },
           { region: 'jp-kagawa', name: { ja: '高松', en: 'Takamatsu', ko: '다카마츠' } },
           { region: 'jp-okayama', name: { ja: '岡山', en: 'Okayama', ko: '오카야마' } },
+          { region: 'jp-hyogo', name: { ja: '姫路', en: 'Himeji', ko: '히메지' } },
           { region: 'jp-shiga', name: { ja: '米原', en: 'Maibara', ko: '마이바라' } },
           { region: 'jp-gifu', name: { ja: '大垣', en: 'Ogaki', ko: '오가키' } },
           { region: 'jp-shizuoka', name: { ja: '浜松', en: 'Hamamatsu', ko: '하마마츠' } },
