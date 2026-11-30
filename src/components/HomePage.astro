@@ -11,7 +11,7 @@ import { getGithubContributions } from '../lib/githubContributions.js';
 import { getGithubLanguages } from '../lib/githubLanguages.js';
 import { getRepoStats } from '../lib/githubRepos.js';
 import { getProjectSiteImage } from '../lib/projectSite.js';
-import { format, useLanguage } from '../i18n/index.js';
+import { format, splitJapaneseNames, useLanguage } from '../i18n/index.js';
 
 // 各言語のトップページの中身（src/pages/index.astro・en/・ko/ から使う）。
 // t はボタンなどの文言、tr() はプロフィールや作品の翻訳（src/i18n/）
@@ -251,10 +251,10 @@ const sectionTitles = {
               <span class="history-type">{tr(historyTypes[item.type])}</span>
               {item.href ? (
                 <a lang={langOf(item.text)} href={item.href} target="_blank" rel="noopener noreferrer" class="text-sm leading-relaxed hover:underline">
-                  {tr(item.text)}
+                  {splitJapaneseNames(tr(item.text)).map(part => (part.japanese ? <span lang="ja">{part.text}</span> : part.text))}
                 </a>
               ) : (
-                <span lang={langOf(item.text)} class="text-sm leading-relaxed">{tr(item.text)}</span>
+                <span lang={langOf(item.text)} class="text-sm leading-relaxed">{splitJapaneseNames(tr(item.text)).map(part => (part.japanese ? <span lang="ja">{part.text}</span> : part.text))}</span>
               )}
             </div>
           </Fragment>

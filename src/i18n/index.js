@@ -22,6 +22,16 @@ const translations = new Map(translationEntries.map((entry) => [entry.ja, entry]
 export const format = (text, values) =>
   text.replace(/\{(\w+)\}/g, (placeholder, name) => (name in values ? String(values[name]) : placeholder));
 
+/**
+ * 年表の訳を、[[ ]] で囲んだ日本語の名前（japanese: true）と、それ以外に分ける。[[ ]] 自体は取り除く
+ *   'A ([[名前]])' → [{ text: 'A (', japanese: false }, { text: '名前', japanese: true }, { text: ')', japanese: false }]
+ */
+export const splitJapaneseNames = (text) =>
+  text
+    .split(/\[\[(.+?)\]\]/)
+    .map((part, i) => ({ text: part, japanese: i % 2 === 1 }))
+    .filter((part) => part.text);
+
 /** 改行しない空白（見た目は普通の空白と同じなので、文字そのものではなく番号で書く） */
 const NO_BREAK_SPACE = String.fromCharCode(160);
 

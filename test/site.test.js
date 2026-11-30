@@ -12,7 +12,7 @@ import { projects } from '../src/data/projects.js';
 import { articleTitles } from '../src/i18n/articles.js';
 import { content } from '../src/i18n/content.js';
 import { historyTexts } from '../src/i18n/history.js';
-import { format, splitCaption, translationEntries, useLanguage } from '../src/i18n/index.js';
+import { format, splitCaption, splitJapaneseNames, translationEntries, useLanguage } from '../src/i18n/index.js';
 import { languages } from '../src/i18n/languages.js';
 import { ui } from '../src/i18n/ui.js';
 import { fetchHatena } from '../src/lib/articles.js';
@@ -97,8 +97,6 @@ describe('src/data の整合性チェック', () => {
 describe('翻訳（src/i18n）のチェック', () => {
   // かな・カナ・漢字と、日本語の文で使う全角の記号
   const hasJapanese = (text) => /[ぁ-んァ-ヶ一-龠（）「」『』、。・＆]/.test(text);
-  // 読み方が分からず、英語版と韓国語版でも日本語のまま載せる名前
-  const untranslatableNames = /karan堂/g;
   // content.js で翻訳する日本語（年表の本文と記事の題名は、下の別のテストで調べる。相互リンクの紹介文は翻訳しない）
   const sourceTexts = [
     profile.bio,
@@ -149,11 +147,29 @@ describe('翻訳（src/i18n）のチェック', () => {
     }
   });
 
-  it('英語版・韓国語版の文言に日本語が混ざっていない', () => {
+  it('英語版・韓国語版の日本語は、年表で [[ ]] に囲んだ名前だけで、元の日本語と一致する', () => {
     for (const code of ['en', 'ko']) {
-      const texts = [...Object.values(ui[code]), ...translationEntries.map((entry) => entry[code])];
-      assert.deepEqual(texts.filter((text) => hasJapanese(text.replace(untranslatableNames, ''))), [], `${code} の文言に日本語が混ざっています`);
+      const texts = [...Object.values(ui[code]), ...[...content, ...articleTitles].map((entry) => entry[code])];
+      assert.deepEqual(texts.filter((text) => hasJapanese(text) || text.includes('[[')), [], `${code} の文言に、日本語か [[ が混ざっています`);
+      for (const entry of historyTexts) {
+        const parts = splitJapaneseNames(entry[code]);
+        const translated = parts.filter((part) => !part.japanese).map((part) => part.text).join('');
+        assert.ok(!hasJapanese(translated), `${code}: 日本語の名前は [[ ]] で囲んでください: ${entry[code]}`);
+        assert.ok(!translated.includes('[[') && !translated.includes(']]'), `${code}: [[ と ]] がそろっていません: ${entry[code]}`);
+        for (const { text } of parts.filter((part) => part.japanese)) {
+          assert.ok(entry.ja.includes(text), `${code}: [[${text}]] が、元の日本語の名前と違います: ${entry.ja}`);
+        }
+      }
     }
+  });
+
+  it('splitJapaneseNames: 日本語の名前とそれ以外に分け、[[ ]] を取り除く', () => {
+    assert.deepEqual(splitJapaneseNames('A ([[名前]])'), [
+      { text: 'A (', japanese: false },
+      { text: '名前', japanese: true },
+      { text: ')', japanese: false },
+    ]);
+    assert.deepEqual(splitJapaneseNames('[New] だけの文'), [{ text: '[New] だけの文', japanese: false }]);
   });
 
   it('useLanguage / format: 翻訳・予備の日本語・置き換えが働く', () => {
