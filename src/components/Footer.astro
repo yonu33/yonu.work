@@ -1,5 +1,10 @@
 ---
 import { execFileSync } from 'node:child_process';
+import { useLanguage } from '../i18n/index.js';
+
+// countVisit を付けたページ（各言語のトップページ）を開いたときだけ訪問者を数える。404 ページでは数を出すだけ
+const { lang = 'ja', countVisit = false } = Astro.props;
+const { t } = useLanguage(lang);
 
 // 最終更新日＝最新の Git コミット日（日本時間）。
 // 定期自動リビルドでビルドし直しても、手元で内容を更新した日が変わらないようにする（取得できない環境ではビルド日にフォールバック）
@@ -31,7 +36,7 @@ const scissorsPath = 'M19 3l-6 6l2 2l7-7V3m-10 9.5a.5.5 0 0 1-.5-.5a.5.5 0 0 1 .
     <p class="stub-meta">
       <span class="whitespace-nowrap">yonu.work</span> / <span class="whitespace-nowrap">LAST UPDATE: <time datetime={lastCommitIso}>{lastUpdate}</time></span>
       {/* アクセスカウンター（半券の通し番号）。数が取れたときだけスクリプトで出す */}
-      <span data-visit-counter hidden> / <span class="whitespace-nowrap" title="訪問者数（同じブラウザからは1日1回まで）">No. <span data-visit-count></span></span></span>
+      <span data-visit-counter data-count-visit={countVisit ? '' : undefined} hidden> / <span class="whitespace-nowrap" title={t.visitors}>No. <span data-visit-count></span></span></span>
     </p>
     <p class="mt-2 text-[11px] text-[var(--text-muted)] tracking-wider">
       © 2025–{currentYear} yonu33
@@ -42,7 +47,7 @@ const scissorsPath = 'M19 3l-6 6l2 2l7-7V3m-10 9.5a.5.5 0 0 1-.5-.5a.5.5 0 0 1 .
 <script is:inline>
   {
     // アクセスカウンター（functions/api/visits.js）。
-    // トップページを開いたときに、同じブラウザからは 1 日 1 回だけ数を 1 増やす（ブラウザには数えた日付だけを残す）。
+    // トップページ（どの言語でも）を開いたときに、同じブラウザからは 1 日 1 回だけ数を 1 増やす（ブラウザには数えた日付だけを残す）。
     // それ以外のとき（同じ日の 2 回目以降や 404 ページ）は数を読むだけ。取れなければ何も出さない。
     // ページの表示を邪魔しないよう、読み込みが終わってから問い合わせる
     const counter = document.querySelector('[data-visit-counter]');
@@ -50,7 +55,7 @@ const scissorsPath = 'M19 3l-6 6l2 2l7-7V3m-10 9.5a.5.5 0 0 1-.5-.5a.5.5 0 0 1 .
     const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10); // 日本時間の日付
     let countedToday = false;
     try { countedToday = localStorage.getItem(KEY) === today; } catch {}
-    const shouldCount = location.pathname === '/' && !countedToday;
+    const shouldCount = Boolean(counter?.hasAttribute('data-count-visit')) && !countedToday;
 
     const show = async () => {
       try {

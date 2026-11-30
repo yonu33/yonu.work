@@ -3,16 +3,21 @@
 // 文字の範囲ごとに分かれたファイルのうち、ページで使う文字の分だけをブラウザが読む
 import '@fontsource/dotgothic16';
 import '../styles/global.css';
+import LanguageSwitch from '../components/LanguageSwitch.astro';
 import ThemeIcon from '../components/ThemeIcon.astro';
 import { profile } from '../data/profile.js';
-const { title } = Astro.props;
+import { useLanguage } from '../i18n/index.js';
+import { fallbackLanguage, languageOf, languages } from '../i18n/languages.js';
+import { getKoreanFont } from '../lib/koreanFont.js';
+const { title, lang = 'ja' } = Astro.props;
+const { language, t } = useLanguage(lang);
 
 const siteName = "yonu.work";
 // 検索結果や SNS で共有したときに表示される説明文
-const siteDescription = "作って、仲間を集めて、ときどき旅に出る。旅好きな学生エンジニア、yonuのポートフォリオサイトです。";
+const siteDescription = t.siteDescription;
 // リンクを貼ったときの画像（1200×630）。作り直すときは `npm run og`（scripts/og/og.html を撮影する）
 const ogImage = new URL('/og.png', Astro.site ?? 'https://yonu.work').href;
-const ogImageAlt = "乗車券風の枠にドット絵の猫と「yonu」「作って、仲間を集めて、ときどき旅に出る。」「yonu.work」の文字";
+const ogImageAlt = t.ogImageAlt;
 const pageTitle = title ? `${title} | ${siteName}` : siteName;
 
 const discordEmbedColor = "#008578";
@@ -30,22 +35,29 @@ const tocItems = [
 
 // スマホ・タブレット用の下部ナビ。icon は Material Design Icons（mdi）の SVG パス
 const dockItems = [
-  { name: 'Top', href: '/#top', icon: 'm12 5.69l5 4.5V18h-2v-6H9v6H7v-7.81zM12 3L2 12h3v8h6v-6h2v6h6v-8h3' }, // home-outline
-  { name: 'Profile', href: '/#profile', icon: 'M12 4a4 4 0 0 1 4 4a4 4 0 0 1-4 4a4 4 0 0 1-4-4a4 4 0 0 1 4-4m0 2a2 2 0 0 0-2 2a2 2 0 0 0 2 2a2 2 0 0 0 2-2a2 2 0 0 0-2-2m0 7c2.67 0 8 1.33 8 4v3H4v-3c0-2.67 5.33-4 8-4m0 1.9c-2.97 0-6.1 1.46-6.1 2.1v1.1h12.2V17c0-.64-3.13-2.1-6.1-2.1' }, // account-outline
-  { name: 'Projects', href: '/#projects', icon: 'M3 11h8V3H3m2 2h4v4H5m8 12h8v-8h-8m2 2h4v4h-4M3 21h8v-8H3m2 2h4v4H5m8-16v8h8V3m-2 6h-4V5h4Z' }, // view-grid-outline
-  { name: 'History', href: '/#history', icon: 'M4 2v6H2V2zM2 22v-6h2v6zm3-10c0 1.11-.89 2-2 2a2 2 0 1 1 2-2m11-8c4.42 0 8 3.58 8 8s-3.58 8-8 8c-3.6 0-6.64-2.38-7.65-5.65L6 12l2.35-2.35C9.36 6.38 12.4 4 16 4m0 2c-3.31 0-6 2.69-6 6s2.69 6 6 6s6-2.69 6-6s-2.69-6-6-6m-1 7V8h1.5v4.2l3 1.8l-.82 1.26z' }, // timeline-clock-outline
-  { name: 'Articles', href: '/#articles', icon: 'M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm0 2h7v5h5v11H6zm2 8v2h8v-2zm0 4v2h5v-2z' }, // file-document-outline
-  { name: 'Connection', href: '/#links', icon: 'M10.59 13.41c.41.39.41 1.03 0 1.42c-.39.39-1.03.39-1.42 0a5.003 5.003 0 0 1 0-7.07l3.54-3.54a5.003 5.003 0 0 1 7.07 0a5.003 5.003 0 0 1 0 7.07l-1.49 1.49c.01-.82-.12-1.64-.4-2.42l.47-.48a2.98 2.98 0 0 0 0-4.24a2.98 2.98 0 0 0-4.24 0l-3.53 3.53a2.98 2.98 0 0 0 0 4.24m2.82-4.24c.39-.39 1.03-.39 1.42 0a5.003 5.003 0 0 1 0 7.07l-3.54 3.54a5.003 5.003 0 0 1-7.07 0a5.003 5.003 0 0 1 0-7.07l1.49-1.49c-.01.82.12 1.64.4 2.43l-.47.47a2.98 2.98 0 0 0 0 4.24a2.98 2.98 0 0 0 4.24 0l3.53-3.53a2.98 2.98 0 0 0 0-4.24a.973.973 0 0 1 0-1.42' }, // link-variant
+  { name: 'Top', href: '#top', icon: 'm12 5.69l5 4.5V18h-2v-6H9v6H7v-7.81zM12 3L2 12h3v8h6v-6h2v6h6v-8h3' }, // home-outline
+  { name: 'Profile', href: '#profile', icon: 'M12 4a4 4 0 0 1 4 4a4 4 0 0 1-4 4a4 4 0 0 1-4-4a4 4 0 0 1 4-4m0 2a2 2 0 0 0-2 2a2 2 0 0 0 2 2a2 2 0 0 0 2-2a2 2 0 0 0-2-2m0 7c2.67 0 8 1.33 8 4v3H4v-3c0-2.67 5.33-4 8-4m0 1.9c-2.97 0-6.1 1.46-6.1 2.1v1.1h12.2V17c0-.64-3.13-2.1-6.1-2.1' }, // account-outline
+  { name: 'Projects', href: '#projects', icon: 'M3 11h8V3H3m2 2h4v4H5m8 12h8v-8h-8m2 2h4v4h-4M3 21h8v-8H3m2 2h4v4H5m8-16v8h8V3m-2 6h-4V5h4Z' }, // view-grid-outline
+  { name: 'History', href: '#history', icon: 'M4 2v6H2V2zM2 22v-6h2v6zm3-10c0 1.11-.89 2-2 2a2 2 0 1 1 2-2m11-8c4.42 0 8 3.58 8 8s-3.58 8-8 8c-3.6 0-6.64-2.38-7.65-5.65L6 12l2.35-2.35C9.36 6.38 12.4 4 16 4m0 2c-3.31 0-6 2.69-6 6s2.69 6 6 6s6-2.69 6-6s-2.69-6-6-6m-1 7V8h1.5v4.2l3 1.8l-.82 1.26z' }, // timeline-clock-outline
+  { name: 'Articles', href: '#articles', icon: 'M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm0 2h7v5h5v11H6zm2 8v2h8v-2zm0 4v2h5v-2z' }, // file-document-outline
+  { name: 'Connection', href: '#links', icon: 'M10.59 13.41c.41.39.41 1.03 0 1.42c-.39.39-1.03.39-1.42 0a5.003 5.003 0 0 1 0-7.07l3.54-3.54a5.003 5.003 0 0 1 7.07 0a5.003 5.003 0 0 1 0 7.07l-1.49 1.49c.01-.82-.12-1.64-.4-2.42l.47-.48a2.98 2.98 0 0 0 0-4.24a2.98 2.98 0 0 0-4.24 0l-3.53 3.53a2.98 2.98 0 0 0 0 4.24m2.82-4.24c.39-.39 1.03-.39 1.42 0a5.003 5.003 0 0 1 0 7.07l-3.54 3.54a5.003 5.003 0 0 1-7.07 0a5.003 5.003 0 0 1 0-7.07l1.49-1.49c-.01.82.12 1.64.4 2.43l-.47.47a2.98 2.98 0 0 0 0 4.24a2.98 2.98 0 0 0 4.24 0l3.53-3.53a2.98 2.98 0 0 0 0-4.24a.973.973 0 0 1 0-1.42' }, // link-variant
 ];
 
-// 左右の目次・右サイドの「次のセクション」・下部ナビはトップページでだけ出す
-const isHome = Astro.url.pathname === '/';
+// 左右の目次・右サイドの「次のセクション」・下部ナビは、各言語のトップページでだけ出す
 const is404 = title === '404';
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://yonu.work').href;
+const isHome = !is404;
+const absoluteUrl = (path) => new URL(path, Astro.site ?? 'https://yonu.work').href;
+const canonicalUrl = absoluteUrl(isHome ? language.path : Astro.url.pathname);
 
-// 検索エンジン向けの構造化データ（JSON-LD）。ページには表示されない。トップページにだけ入れる
+// 韓国語版だけで使うハングルのドット文字（Galmuri14）。ハングル以外は DotGothic16 のまま。
+// DotGothic16 は 1 文字が 16 ドット、Galmuri14 は 15 ドットなので、15/16 に縮めてドットの大きさと文字の高さをそろえる
+const koreanFontCss = lang === 'ko'
+  ? `@font-face{font-family:"Galmuri14";src:url("/fonts/${(await getKoreanFont()).fileName}") format("woff2");font-display:swap;size-adjust:93.75%;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7AF}`
+  : '';
+
+// 検索エンジン向けの構造化データ（JSON-LD）。ページには表示されない。日本語版のトップページにだけ入れる
 // WebSite：検索結果に出すサイト名、Person：このサイトの持ち主と、同じ人のほかのアカウント
-const siteUrl = new URL('/', Astro.site ?? 'https://yonu.work').href;
+const siteUrl = absoluteUrl('/');
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -54,7 +66,7 @@ const jsonLd = {
       '@id': `${siteUrl}#website`,
       name: siteName,
       url: siteUrl,
-      inLanguage: 'ja',
+      inLanguage: languages.map(({ code }) => code),
       description: siteDescription,
       author: { '@id': `${siteUrl}#person` },
     },
@@ -65,7 +77,7 @@ const jsonLd = {
       alternateName: 'yonu33',
       url: siteUrl,
       image: profile.avatar,
-      description: '旅好きな学生エンジニア',
+      description: t.personDescription,
       affiliation: { '@type': 'CollegeOrUniversity', name: '会津大学', url: 'https://www.u-aizu.ac.jp/' },
       sameAs: profile.sameAs,
     },
@@ -75,7 +87,7 @@ const jsonLd = {
 const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 ---
 
-<html lang="ja">
+<html lang={language.code}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -88,9 +100,15 @@ const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 
     <meta name="description" content={siteDescription} />
     {is404 ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
+    {/* 同じページの別言語版を検索エンジンに伝える。x-default は、どの言語にも当てはまらない人に勧めるページ */}
+    {isHome && languages.map(({ code, path }) => <link rel="alternate" hreflang={code} href={absoluteUrl(path)} />)}
+    {isHome && <link rel="alternate" hreflang="x-default" href={absoluteUrl(languageOf(fallbackLanguage).path)} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteName} />
-    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:locale" content={language.locale} />
+    {isHome && languages.filter(({ code }) => code !== language.code).map(({ locale }) => (
+      <meta property="og:locale:alternate" content={locale} />
+    ))}
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={siteDescription} />
@@ -108,7 +126,8 @@ const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
     <meta name="twitter:description" content={siteDescription} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
-    {isHome && <script type="application/ld+json" set:html={jsonLdText} />}
+    {isHome && lang === 'ja' && <script type="application/ld+json" set:html={jsonLdText} />}
+    {koreanFontCss && <style is:inline set:html={koreanFontCss}></style>}
   
     <script is:inline>
       const theme = (() => {
@@ -130,13 +149,13 @@ const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
   </head>
   <body class="bg-[var(--bg-page)] text-[var(--text-main)] font-sans antialiased min-h-screen transition-colors duration-300">
     {/* 左右の余白（1280px以上で表示）：左＝全セクションの目次、右＝次のセクション。
-         現在地の強調と右の中身は index.astro のスクリプトが更新する */}
+         現在地の強調と右の中身は HomePage.astro のスクリプトが更新する */}
     {isHome && (
-      <nav class="side-route side-left side-toc" aria-label="目次">
+      <nav class="side-route side-left side-toc" aria-label={t.contents}>
         <ol class="side-toc-list">
           {tocItems.map(item => (
             <li>
-              <a href={`/#${item.id}`} data-toc-id={item.id}>
+              <a href={`#${item.id}`} data-toc-id={item.id}>
                 <span class="side-toc-marker" aria-hidden="true"></span>
                 <span>{item.name}</span>
               </a>
@@ -147,21 +166,22 @@ const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
       </nav>
     )}
     {isHome && (
-      <a id="scene-right-link" href="/#profile" class="side-route side-right">
+      <a id="scene-right-link" href="#profile" class="side-route side-right">
         <span class="side-arrow" aria-hidden="true">→</span>
         <strong id="scene-right-main">PROFILE</strong>
-        <span id="scene-right-sub">自分について</span>
+        <span id="scene-right-sub">{t.profileTitle}</span>
         <span class="side-line" aria-hidden="true"></span>
       </a>
     )}
     <nav class="sticky top-0 z-50 bg-[var(--bg-card)] border-b border-[var(--border-color)]">
       <div class="mx-auto max-w-5xl px-5 md:px-8 h-14 flex items-center justify-between">
-        <a href="/" class="flex items-center gap-2 font-bold text-lg md:text-xl tracking-tight text-[var(--text-main)] shrink-0">
+        <a href={language.path} class="flex items-center gap-2 font-bold text-lg md:text-xl tracking-tight text-[var(--text-main)] shrink-0">
           <img src="/favicon.png" alt="" width="24" height="24" class="site-pixel-icon" />
           <span>yonu.work</span>
         </a>
         <div class="flex items-center">
-          <ThemeIcon />
+          <LanguageSwitch label={t.language} current={isHome ? language.code : undefined} />
+          <ThemeIcon label={t.toggleTheme} />
         </div>
       </div>
     </nav>
@@ -169,7 +189,7 @@ const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
       <slot />
     </main>
     {isHome && (
-      <nav class="section-dock" aria-label="ページ内リンク">
+      <nav class="section-dock" aria-label={t.pageSections}>
         {dockItems.map(item => (
           <a href={item.href}>
             <span aria-hidden="true">

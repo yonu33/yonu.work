@@ -9,7 +9,12 @@ import { history, historyTypes } from '../src/data/history.js';
 import { mutualLinks } from '../src/data/mutualLinks.js';
 import { profile } from '../src/data/profile.js';
 import { projects } from '../src/data/projects.js';
+import { content } from '../src/i18n/content.js';
+import { format, splitCaption, useLanguage } from '../src/i18n/index.js';
+import { languages } from '../src/i18n/languages.js';
+import { ui } from '../src/i18n/ui.js';
 import { fetchHatena } from '../src/lib/articles.js';
+import { getKoreanFont, koreanCharacters } from '../src/lib/koreanFont.js';
 import { descriptionOf, iconUrlOf, siteNameOf } from '../src/lib/mutualLinks.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -71,12 +76,12 @@ describe('src/data の整合性チェック', () => {
 
   it('セクション見出しの英語表記と左右ナビ（tocItems / tocSections）が一致している', () => {
     const layoutSrc = readFileSync(join(root, 'src/layouts/Layout.astro'), 'utf8');
-    const indexSrc = readFileSync(join(root, 'src/pages/index.astro'), 'utf8');
+    const indexSrc = readFileSync(join(root, 'src/components/HomePage.astro'), 'utf8');
     const mutualSrc = readFileSync(join(root, 'src/components/MutualLinks.astro'), 'utf8');
 
     const tocItems = [...layoutSrc.matchAll(/\{\s*id:\s*'([^']+)',\s*name:\s*'([^']+)'\s*\}/g)].map((m) => [m[1], m[2]]);
     const tocSections = [...indexSrc.matchAll(/\{\s*scene:\s*'[^']+',\s*id:\s*'([^']+)',\s*name:\s*'([^']+)'/g)].map((m) => [m[1], m[2]]);
-    assert.deepEqual(tocItems, tocSections, 'Layout.astro の tocItems と index.astro の tocSections が食い違っています');
+    assert.deepEqual(tocItems, tocSections, 'Layout.astro の tocItems と HomePage.astro の tocSections が食い違っています');
 
     const headings = [
       ...(indexSrc + '\n' + mutualSrc).matchAll(
@@ -84,6 +89,76 @@ describe('src/data の整合性チェック', () => {
       ),
     ].map((m) => [m[1], m[2]]);
     assert.deepEqual(headings, tocItems.filter(([id]) => id !== 'top'), 'セクション見出しの英語と目次の英語が食い違っています');
+  });
+});
+
+describe('翻訳（src/i18n）のチェック', () => {
+  // かな・カナ・漢字と、日本語の文で使う全角の記号
+  const hasJapanese = (text) => /[ぁ-んァ-ヶ一-龠（）「」『』、。・＆]/.test(text);
+  // 翻訳の対象になる日本語（年表の本文・記事・相互リンクの紹介文は対象外）
+  const sourceTexts = [
+    profile.bio,
+    ...profile.personal.flatMap((item) => [item.label, item.value]),
+    ...profile.tech.map((item) => item.details),
+    ...projects.flatMap((p) => [p.title, p.summary, p.description, p.imageAlt, ...Object.values(p.stack)]),
+    ...Object.values(historyTypes),
+  ].filter((text) => text && hasJapanese(text));
+
+  it('ui.js: どの言語にも同じ項目があり、{n} などの置き換えも同じ', () => {
+    const placeholders = (text) => (text.match(/\{\w+\}/g) ?? []).sort();
+    for (const { code } of languages) {
+      assert.deepEqual(Object.keys(ui[code]), Object.keys(ui.ja), `ui.js の ${code} と ja で、項目か並び順が違います`);
+      for (const [key, text] of Object.entries(ui[code])) {
+        if (key !== 'japaneseOnly') assert.ok(text.trim(), `ui.js の ${code}.${key} が空です`);
+        assert.deepEqual(placeholders(text), placeholders(ui.ja[key]), `ui.js の ${code}.${key} の {…} が ja と違います`);
+      }
+    }
+  });
+
+  it('content.js: 翻訳し忘れ・使われていない翻訳・重複・空欄がない', () => {
+    const keys = content.map((entry) => entry.ja);
+    assert.equal(new Set(keys).size, keys.length, 'content.js に同じ日本語が 2 回以上あります');
+    const missing = [...new Set(sourceTexts)].filter((text) => !keys.includes(text));
+    assert.deepEqual(missing, [], 'content.js に翻訳がない日本語があります（日本語を変えたときは ja も直してください）');
+    const unused = keys.filter((text) => !sourceTexts.includes(text));
+    assert.deepEqual(unused, [], 'content.js に、今の日本語と一致しない（使われていない）翻訳があります');
+    for (const entry of content) {
+      assert.ok(entry.en?.trim() && entry.ko?.trim(), `content.js に空の翻訳があります: ${entry.ja}`);
+    }
+  });
+
+  it('英語版・韓国語版の文言に日本語が混ざっていない', () => {
+    for (const code of ['en', 'ko']) {
+      const texts = [...Object.values(ui[code]), ...content.map((entry) => entry[code])];
+      assert.deepEqual(texts.filter(hasJapanese), [], `${code} の文言に日本語が混ざっています`);
+    }
+  });
+
+  it('useLanguage / format: 翻訳・予備の日本語・置き換えが働く', () => {
+    assert.equal(useLanguage('en').tr('名前'), 'Name');
+    assert.equal(useLanguage('ko').tr('まだ訳していない文'), 'まだ訳していない文');
+    assert.equal(useLanguage('ja').tr('名前'), '名前');
+    assert.equal(format('{title} の {n} 件目・{unknown}', { title: 'A', n: 2 }), 'A の 2 件目・{unknown}');
+  });
+
+  it('切符の肩書き: | の位置でだけ折り返せる', () => {
+    assert.deepEqual(splitCaption('旅好きな|学生エンジニア'), ['旅好きな', '学生エンジニア']);
+    assert.deepEqual(splitCaption('Student engineer |who loves travel'), ['Student\u00a0engineer ', 'who\u00a0loves\u00a0travel']);
+  });
+
+  it('各言語のトップページ（src/pages）があり、その言語を指定している', () => {
+    for (const { code, path } of languages) {
+      const source = readFileSync(join(root, 'src/pages', path, 'index.astro'), 'utf8');
+      assert.match(source, new RegExp(`<HomePage lang="${code}" />`), `src/pages${path}index.astro の lang が ${code} ではありません`);
+    }
+  });
+
+  it('韓国語フォント: 韓国語の文言に必要な文字だけに絞られている', async () => {
+    const { data, fileName } = await getKoreanFont();
+    assert.ok(koreanCharacters().length > 100);
+    assert.match(fileName, /^galmuri14-ko\.[0-9a-f]{10}\.woff2$/);
+    assert.equal(Buffer.from(data).subarray(0, 4).toString('latin1'), 'wOF2');
+    assert.ok(data.length < 60 * 1024, `フォントが大きすぎます（${Math.round(data.length / 1024)}KB）。文字を絞れていない可能性があります`);
   });
 });
 

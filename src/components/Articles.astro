@@ -1,4 +1,9 @@
 ---
+import { useLanguage } from '../i18n/index.js';
+const { t } = useLanguage(Astro.props.lang);
+// 取得した記事のサービス名のうち、言語によって書き方が変わるもの
+const platformName = (platform) => (platform === 'はてなブログ' ? t.hatenaBlog : platform);
+
 const platformConfig = {
   Qiita: { color: "text-[#55c500]", bgColor: "bg-[#55c500]/10 dark:bg-[#55c500]/20" },
   Zenn:  { color: "text-[#3ea8ff]", bgColor: "bg-[#3ea8ff]/10 dark:bg-[#3ea8ff]/20" },
@@ -44,28 +49,28 @@ const articles = await getArticles();
                 onerror="this.hidden = true; this.nextElementSibling.hidden = false;"
               />
             )}
-            <span class={`text-2xl font-bold ${style.color}`} aria-hidden="true" hidden={Boolean(proxyUrl)}>{article.platform}</span>
+            <span class={`text-2xl font-bold ${style.color}`} aria-hidden="true" hidden={Boolean(proxyUrl)}>{platformName(article.platform)}</span>
           </div>
           
           <div class="flex items-center gap-2 mb-2">
             <span class={`text-[10px] font-bold px-2 py-0.5 ${style.bgColor} ${style.color}`}>
-              {article.platform}
+              {platformName(article.platform)}
             </span>
             <span class="text-[10px] text-[var(--text-muted)] font-mono">{article.date}</span>
           </div>
           
-          <h3 class="text-base md:text-lg font-bold text-[var(--text-main)] group-hover:text-[var(--accent-strong)] transition-colors leading-snug">
+          <h3 lang="ja" class="text-base md:text-lg font-bold text-[var(--text-main)] group-hover:text-[var(--accent-strong)] transition-colors leading-snug">
             {article.title}
           </h3>
         </a>
       );
     })}
   </div>
-  <nav class="articles-more" aria-label="各サービスの記事一覧">
-    <span>過去の記事・一覧：</span>
+  <nav class="articles-more" aria-label={t.articleLists}>
+    <span>{t.moreArticles}</span>
     <a href="https://qiita.com/yonu" target="_blank" rel="noopener noreferrer">Qiita →</a>
     <a href="https://zenn.dev/yonu" target="_blank" rel="noopener noreferrer">Zenn →</a>
     <a href="https://note.com/yonu33" target="_blank" rel="noopener noreferrer">note →</a>
-    <a href="https://yonu.hatenablog.jp/" target="_blank" rel="noopener noreferrer">はてなブログ →</a>
+    <a href="https://yonu.hatenablog.jp/" target="_blank" rel="noopener noreferrer">{t.hatenaBlog} →</a>
   </nav>
 </div>

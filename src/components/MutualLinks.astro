@@ -1,15 +1,17 @@
 ---
 // 相互リンクの一覧とアイコンは src/data/mutualLinks.js で管理する。
 // 紹介文はビルド時に各サイトから自動で取得する（取れなければ mutualLinks.js の description）
+import { format, useLanguage } from '../i18n/index.js';
 import { getMutualLinks } from '../lib/mutualLinks.js';
+const { language, t } = useLanguage(Astro.props.lang);
 const mutualLinks = await getMutualLinks();
 
 // 「このサイトへのリンク」に載せる情報
 const linkKit = [
-  { label: 'サイト名', value: 'yonu.work' },
-  { label: 'URL', value: 'https://yonu.work/' },
-  { label: '紹介文', value: '作って、仲間を集めて、ときどき旅に出る。旅好きな学生エンジニア、yonuのポートフォリオサイトです。' },
-  { label: 'アイコン', value: 'https://yonu.work/favicon.png' },
+  { label: t.linkKitName, value: 'yonu.work' },
+  { label: 'URL', value: new URL(language.path, 'https://yonu.work').href },
+  { label: t.linkKitDescription, value: t.siteDescription },
+  { label: t.linkKitIcon, value: 'https://yonu.work/favicon.png' },
 ];
 ---
 
@@ -18,7 +20,7 @@ const linkKit = [
     <span>06</span>
     <div>
       <p>LINKS</p>
-      <h2>相互リンク</h2>
+      <h2>{t.mutualLinksTitle}</h2>
     </div>
   </div>
 
@@ -49,7 +51,7 @@ const linkKit = [
 
         <div class="overflow-hidden min-w-0">
           {/* 見出しはサイト名、横に名前（敬称略）。サイト名がなければ名前だけ */}
-          <h3 class="flex items-baseline gap-2 min-w-0">
+          <h3 lang="ja" class="flex items-baseline gap-2 min-w-0">
             <span class="font-bold text-sm md:text-base text-[var(--text-main)] truncate group-hover:text-[var(--accent-strong)] transition-colors">
               {site.siteName || site.name}
             </span>
@@ -59,7 +61,7 @@ const linkKit = [
           </h3>
           {/* 本人の紹介文。長いものは 2 行で省略し、カーソルを乗せると全文が出る */}
           {site.description && (
-            <p class="mutual-desc text-xs text-[var(--text-main)] leading-relaxed line-clamp-2 mt-0.5" title={site.description}>
+            <p lang="ja" class="mutual-desc text-xs text-[var(--text-main)] leading-relaxed line-clamp-2 mt-0.5" title={site.description}>
               {site.description}
             </p>
           )}
@@ -76,8 +78,8 @@ const linkKit = [
     <div class="link-kit-head">
       <img src="/favicon.png" alt="" width="40" height="40" />
       <div>
-        <h3>このサイトへのリンク</h3>
-        <p>相互リンク歓迎です。下の情報をご自由にお使いください。アイコンは直リンクOKです。</p>
+        <h3>{t.linkKitTitle}</h3>
+        <p>{t.linkKitText}</p>
       </div>
     </div>
     <dl class="link-kit-rows">
@@ -86,7 +88,7 @@ const linkKit = [
           <dt>{row.label}</dt>
           <dd>
             <code>{row.value}</code>
-            <button type="button" data-copy={row.value} aria-label={`${row.label}をコピー`}>コピー</button>
+            <button type="button" data-copy={row.value} data-copied={t.copied} data-copy-failed={t.copyFailed} aria-label={format(t.copyItem, { label: row.label })}>{t.copy}</button>
           </dd>
         </div>
       ))}
@@ -96,14 +98,15 @@ const linkKit = [
 
 <script is:inline>
   document.querySelectorAll('.link-kit [data-copy]').forEach(button => {
+    const label = button.textContent;
     button.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(button.dataset.copy);
-        button.textContent = 'コピーしました';
+        button.textContent = button.dataset.copied;
       } catch {
-        button.textContent = 'コピーできませんでした';
+        button.textContent = button.dataset.copyFailed;
       }
-      setTimeout(() => { button.textContent = 'コピー'; }, 1500);
+      setTimeout(() => { button.textContent = label; }, 1500);
     });
   });
 </script>

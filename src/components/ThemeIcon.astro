@@ -1,9 +1,13 @@
+---
+const { label } = Astro.props;
+---
+
 <button
   id="themeToggle"
   type="button"
   class="w-9 h-9 grid place-items-center bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-main)] hover:border-[var(--accent-strong)] hover:text-[var(--accent-strong)] transition-colors group"
-  aria-label="テーマを切り替える"
-  title="テーマを切り替える"
+  aria-label={label}
+  title={label}
 >
   <svg
     xmlns="http://www.w3.org/2000/svg"
