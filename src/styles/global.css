@@ -64,7 +64,7 @@
     --bg-page: #dfeaf5;
     --bg-card: #ffffff;
     --text-main: #1b2f48;
-    --text-muted: #62758a;
+    --text-muted: #576a7f;
     --border-color: #9db4ca;
     --accent: #fff3a6;
     --accent-strong: #0645ad;
@@ -92,7 +92,7 @@
   :root[data-scene="passport"] { --scene-accent: #0645ad; }
   :root[data-scene="train"] { --scene-accent: #2f6652; }
   :root[data-scene="plane"] { --scene-accent: #176f9f; }
-  :root[data-scene="bus"] { --scene-accent: #8a6545; }
+  :root[data-scene="bus"] { --scene-accent: #85613f; }
   :root[data-scene="articles"] { --scene-accent: #705a84; }
   :root[data-scene="links"] { --scene-accent: #36736b; }
   :root[data-scene="mutual"] { --scene-accent: #2c6878; }
@@ -163,14 +163,14 @@
       flex-direction: column;
       color: var(--scene-accent);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      opacity: 0.72;
       transform: translateY(-50%);
-      transition: opacity 600ms ease, transform 800ms cubic-bezier(.22, 1, .36, 1);
+      transition: transform 800ms cubic-bezier(.22, 1, .36, 1);
     }
 
-    .side-route:hover,
-    .side-route:focus-visible {
-      opacity: 1;
+    /* 文字は読みやすさのために薄くしない。薄くするのは、飾りの矢印と点線だけ */
+    .side-arrow,
+    .side-line {
+      opacity: 0.72;
     }
 
     /* 目次に統合したので、右端の固定ナビは出さない */
@@ -220,10 +220,6 @@
     }
 
     /* 左サイドの目次 */
-    .side-toc {
-      opacity: 0.92;
-    }
-
     .side-toc-list {
       margin: 0;
       padding: 0;
@@ -267,6 +263,7 @@
 
     .side-toc .side-line {
       margin-top: 0.9rem;
+      opacity: 0.92;
     }
 
     :root[data-scene="train"] .side-left,
@@ -428,6 +425,11 @@
     background: var(--accent-strong);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 1.25rem;
+  }
+
+  /* ダークテーマでは背景が明るい水色なので、番号は濃い紺にする */
+  :root.dark .section-title > span {
+    color: var(--bg-page);
   }
 
   .section-title > div {
@@ -866,6 +868,14 @@
     font-size: .55rem;
   }
 
+  /* iPad の縦向きくらいの幅では、役職の文字とアイコン列が横に並びきらないので、文字をアイコン列の上に出す。
+     下の余白 = アイコン列の下の余白 .75rem + アイコン 30px + すき間 .6rem */
+  @media screen and (min-width: 768px) and (max-width: 839px) {
+    .ticket-hero:not(.invalid-ticket) .ticket-name {
+      padding-bottom: calc(.75rem + 30px + .6rem);
+    }
+  }
+
   @media (max-width: 767px) {
     .project-popover {
       left: 50%;
@@ -1266,6 +1276,10 @@ html[lang="ko"] [lang="ja"] {
   margin-left: .35rem;
   opacity: .7;
   font-variant-numeric: tabular-nums;
+}
+
+.history-filter button[aria-pressed="true"] span {
+  opacity: .85;
 }
 
 /* 各記録の種類ラベル（PC では日付と本文のあいだの列、スマホでは日付の横） */
