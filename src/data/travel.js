@@ -229,9 +229,9 @@ export const trips = [
       ko: '한국 8일 여행',
     },
     summary: {
-      ja: 'ソウル・京畿エリア（金浦・坡州・東灘）と釜山をめぐり、仁川にも泊まった8日間の旅。',
-      en: 'An 8-day trip around Seoul, Gyeonggi (Gimpo, Paju, Dongtan), and Busan, plus a hotel stay in Incheon.',
-      ko: '서울·경기 지역(김포·파주·동탄)과 부산을 둘러보고, 인천에서도 묵은 8일간의 여행.',
+      ja: 'ソウル・京畿エリア（金浦・坡州・東灘）と釜山をめぐり、仁川にも泊まった、初の海外旅行。',
+      en: 'First trip abroad: 8 days around Seoul, Gyeonggi (Gimpo, Paju, Dongtan), and Busan, plus a hotel stay in Incheon.',
+      ko: '서울·경기 지역(김포·파주·동탄)과 부산을 둘러보고, 인천에서도 묵은 8일간의 첫 해외여행.',
     },
     stops: [
       { region: 'kr-seoul', name: { ja: 'ソウル', en: 'Seoul', ko: '서울' } },

@@ -44,9 +44,9 @@ export const historyTexts = [
     ko: 'GDGoC Aizu Co-Organizer 취임',
   },
   {
-    ja: '韓国に8日間滞在（ソウル・金浦・坡州・釜山・東灘・仁川）',
-    en: 'Spent 8 days in South Korea (Seoul, Gimpo, Paju, Busan, Dongtan, and Incheon)',
-    ko: '한국에 8일간 체류(서울·김포·파주·부산·동탄·인천)',
+    ja: '初の海外旅行で韓国に8日間滞在（ソウル・金浦・坡州・釜山・東灘・仁川）',
+    en: 'First trip abroad: 8 days in South Korea (Seoul, Gimpo, Paju, Busan, Dongtan, and Incheon)',
+    ko: '첫 해외여행으로 한국에 8일간 체류(서울·김포·파주·부산·동탄·인천)',
   },
   {
     ja: '『Zli 大LT 2025 秋 in Aizu』に参加',
