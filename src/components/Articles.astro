@@ -4,10 +4,11 @@ const { t, tr, langOf } = useLanguage(Astro.props.lang);
 // 取得した記事のサービス名のうち、言語によって書き方が変わるもの
 const platformName = (platform) => (platform === 'はてなブログ' ? t.hatenaBlog : platform);
 
+// 背景は各サービスの色。文字は同じ色のままだと読みにくいので、ライトでは濃く、ダークでは必要なら明るくする
 const platformConfig = {
-  Qiita: { color: "text-[#55c500]", bgColor: "bg-[#55c500]/10 dark:bg-[#55c500]/20" },
-  Zenn:  { color: "text-[#3ea8ff]", bgColor: "bg-[#3ea8ff]/10 dark:bg-[#3ea8ff]/20" },
-  note:  { color: "text-[#2cb696]", bgColor: "bg-[#2cb696]/10 dark:bg-[#2cb696]/20" },
+  Qiita: { color: "text-[#2f7000] dark:text-[#55c500]", bgColor: "bg-[#55c500]/10 dark:bg-[#55c500]/20" },
+  Zenn:  { color: "text-[#0b63aa] dark:text-[#5cb6ff]", bgColor: "bg-[#3ea8ff]/10 dark:bg-[#3ea8ff]/20" },
+  note:  { color: "text-[#176f5b] dark:text-[#3cc3a2]", bgColor: "bg-[#2cb696]/10 dark:bg-[#2cb696]/20" },
   'はてなブログ': { color: "text-[#2c3e50] dark:text-[#d5e3f0]", bgColor: "bg-[#2c3e50]/10 dark:bg-[#d5e3f0]/15" },
   Blog:  { color: "text-[var(--text-main)]", bgColor: "bg-[var(--border-color)]/30" },
 };

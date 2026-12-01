@@ -692,8 +692,11 @@ const clientPayload = JSON.stringify({
 </Layout>
 
 <style>
+  /* padding と同じだけ margin を引いて、まわりの位置を変えずに押せる範囲を広げる（.travel-transfers summary も同じ） */
   .travel-back-link {
     display: inline-block;
+    margin: -.3rem 0;
+    padding: .3rem 0;
     font-size: .82rem;
     font-weight: 700;
     color: var(--accent-strong);
@@ -793,7 +796,6 @@ const clientPayload = JSON.stringify({
 
   .travel-route-date {
     margin-right: .35rem;
-    opacity: .75;
     font-size: .7rem;
   }
 
@@ -1187,6 +1189,7 @@ const clientPayload = JSON.stringify({
   }
 
   .travel-stop-chip {
+    min-height: 24px;
     padding: .1rem .4rem;
     border: 1px solid var(--border-color);
     background: var(--bg-page);
@@ -1202,6 +1205,8 @@ const clientPayload = JSON.stringify({
 
   .travel-transfers summary {
     width: fit-content;
+    margin: -.3rem 0;
+    padding: .3rem 0;
     cursor: pointer;
     color: var(--accent-strong);
     font-size: .76rem;
