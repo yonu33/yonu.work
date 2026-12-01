@@ -420,9 +420,12 @@ const clientPayload = JSON.stringify({
         if (!walk) return;
         // 視差効果を減らす設定のときは、すべらせずに地域から地域へ移す
         const jump = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // 左に進む間は左、右に進む間は右を向く。縦に進む間は、その前の向きのままにする（最初は右）
+        let lookingLeft = false;
         const legs = walk.slice(1).map((to, i) => {
           const from = walk[i];
-          return { from, to, ms: (Math.hypot(to[0] - from[0], to[1] - from[1]) / CAT_SPEED) * 1000 };
+          if (to[0] !== from[0]) lookingLeft = to[0] < from[0];
+          return { from, to, facesLeft: lookingLeft, ms: (Math.hypot(to[0] - from[0], to[1] - from[1]) / CAT_SPEED) * 1000 };
         });
         let elapsed = -CAT_PAUSE;
         let last = performance.now();
@@ -432,11 +435,12 @@ const clientPayload = JSON.stringify({
           elapsed += Math.min(Math.max(now - last, 0), 100); // 別のタブを見ている間は進めない
           last = now;
           let rest = Math.max(elapsed, 0);
-          for (const { from, to, ms } of legs) {
+          for (const { from, to, facesLeft, ms } of legs) {
             if (rest < ms + CAT_PAUSE) {
               const moving = elapsed > 0 && rest < ms;
               const progress = rest >= ms ? 1 : jump ? 0 : rest / ms;
               const hopping = moving && !jump && Math.floor(rest / 160) % 2 === 1;
+              cat.classList.toggle('is-facing-left', facesLeft);
               placeCat(from[0] + (to[0] - from[0]) * progress, from[1] + (to[1] - from[1]) * progress, hopping);
               catFrame = requestAnimationFrame(step);
               return;
@@ -448,6 +452,7 @@ const clientPayload = JSON.stringify({
         };
 
         cat.hidden = false;
+        cat.classList.remove('is-facing-left');
         placeCat(walk[0][0], walk[0][1]);
         catFrame = requestAnimationFrame(step);
         syncPlayButton();
@@ -811,6 +816,12 @@ const clientPayload = JSON.stringify({
     width: 100%;
     height: 100%;
     overflow: visible; /* 表示倍率によって、端の 1 ピクセルが切れるのを防ぐ */
+  }
+
+  /* 絵の猫は右を向いているので、左向きは左右を反転する（SVG の中で反転するので、ドットの位置はずれない） */
+  .travel-cat.is-facing-left :global(g) {
+    transform: scaleX(-1);
+    transform-origin: center;
   }
 
   .travel-play {
