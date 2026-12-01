@@ -134,9 +134,9 @@ export const trips = [
       ko: '청춘 18 티켓 5일 철도 여행 (아이즈와카마츠→벳푸→센다이)',
     },
     summary: {
-      ja: '会津若松から普通列車とフェリーをつないで九州の別府まで往復し、5日間で仙台へ戻った鉄道旅。',
-      en: 'A five-day local-train and ferry loop from Aizu-Wakamatsu to Beppu in Kyushu and back to Sendai.',
-      ko: '아이즈와카마츠에서 보통열차와 페리를 이어 타고 규슈 벳푸까지 다녀와 5일 만에 센다이로 돌아온 철도 여행.',
+      ja: '会津若松から普通列車で九州の別府を回り、5日かけて仙台へ帰った、大掛かりな帰省（臼杵→八幡浜だけフェリー）。',
+      en: 'An elaborate trip home: five days of local trains from Aizu-Wakamatsu to Sendai by way of Beppu in Kyushu, plus one ferry from Usuki to Yawatahama.',
+      ko: '아이즈와카마츠에서 보통열차를 타고 규슈 벳푸까지 갔다가, 5일 만에 센다이로 돌아간 거창한 귀향길(우스키→야와타하마 구간만 페리).',
     },
     // 出発地・滞在地・到着地（乗り換えただけの駅は、下の transfers に書く）。別府は泊まっていないが、この旅で一番長くいた
     stops: [
