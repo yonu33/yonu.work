@@ -62,6 +62,13 @@ export const regionLevels = {
   // 3: 訪問
   'kr-daejeon': 3,
   'kr-gwangju': 3,
+  // 1: 通過（ソウル↔釜山の KTX、ソウル→全州の高速バス、全州↔光州で通った道。どの経路でも通る地域だけ）
+  'kr-chungnam': 1,
+  'kr-chungbuk': 1,
+  'kr-gyeongbuk': 1,
+  'kr-daegu': 1,
+  'kr-gyeongnam': 1,
+  'kr-jeonnam': 1, // 光州は、まわりを全羅南道に囲まれている
 };
 
 /** 地域ごとの補足メモ（都市名や説明を出したい地域だけ書く） */
