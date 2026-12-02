@@ -141,6 +141,8 @@ npm run cards     # 作ったもののプレビュー画像（public/projects/*.
 
 `public/og.png`（1200×630）は、`scripts/og/og.html` を手元のブラウザ（Edge か Chrome）で撮影して作ります。文言やデザインを変えたら `npm run og` で作り直し、`public/og.png` をコミットしてください。フォントを Google Fonts から読むので、インターネットにつながった状態で実行します。ブラウザが見つからないときは、環境変数 `OG_BROWSER` にブラウザのパスを指定します。
 
+足跡マップのページだけは、専用の `public/og-travel.png` を使います（`scripts/og/travel.html` に、データから描いた地図と数字を入れて撮影。`scripts/travel-og.mjs`）。訪問レベルや旅を変えたら、`npm run og -- travel` で作り直して、`public/og-travel.png` と `scripts/og/og-travel.json` をコミットします（作り忘れると `npm test` が知らせます）。`npm run og` だけなら、どちらの画像も作ります。
+
 ## 公開
 
 `main` に push すると、Cloudflare Pages が自動でビルドして公開します。

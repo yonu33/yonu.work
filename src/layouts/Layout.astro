@@ -11,15 +11,16 @@ import { profile } from '../data/profile.js';
 import { useLanguage } from '../i18n/index.js';
 import { fallbackLanguage, languageOf, languages } from '../i18n/languages.js';
 import { getKoreanFont } from '../lib/koreanFont.js';
-const { title, description, lang = 'ja', pagePath = '' } = Astro.props;
+// image・imageAlt … リンクを貼ったときの画像を、ページごとに変えるとき（足跡マップは /og-travel.png）
+const { title, description, lang = 'ja', pagePath = '', image = '/og.png', imageAlt } = Astro.props;
 const { language, t } = useLanguage(lang);
 
 const siteName = "yonu.work";
 // 検索結果や SNS で共有したときに表示される説明文
 const siteDescription = description || t.siteDescription;
 // リンクを貼ったときの画像（1200×630）。作り直すときは `npm run og`（scripts/og/og.html を撮影する）
-const ogImage = new URL('/og.png', Astro.site ?? 'https://yonu.work').href;
-const ogImageAlt = t.ogImageAlt;
+const ogImage = new URL(image, Astro.site ?? 'https://yonu.work').href;
+const ogImageAlt = imageAlt ?? t.ogImageAlt;
 const pageTitle = title ? `${title} | ${siteName}` : siteName;
 
 const discordEmbedColor = "#008578";
