@@ -61,6 +61,8 @@ Astro と Tailwind CSS で作った 1 ページの静的サイトで、Cloudflar
 | `study` | 学業・資格 |
 | `hobby` | 旅・趣味 |
 
+旅の記録は、`trip` に足跡マップの旅の `id`（`src/data/travel.js`）を書くと、押したときに足跡マップでその旅を選んだ状態で開きます（`/travel/?trip=korea-2026-summer` のような URL）。
+
 種類を増やしたり名前を変えたりするときは、`history.js` の先頭の `historyTypes` を書き換えます（ボタンはこの順に並びます）。表示名を変えたら、翻訳も直します。
 
 ### 翻訳（日本語・英語・韓国語）
