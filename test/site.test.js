@@ -75,6 +75,7 @@ describe('src/data の整合性チェック', () => {
       assert.ok(startDate >= prevStartDate, `history.js が古い順になっていません: ${prevStartDate} -> ${item.date}`);
       prevStartDate = startDate;
       assert.ok(item.text && item.text.trim().length > 0, `${item.date}: text が空です`);
+      if (item.trip) assert.ok(trips.some((trip) => trip.id === item.trip), `${item.date}: 足跡マップに旅「${item.trip}」がありません（src/data/travel.js の id）`);
     }
   });
 

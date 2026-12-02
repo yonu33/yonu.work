@@ -256,6 +256,11 @@ const sectionTitles = {
                 <a lang={langOf(item.text)} href={item.href} target="_blank" rel="noopener noreferrer" class="text-sm leading-relaxed hover:underline">
                   {splitJapaneseNames(tr(item.text)).map(part => (part.japanese ? <span lang="ja">{part.text}</span> : part.text))}
                 </a>
+              ) : item.trip ? (
+                // 旅の記録は、足跡マップでその旅を選んだ状態で開く（同じタブ）
+                <a lang={langOf(item.text)} href={`${language.path}travel/?trip=${item.trip}`} class="text-sm leading-relaxed hover:underline">
+                  {splitJapaneseNames(tr(item.text)).map(part => (part.japanese ? <span lang="ja">{part.text}</span> : part.text))}
+                </a>
               ) : (
                 <span lang={langOf(item.text)} class="text-sm leading-relaxed">{splitJapaneseNames(tr(item.text)).map(part => (part.japanese ? <span lang="ja">{part.text}</span> : part.text))}</span>
               )}

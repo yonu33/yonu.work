@@ -598,6 +598,11 @@ const clientPayload = JSON.stringify({
 
       const syncMapHighlights = () => {
         finishFlip();
+        // 選んでいる旅を URL（?trip=）にも書いておく。そのまま共有したり、読み込み直したりしても同じ旅が開く
+        const address = new URL(location.href);
+        if (activeTrip === 'all') address.searchParams.delete('trip');
+        else address.searchParams.set('trip', activeTrip);
+        if (address.href !== location.href) history.replaceState(history.state, '', address);
         const trip = activeTrip !== 'all' ? payload.trips[activeTrip] : null;
         const tripRegions = trip ? new Set(trip.regionIds) : null;
 
@@ -715,6 +720,13 @@ const clientPayload = JSON.stringify({
           const transfers = transfersOf(card);
           if (transfers) transfers.open = state.openTransfers.includes(card.dataset.tripCard ?? '');
         });
+      }
+
+      // 年表や共有された URL から ?trip=<旅の id> で開いたときは、その旅を選び、地図と旅の詳細が見えるところまで動かす
+      const linkedTrip = new URLSearchParams(location.search).get('trip');
+      if (!state && linkedTrip && payload.trips[linkedTrip]) {
+        selectTrip(linkedTrip);
+        root.querySelector('.travel-map-panel')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       }
 
       syncMapHighlights();
