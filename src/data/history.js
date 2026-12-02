@@ -38,7 +38,7 @@ export const history = [
   { date: "2026.07.12", type: "hobby", text: "AizuDMC主催『GLAZE 54』にDJとして出演（会場：karan堂）", href: "https://x.com/aizudmc/status/2074037209376948614" },
   { date: "2026.08.08", type: "organize", text: "『夏休みプランニングLT会2026』を主催", href: "https://gdg.community.dev/events/details/google-gdg-on-campus-university-of-aizu-fukushima-japan-presents-xia-xiu-mipuranningulthui-2026/" },
   { date: "2026.08.16", type: "make", text: "会津大学アニメ研究会の部誌に『日韓オタクカルチャー最前線ーー韓国における日本のオタク文化の流行と双方向の循環について』を寄稿し、『コミックマーケット108』に参加", href: "https://duani.booth.pm/items/8763624" },
-  { date: "2026.08.28 - 09.08", type: "hobby", text: "韓国に12日間滞在（ソウル・義王・釜山・全州・光州・益山・群山・大田）"},
+  { date: "2026.08.28 - 09.08", type: "hobby", text: "韓国に12日間滞在（ソウル・義王・水原・釜山・全州・光州・益山・群山・大田・仁川）"},
   { date: "2026.10.17 - 10.18", type: "compete", text: "『JPHACKS 2026 Hack Day』仙台会場にチーム参加、ブロックスポンサー賞を受賞", href: "https://jphacks.com/2026/hackday/sd/" },
   { date: "2026.11.01", type: "organize", text: "『TSKaigi Sendai 2026』にスタッフとして参加", href: "https://tskaigi.connpass.com/event/399797/" },
   { date: "2026.11.29", type: "compete", text: "『防衛省サイバーコンテストU-25学生大会』にチーム参加", href: "https://www.mod.go.jp/j/approach/defense/cyber/c_contest/modccu25.html" }
