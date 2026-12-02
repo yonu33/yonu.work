@@ -6,6 +6,7 @@
 import Layout from '../layouts/Layout.astro';
 import CatArt from './CatArt.astro';
 import Footer from './Footer.astro';
+import { PHONE_KOREA_SHIFT } from '../data/travelMap.js';
 import { useLanguage } from '../i18n/index.js';
 import {
   buildTravelSummary,
@@ -13,6 +14,9 @@ import {
   GAP,
   MAP_HEIGHT,
   MAP_WIDTH,
+  mapName,
+  NAME_SIZE,
+  PHONE_NAME_SIZE,
   viewBoxFor,
 } from '../lib/travel.js';
 
@@ -66,6 +70,27 @@ const mapViews = {
   jp: viewBoxFor('jp'),
   kr: viewBoxFor('kr'),
 };
+
+const areaLabels = { kr: { x: 20, y: 196 }, jp: { x: 220, y: 42 } };
+
+// スマホの「日韓」では、韓国を日本の左上の空きに移し、日本の地図と同じ範囲を表示する（CSS の max-width: 559px のところ）
+const [jpLeft, , jpWidth] = mapViews.jp.split(' ').map(Number);
+const koreaShift = { x: PHONE_KOREA_SHIFT.x * CELL, y: PHONE_KOREA_SHIFT.y * CELL };
+const koreaTiles = regionStates.filter(({ region }) => region.country === 'kr').map(({ rect }) => rect);
+// 移した韓国と日本を区切る点線の、右端と下端
+const insetRight = Math.max(...koreaTiles.map((rect) => rect.x + rect.width)) + koreaShift.x + CELL / 2;
+const insetBottom = Math.max(...koreaTiles.map((rect) => rect.y + rect.height)) + koreaShift.y + CELL / 4;
+
+const mapStyle = Object.entries({
+  '--name-size': `${NAME_SIZE}px`,
+  '--phone-name-size': `${PHONE_NAME_SIZE}px`,
+  '--phone-ratio': `${jpWidth} / ${MAP_HEIGHT}`, // 枠の形（日本の地図と同じ）
+  '--phone-all-width': MAP_WIDTH / jpWidth, // 「日韓」の地図の幅と位置（枠の幅の何倍か）
+  '--phone-all-left': -jpLeft / jpWidth,
+  '--phone-korea': `translate(${koreaShift.x}px, ${koreaShift.y}px)`,
+  // 「JAPAN」は、区切りの点線の右に移して、「KOREA」と高さをそろえる
+  '--phone-japan-label': `translate(${insetRight + 16 - areaLabels.jp.x}px, ${areaLabels.kr.y + koreaShift.y - areaLabels.jp.y}px)`,
+}).map(([name, value]) => `${name}:${value}`).join(';');
 
 const levelLegends = [
   { level: 5, label: t.travelLevel5 },
@@ -150,7 +175,7 @@ const clientPayload = JSON.stringify({
         </div>
       </div>
 
-      <div class="travel-map-frame" id="travel-map" data-scroll-anchor>
+      <div class="travel-map-frame" id="travel-map" data-view="all" style={mapStyle} data-scroll-anchor>
         <svg
           id="travel-svg"
           viewBox={mapViews.all}
@@ -167,42 +192,54 @@ const clientPayload = JSON.stringify({
             </pattern>
           </defs>
           <rect x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} fill="url(#travel-sea-grid)" />
-          <line x1="192" y1="168" x2="192" y2="480" class="travel-strait-line" data-strait-line />
-          <text x="20" y="196" class="travel-area-label" data-country-el="kr">KOREA</text>
-          <text x="220" y="42" class="travel-area-label" data-country-el="jp">JAPAN</text>
+          <g data-strait-line>
+            <line x1="192" y1="168" x2="192" y2="480" class="travel-strait-line" />
+            <path d={`M${insetRight},12V${insetBottom}H${jpLeft + 12}`} class="travel-strait-line is-inset" />
+          </g>
+          <text x={areaLabels.kr.x} y={areaLabels.kr.y} class="travel-area-label" data-country-el="kr">KOREA</text>
+          <text x={areaLabels.jp.x} y={areaLabels.jp.y} class="travel-area-label" data-country-el="jp">JAPAN</text>
 
           {/* 日韓 64 エリアのタイル */}
           <g class="travel-tiles">
-            {regionStates.map(({ region, rect, level }) => (
-              <g
-                class={`travel-tile is-lv${level}`}
-                data-region-id={region.id}
-                data-country-el={region.country}
-                data-level={level}
-                tabindex="0"
-                role="button"
-                aria-label={pick(region.name)}
-              >
-                <rect x={rect.x} y={rect.y} width={rect.width} height={rect.height} />
-                {level === 5 && (
-                  <rect
-                    x={rect.x + 3}
-                    y={rect.y + 3}
-                    width={rect.width - 6}
-                    height={rect.height - 6}
-                    class="travel-tile-inner"
-                  />
-                )}
-                <text x={rect.cx} y={rect.cy} dominant-baseline="central" text-anchor="middle">
-                  {pick(region.short)}
-                </text>
-              </g>
-            ))}
+            {regionStates.map(({ region, rect, level }) => {
+              const { lines, long } = mapName(pick(region.short), rect.width);
+              return (
+                <g
+                  class:list={['travel-tile', `is-lv${level}`, long && 'has-long-name']}
+                  data-region-id={region.id}
+                  data-country-el={region.country}
+                  data-level={level}
+                  tabindex="0"
+                  role="button"
+                  aria-label={pick(region.name)}
+                >
+                  <rect x={rect.x} y={rect.y} width={rect.width} height={rect.height} />
+                  {level === 5 && (
+                    <rect
+                      x={rect.x + 3}
+                      y={rect.y + 3}
+                      width={rect.width - 6}
+                      height={rect.height - 6}
+                      class="travel-tile-inner"
+                    />
+                  )}
+                  {lines.map((line, i) => (
+                    <text
+                      x={rect.cx}
+                      y={rect.cy}
+                      dy={lines.length > 1 ? (i === 0 ? '-.53em' : '.53em') : undefined}
+                      dominant-baseline="central"
+                      text-anchor="middle"
+                    >{line}</text>
+                  ))}
+                </g>
+              );
+            })}
           </g>
 
           {/* 旅ごとのルート線＆経由地番号マーカー（選択した旅だけ表示する） */}
           {tripRoutes.map(({ trip, pins, line }) => (
-            <g class="travel-route-layer" data-route-layer={trip.id} hidden>
+            <g class="travel-route-layer" data-route-layer={trip.id} data-route-area={trip.area} hidden>
               <path d={line} class="travel-route-line-bg" />
               <path d={line} class="travel-route-line" />
               {pins.map((pin) => (
@@ -382,10 +419,12 @@ const clientPayload = JSON.stringify({
       const placeCat = (x: number, y: number, hopping = false) => {
         catAt = [x, y];
         const matrix = (svg as unknown as SVGSVGElement).getScreenCTM();
-        if (!matrix) return;
+        const route = routeLayers.find((layer) => layer.dataset.routeLayer === activeTrip);
+        if (!matrix || !route) return;
         const ratio = window.devicePixelRatio;
         const size = walkingCatSize(payload.tile * matrix.a, ratio);
-        const point = new DOMPoint(x, y).matrixTransform(matrix);
+        // スマホの「日韓」では、韓国の旅の線を CSS で動かしているので、猫も同じだけ動かす
+        const point = new DOMPoint(x, y).matrixTransform(new DOMMatrix(getComputedStyle(route).transform)).matrixTransform(matrix);
         const box = frame.getBoundingClientRect();
         // ドットがくずれないように、地図の枠からの距離を、画面の 1 ピクセル単位にそろえる
         // （枠そのものはブラウザーがピクセルに合わせて描くので、画面全体を基準にするとずれる）
@@ -467,6 +506,7 @@ const clientPayload = JSON.stringify({
       const setView = (viewKey: string) => {
         if (!payload.views[viewKey]) return;
         activeView = viewKey;
+        frame.dataset.view = viewKey;
         svg.setAttribute('viewBox', payload.views[viewKey]);
         countryEls.forEach((el) => {
           el.toggleAttribute('hidden', activeView !== 'all' && el.dataset.countryEl !== activeView);
@@ -737,6 +777,7 @@ const clientPayload = JSON.stringify({
     display: flex;
     align-items: baseline;
     gap: .3rem;
+    overflow-wrap: normal; /* 韓国語版の dd はどこでも改行する設定なので、「104」の途中で改行しないように戻す */
   }
 
   .travel-stat-card strong {
@@ -877,9 +918,14 @@ const clientPayload = JSON.stringify({
   }
 
   .travel-strait-line {
+    fill: none;
     stroke: color-mix(in srgb, var(--border-color) 65%, transparent);
     stroke-width: 1.5;
     stroke-dasharray: 4 4;
+  }
+
+  .travel-strait-line.is-inset {
+    display: none;
   }
 
   .travel-area-label {
@@ -901,7 +947,7 @@ const clientPayload = JSON.stringify({
   }
 
   .travel-tile text {
-    font-size: 10.5px;
+    font-size: var(--name-size);
     pointer-events: none;
   }
 
@@ -1031,6 +1077,43 @@ const clientPayload = JSON.stringify({
     fill: var(--bg-card);
     font-size: 9.5px;
     font-weight: 700;
+  }
+
+  /* スマホでは地図を大きくする。枠の形は、どの表示でも日本の地図と同じにする */
+  @media (max-width: 559px) {
+    .travel-svg {
+      aspect-ratio: var(--phone-ratio);
+      max-height: none;
+    }
+
+    /* 「日韓」は、もとの韓国の場所（左端）を枠の外に出して、日本の地図と同じ大きさにする */
+    .travel-map-frame[data-view="all"] .travel-svg {
+      width: calc(100% * var(--phone-all-width));
+      margin-left: calc(100% * var(--phone-all-left));
+      aspect-ratio: auto;
+    }
+
+    /* 韓国（マスと旅の線）は、日本の左上の空きに移して、点線で区切る */
+    .travel-map-frame[data-view="all"] [data-country-el="kr"],
+    .travel-map-frame[data-view="all"] [data-route-area="kr"] {
+      transform: var(--phone-korea);
+    }
+
+    .travel-map-frame[data-view="all"] .travel-area-label[data-country-el="jp"] {
+      transform: var(--phone-japan-label);
+    }
+
+    .travel-strait-line {
+      display: none;
+    }
+
+    .travel-strait-line.is-inset {
+      display: inline;
+    }
+
+    .travel-tile:not(.has-long-name) text {
+      font-size: var(--phone-name-size);
+    }
   }
 
   .travel-legend {
@@ -1267,6 +1350,17 @@ const clientPayload = JSON.stringify({
 
     .travel-stat-card strong {
       font-size: 1.2rem;
+    }
+  }
+
+  /* 横に並べると枠からはみ出すので、「点 (29/47)」を数字の下に出す */
+  @media (max-width: 359px) {
+    .travel-stat-card {
+      padding-inline: .4rem;
+    }
+
+    .travel-stat-card dd {
+      flex-wrap: wrap;
     }
   }
 </style>

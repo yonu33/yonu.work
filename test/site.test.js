@@ -12,7 +12,7 @@ import { mutualLinks } from '../src/data/mutualLinks.js';
 import { profile } from '../src/data/profile.js';
 import { projects } from '../src/data/projects.js';
 import { regionLevels, regionNotes, trips } from '../src/data/travel.js';
-import { MAP_GRID, regionById, regions } from '../src/data/travelMap.js';
+import { MAP_GRID, PHONE_KOREA_SHIFT, regionById, regions } from '../src/data/travelMap.js';
 import { articleTitles } from '../src/i18n/articles.js';
 import { content } from '../src/i18n/content.js';
 import { historyTexts } from '../src/i18n/history.js';
@@ -24,7 +24,19 @@ import { getKoreanFont, koreanCharacters } from '../src/lib/koreanFont.js';
 import { descriptionOf, iconUrlOf, siteNameOf } from '../src/lib/mutualLinks.js';
 import { decodePng, encodePng, toPaths, toScanlines, toSvg } from '../src/lib/pixelArt.js';
 import { flipFrame, languageSwitchPage } from '../src/lib/textFlip.js';
-import { buildTravelSummary, GAP } from '../src/lib/travel.js';
+import {
+  buildTravelSummary,
+  CELL,
+  GAP,
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  mapName,
+  NAME_SIZE,
+  nameLength,
+  PHONE_NAME_SIZE,
+  tileRect,
+  viewBoxFor,
+} from '../src/lib/travel.js';
 import { OPENED_ON, openDay } from '../src/lib/openDays.js';
 import { walkingCatSize } from '../src/lib/walkingCat.js';
 
@@ -243,6 +255,41 @@ describe('翻訳（src/i18n）のチェック', () => {
     }
   });
 
+  it('足跡マップ: 地名が、PC でもスマホでもマスからはみ出さない', () => {
+    assert.deepEqual(mapName('広島', 36), { lines: ['広島'], long: false });
+    assert.deepEqual(mapName('神奈川', 36), { lines: ['神奈川'], long: true });
+    assert.deepEqual(mapName('히로시마', 36), { lines: ['히로', '시마'], long: false });
+    assert.deepEqual(mapName('北海道', 76), { lines: ['北海道'], long: false });
+    for (const region of regions) {
+      const { width } = tileRect(region);
+      for (const { code } of languages) {
+        const { lines, long } = mapName(region.short[code], width);
+        assert.equal(lines.join(''), region.short[code]);
+        for (const line of lines) {
+          const size = long ? NAME_SIZE : PHONE_NAME_SIZE;
+          assert.ok(nameLength(line) * size <= width, `${region.id}: ${code} の地名「${region.short[code]}」がマスからはみ出します`);
+        }
+      }
+    }
+  });
+
+  it('足跡マップ: スマホの「日韓」で左上に移した韓国が、日本のマスと重ならず、表示範囲に入る', () => {
+    const [left, top, width, height] = viewBoxFor('jp').split(' ').map(Number);
+    // スマホの「日韓」は、左端だけを枠の外に出して、日本と同じ範囲を表示する
+    assert.deepEqual([top, left + width, height], [0, MAP_WIDTH, MAP_HEIGHT], 'MAP_VIEWS.jp は、地図の上端・右端・下端までにしてください');
+    const japan = regions.filter((r) => r.country === 'jp').map((r) => ({ id: r.id, ...tileRect(r) }));
+    for (const region of regions.filter((r) => r.country === 'kr')) {
+      const rect = tileRect(region);
+      const x = rect.x + PHONE_KOREA_SHIFT.x * CELL;
+      const y = rect.y + PHONE_KOREA_SHIFT.y * CELL;
+      assert.ok(x >= left && y >= top && x + rect.width <= left + width && y + rect.height <= top + height, `${region.id}: 表示範囲からはみ出しています`);
+      for (const tile of japan) {
+        const apart = x + rect.width + GAP <= tile.x || tile.x + tile.width + GAP <= x || y + rect.height + GAP <= tile.y || tile.y + tile.height + GAP <= y;
+        assert.ok(apart, `${region.id} と ${tile.id} が重なっています（PHONE_KOREA_SHIFT）`);
+      }
+    }
+  });
+
   it('足跡マップ: 日韓 64 エリアの座標が重複せず、旅の記録の地域 ID と 3 言語の文言がそろっている', () => {
     assert.equal(regions.filter((r) => r.country === 'jp').length, 47, '日本の都道府県は 47 件にしてください');
     assert.equal(regions.filter((r) => r.country === 'kr').length, 17, '韓国の広域自治体は 17 件にしてください');
@@ -349,13 +396,19 @@ describe('開設からの日数のチェック', () => {
 
 describe('猫のドット絵のチェック', () => {
   it('walkingCatSize: 足跡マップの猫が、マスと同じくらいの大きさで、どのドットも同じ大きさになる', () => {
-    // パソコンのようにマスが 32px 以上なら 32px
-    for (const tile of [32, 33.1, 55.6]) for (const ratio of [1, 1.25, 2, 3]) assert.equal(walkingCatSize(tile, ratio), 32);
-    // 幅 390px のスマホ（日本の地図のマスは約 15.6px、韓国は約 26.3px）
-    assert.equal(walkingCatSize(15.6, 2), 16);
-    assert.equal(walkingCatSize(26.3, 2), 24);
-    assert.ok(Math.abs(walkingCatSize(15.6, 3) - 16) < 1e-9);
-    assert.ok(Math.abs(walkingCatSize(26.3, 3) - 80 / 3) < 1e-9);
+    // マスが 32px 以上なら、パソコンではいつも 32px。細かさが 2〜4 の画面でも、ドットがそろうなら 32px
+    for (const tile of [32, 33.1, 55.6]) for (const ratio of [1, 1.25, 1.75, 2, 2.5, 3, 4]) assert.equal(walkingCatSize(tile, ratio), 32);
+    // 32px だとドットがそろわないスマホ（Pixel など）では、そろう大きさまで小さくする
+    for (const tile of [32, 36.9, 55.6]) {
+      for (const ratio of [2.25, 2.625, 2.75, 2.8125, 3.5]) {
+        const size = walkingCatSize(tile, ratio);
+        const dot = (size / 16) * ratio;
+        assert.ok(size > 28 && size <= 32 && Math.abs(dot - Math.round(dot)) < 1e-9, `マス ${tile}px・画面 ${ratio} 倍: 猫が ${size}px、1 ドットが ${dot} ピクセルです`);
+      }
+    }
+    // 幅 390px のスマホ（日本の地図のマスは約 20.6px）
+    assert.equal(walkingCatSize(20.6, 2), 16);
+    assert.ok(Math.abs(walkingCatSize(20.6, 3) - 64 / 3) < 1e-9);
     for (const ratio of [0.5, 1, 1.25, 1.5, 2, 2.625, 3, 3.5]) {
       for (let tile = 8; tile < 32; tile += 0.5) {
         const size = walkingCatSize(tile, ratio);
