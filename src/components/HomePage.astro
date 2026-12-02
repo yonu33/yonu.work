@@ -41,6 +41,14 @@ const [githubContributions, githubLanguages, projectRepoStats, projectImages] = 
   ))),
 ]);
 
+// 作ったもの：projects.js は作った順。サイトでは新しい順に並べ、LOG の番号は作った順のまま（新しいものほど大きい）
+const projectCards = projects.map((project, index) => ({
+  project,
+  log: `LOG / ${String(index + 1).padStart(2, '0')}`,
+  image: projectImages[index] || '',
+  stats: projectRepoStats[index],
+})).reverse();
+
 // 草の濃さごとのクラス名（動的な文字列結合にすると Tailwind が未使用とみなして消してしまうため、完全な文字列で並べる）
 const contribLevelClasses = [
   'gh-contrib-lv0',
@@ -175,7 +183,7 @@ const sectionTitles = {
         </div>
       </div>
       <div class="grid items-stretch gap-4 md:grid-cols-2">
-        {projects.map((project, index) => (
+        {projectCards.map(({ project, log, image, stats }) => (
           <div
             id={project.id}
             class="journey-card retro-panel p-0 flex flex-col scroll-mt-24"
@@ -186,17 +194,18 @@ const sectionTitles = {
             data-project-title={tr(project.title)}
             data-project-description={tr(project.description)}
             data-project-period={project.period}
-            data-project-image={projectImages[index] || ''}
+            data-project-log={log}
+            data-project-image={image}
             data-project-image-alt={project.imageAlt ? tr(project.imageAlt) : ''}
             data-project-stack={JSON.stringify(Object.fromEntries(Object.entries(project.stack).map(([name, value]) => [name, tr(value)])))}
             data-project-github={project.github}
             data-project-article={project.article || ''}
             data-project-site={project.site || ''}
-            data-project-stars={projectRepoStats[index]?.stars ?? ''}
-            data-project-last-commit={projectRepoStats[index]?.lastCommit ?? ''}
+            data-project-stars={stats?.stars ?? ''}
+            data-project-last-commit={stats?.lastCommit ?? ''}
           >
             <div class="journey-card-head px-5 py-3 flex items-center justify-between">
-              <span>LOG / {String(index + 1).padStart(2, '0')}</span>
+              <span>{log}</span>
               <span>{project.period}</span>
             </div>
             <div class="p-5 flex flex-col flex-1">
@@ -512,7 +521,7 @@ const sectionTitles = {
 
         const index = cards.indexOf(card);
         const d = card.dataset;
-        field('index')!.textContent = `LOG / ${String(index + 1).padStart(2, '0')}`;
+        field('index')!.textContent = d.projectLog ?? '';
         field('title')!.textContent = d.projectTitle ?? '';
         field('period')!.textContent = d.projectPeriod ?? '';
 
