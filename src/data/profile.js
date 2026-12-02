@@ -8,14 +8,16 @@ export const profile = {
     { label: "GitHub", val: "@yonu33", href: "https://github.com/yonu33" },
     { label: "X (Twitter)", val: "@yonu33", href: "https://x.com/i/user/1898003250068262912" },
     { label: "mixi2", val: "@yonu", href: "https://mixi2.jp/u/yonu33" },
-    { label: "Email", val: "contact[at]yonu.work"}
+    { label: "Email", val: "contact[at]yonu.work"},
+    { label: "Discord", val: "@yonu33", href: "https://discord.com/users/1347610481233494139" }
   ],
   // 検索エンジンに「同じ人のアカウント」と伝える一覧（ページには表示しない。Layout.astro の JSON-LD で使う）
-  // Discord はコミュニティサーバーの招待リンクで本人のアカウントではないので入れない
+  // Discord は本人のプロフィール。UoA Hub（コミュニティサーバー）の招待リンクは年表にだけ載せ、ここには入れない
   sameAs: [
     "https://github.com/yonu33",
     "https://x.com/i/user/1898003250068262912",
     "https://mixi2.jp/u/yonu33",
+    "https://discord.com/users/1347610481233494139",
     "https://qiita.com/yonu",
     "https://zenn.dev/yonu",
     "https://note.com/yonu33",
