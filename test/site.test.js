@@ -94,6 +94,11 @@ describe('src/data の整合性チェック', () => {
       assert.ok(article.platform && article.title && /^https:\/\//.test(article.url));
     }
 
+    // 全ページに HSTS を付けている（サブドメインは含めない）
+    const headers = readFileSync(join(root, 'public/_headers'), 'utf8').replace(/\r\n/g, '\n');
+    assert.match(headers, /^\/\*\n(?:  .+\n)*  Strict-Transport-Security: max-age=31536000\n/m, 'public/_headers の /* に HSTS がありません');
+    assert.ok(!/includeSubDomains|preload/.test(headers.replace(/^#.*$/gm, '')), 'HSTS にサブドメインや事前登録を含めるときは、サブドメインがすべて https か確かめてください');
+
     for (const asset of ['og.png', 'og-travel.png', 'favicon.svg', 'favicon.png', 'favicon-192.png', 'apple-touch-icon.png']) {
       const p = join(root, 'public', asset);
       assert.ok(existsSync(p) && statSync(p).size > 0, `public/${asset} が存在しません`);

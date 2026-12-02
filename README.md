@@ -149,7 +149,7 @@ npm run cards     # 作ったもののプレビュー画像（public/projects/*.
 
 | ファイル | 内容 |
 | --- | --- |
-| `public/_headers` | セキュリティ関連のヘッダーと、`/_astro/`（CSS・JS など）と `/fonts/`（ドット文字のフォント）の長期キャッシュ |
+| `public/_headers` | セキュリティ関連のヘッダー（HSTS で https を使い続けさせる設定を含む）と、`/_astro/`（CSS・JS など）と `/fonts/`（ドット文字のフォント）の長期キャッシュ |
 | `public/_redirects` | 以前の構成のページ（`/top`・`/about`・`/projects`）を、トップページの該当セクションへ転送する |
 | `public/robots.txt` | 検索エンジン向けの設定 |
 | `src/pages/sitemap.xml.js` | `sitemap.xml` をビルド時に作る。各言語のトップページは自動で入る。ほかのページを増やしたら `paths` に追加する |

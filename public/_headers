@@ -1,7 +1,11 @@
 # Cloudflare Pages の配信設定（https://developers.cloudflare.com/pages/configuration/headers/）
 
 # 全ページ共通：基本的なセキュリティ指定
+# Strict-Transport-Security（HSTS）… 一度開いたブラウザーは、1 年間 http:// でも通信する前に https:// に切り替える。
+#   includeSubDomains は付けない（tecupid.yonu.work など、別に動かしているサブドメインを巻き込まないため）。
+#   ブラウザーへの事前登録（preload）もしない（サブドメインも含める必要があり、取り消すのに時間がかかるため）
 /*
+  Strict-Transport-Security: max-age=31536000
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
