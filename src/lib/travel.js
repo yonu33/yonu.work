@@ -108,6 +108,11 @@ export function buildTravelSummary() {
       const x = Math.max(rect.cx, rect.x + rect.width + 2 - width / 2);
       return { label, width, x, y: rect.y + 5, cx: rect.cx, lineY: routeY(rect), tile: rect };
     });
+    // 右どなりのマスのピンと重なるときは、左のピンをマスの左上に寄せる（仁川「1·12」とソウル「2·4·6·11」など）
+    for (const pin of pins) {
+      const touches = (other) => Math.abs(other.y - pin.y) < 14 && Math.abs(other.x - pin.x) < (other.width + pin.width) / 2;
+      if (pins.some((other) => other.tile.x > pin.tile.x && touches(other))) pin.x = Math.min(pin.x, pin.tile.x - 2 + pin.width / 2);
+    }
     // 線は、乗換駅（transfers）があればその地域を順に通る。なければ stops をそのまま結ぶ
     const path = trip.transfers?.flatMap((day) => day.stations) ?? trip.stops;
     const route = path.map((place) => place.region).filter((id, i, ids) => id !== ids[i - 1]);
