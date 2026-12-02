@@ -14,6 +14,12 @@ export const MAP_VIEWS = {
   kr: { x: 0, y: 3.5, w: 4.6, h: 7.5 },
 };
 
+/**
+ * スマホの「日韓」だけ、韓国を日本の左上の空きに移す量（マス）。左端に韓国の場所がいらなくなる分、地図を大きく表示できる。
+ * 日本のマスと重ならないことと、日本の表示範囲（MAP_VIEWS.jp）に入ることは npm test で確かめる
+ */
+export const PHONE_KOREA_SHIFT = { x: 5, y: -4.5 };
+
 export const regions = [
   // ---------- 韓国（17 広域自治体） ----------
   { id: 'kr-incheon', country: 'kr', x: 0, y: 5, short: { ja: '仁川', en: 'ICN', ko: '인천' }, name: { ja: '仁川広域市', en: 'Incheon', ko: '인천광역시' } },

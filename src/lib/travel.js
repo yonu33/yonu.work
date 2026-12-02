@@ -12,6 +12,24 @@ export const PAD = 12;
 export const MAP_WIDTH = MAP_GRID.cols * CELL + PAD * 2;
 export const MAP_HEIGHT = MAP_GRID.rows * CELL + PAD * 2;
 
+/** マスに書く地名の文字の大きさ（地図の座標）。スマホでは、入りきる地名だけを大きくする */
+export const NAME_SIZE = 10.5;
+export const PHONE_NAME_SIZE = 14;
+
+/** 文字の並びの幅（文字の大きさの何倍か）。半角の英数字は 0.5 と数える（ハングルは 0.94 くらいだが、1 と数える） */
+export const nameLength = (text) => [...text].reduce((sum, char) => sum + (char <= '~' ? 0.5 : 1), 0);
+
+/**
+ * マスに書く地名を、行に分けて返す。マスの幅に入りきらない名前（韓国語の 4 文字など）は、半分ずつ 2 行にする。
+ * long は、大きくした文字（PHONE_NAME_SIZE）だと入りきらないので、スマホでも大きさを変えない（神奈川など）という印
+ */
+export function mapName(name, width) {
+  const chars = [...name];
+  const half = Math.ceil(chars.length / 2);
+  const lines = nameLength(name) * NAME_SIZE > width ? [chars.slice(0, half), chars.slice(half)].map((line) => line.join('')) : [name];
+  return { lines, long: Math.max(...lines.map(nameLength)) * PHONE_NAME_SIZE > width - 4 };
+}
+
 /** タイル 1 枚の SVG 矩形と中心座標を計算する */
 export function tileRect(region) {
   const wCells = region.w ?? 1;

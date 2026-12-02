@@ -108,7 +108,7 @@ const TARGET_GROUPS = [
   { selector: '.travel-stat-card dd span', mode: 'element', lock: true },
   { selector: '.travel-route-bar button', mode: 'firstText', lock: true },
   { selector: '.travel-view-bar button', mode: 'element', lock: true },
-  { selector: '.travel-tile text', mode: 'element' },
+  { selector: '.travel-tile text:first-of-type', mode: 'element' }, // 2 行の地名（韓国語）は、1 行目だけ
   { selector: '.travel-play', mode: 'element', lock: true },
   { selector: '.travel-legend span', mode: 'firstText', lock: true },
   { selector: '.travel-source', mode: 'firstText', lock: true },
