@@ -1,7 +1,6 @@
 ---
-// ドット文字のフォント（DotGothic16、SIL Open Font License）。Google Fonts ではなく yonu.work から配信する。
-// 文字の範囲ごとに分かれたファイルのうち、ページで使う文字の分だけをブラウザが読む
-import '@fontsource/dotgothic16';
+// ドット文字のフォント（DotGothic16、SIL Open Font License）は、yonu.work から配信する。
+// ビルドでは、サイトで使う文字だけのファイルを作って各ページの <head> に入れる（astro.config.mjs の siteFont・src/lib/siteFont.js）
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import CatArt from '../components/CatArt.astro';

@@ -21,6 +21,7 @@ import { languages } from '../src/i18n/languages.js';
 import { ui } from '../src/i18n/ui.js';
 import { fetchHatena } from '../src/lib/articles.js';
 import { getKoreanFont, koreanCharacters } from '../src/lib/koreanFont.js';
+import { buildSiteFont, charactersIn, siteFontHead, unicodeRange } from '../src/lib/siteFont.js';
 import { descriptionOf, iconUrlOf, siteNameOf } from '../src/lib/mutualLinks.js';
 import { decodePng, encodePng, toPaths, toScanlines, toSvg } from '../src/lib/pixelArt.js';
 import { flipFrame, languageSwitchPage } from '../src/lib/textFlip.js';
@@ -372,6 +373,22 @@ describe('翻訳（src/i18n）のチェック', () => {
     }
     assert.equal(stats.japanScore, 104, '日本の経県値合計が 104 点と一致しません');
     assert.ok(stats.japanVisited > 0 && stats.koreaVisited > 0 && stats.tripCount === trips.length);
+  });
+
+  it('サイトのフォント: ページで使う文字を集めて、その文字だけのファイルを作る', async () => {
+    // HTML の &#x2192; や JS の \u3042 も、元の文字として数える
+    const points = charactersIn('<p title="&quot;">旅&#x2192;&amp;</p> "\\u3042"');
+    for (const char of ['旅', '→', '&', '"', 'あ']) assert.ok(points.has(char.codePointAt(0)), `「${char}」を集めていません`);
+    assert.equal(unicodeRange([0x20, 0x21, 0x22, 0x3042, 0x2192]), 'U+20-22,U+2192,U+3042');
+
+    const faces = await buildSiteFont(charactersIn('旅→あ'));
+    // 日本語のファイルと、そこにない「→」だけのファイル。どちらもフォントの形式（woff2）
+    assert.ok(faces.length >= 2 && faces.every(({ data }) => data.subarray(0, 4).toString('latin1') === 'wOF2'));
+    assert.equal(faces[0].unicodeRange, null);
+    assert.ok(faces.slice(1).some(({ unicodeRange: range }) => range.split(',').includes('U+2192')), '「→」を受け持つファイルがありません');
+    assert.ok(faces[0].data.length < 20 * 1024, `文字を絞れていません（${faces[0].data.length} バイト）`);
+    const head = siteFontHead(faces);
+    assert.ok(head.startsWith(`<link rel="preload" href="/fonts/${faces[0].fileName}"`) && head.includes('font-family:"DotGothic16"'));
   });
 
   it('韓国語フォント: 韓国語の文言に必要な文字だけに絞られている', async () => {
