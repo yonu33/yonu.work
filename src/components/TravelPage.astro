@@ -123,7 +123,7 @@ const clientPayload = JSON.stringify({
 }).replaceAll('<', '\\u003c');
 ---
 
-<Layout title={t.travelTitle} description={t.travelDescription} lang={lang} pagePath="travel/">
+<Layout title={t.travelTitle} description={t.travelDescription} lang={lang} pagePath="travel/" image="/og-travel.png" imageAlt={t.travelOgImageAlt}>
   <div class="py-8 md:py-10 travel-page" data-travel-page>
     <div class="mb-6">
       <a href={language.path} class="travel-back-link">{t.travelBackToHome}</a>

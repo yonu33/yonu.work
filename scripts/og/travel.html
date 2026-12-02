@@ -1,0 +1,197 @@
+<!doctype html>
+<!--
+  足跡マップの共有画像（public/og-travel.png, 1200×630）のひな形。scripts/generate-og.mjs がブラウザで開き、
+  地図（#map）と数字（[data-stat]）を scripts/travel-og.mjs で入れてから撮影する。
+  トップページの共有画像（og.html）と同じ乗車券の見た目で、猫の欄を広げて地図にしている。
+  旅や訪問レベルを変えたら `npm run og` で作り直す（作り忘れると npm test が知らせる）。
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=block" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 46px 56px;
+    font-family: "DotGothic16", sans-serif;
+    color: #1b2f48;
+    background-color: #dfeaf5;
+    background-image:
+      linear-gradient(90deg, rgba(89, 113, 137, 0.08) 1px, transparent 1px),
+      linear-gradient(rgba(89, 113, 137, 0.08) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .ticket {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 624px 1fr;
+    background: #ffffff;
+    border: 2px solid #9db4ca;
+  }
+  /* 切符の左右の半円の切り欠き */
+  .notch {
+    position: absolute;
+    top: 50%;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: #dfeaf5;
+    border: 2px solid #9db4ca;
+    transform: translateY(-50%);
+  }
+  .notch-left {
+    left: -27px;
+    clip-path: inset(-4px -4px -4px 25px);
+  }
+  .notch-right {
+    right: -27px;
+    clip-path: inset(-4px 25px -4px -4px);
+  }
+  .stub {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 3px dashed #9db4ca;
+    padding: 20px 26px;
+    background: color-mix(in srgb, #dfeaf5 45%, #ffffff);
+  }
+  #map svg {
+    display: block;
+    width: 572px;
+    height: auto;
+  }
+  #map .area {
+    fill: #62758a;
+    font-family: "DotGothic16", sans-serif;
+    font-size: 17px;
+    letter-spacing: 0.16em;
+    opacity: 0.85;
+  }
+  .main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 36px 34px;
+  }
+  .meta {
+    padding-bottom: 14px;
+    border-bottom: 2px dashed #9db4ca;
+    color: #176f9f;
+    font-size: 18px;
+    letter-spacing: 0.06em;
+  }
+  .label {
+    margin-top: 22px;
+    color: #176f9f;
+    font-size: 20px;
+    letter-spacing: 0.16em;
+  }
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+  .name {
+    font-size: 56px;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .stamp {
+    width: 80px;
+    height: 80px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid rgba(23, 111, 159, 0.58);
+    border-radius: 50%;
+    color: #176f9f;
+    opacity: 0.82;
+    transform: rotate(-11deg);
+  }
+  .stamp-sub {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  .stamp-mid {
+    width: 64px;
+    margin: 3px 0;
+    padding: 2px 0;
+    border-top: 1.5px solid rgba(23, 111, 159, 0.5);
+    border-bottom: 1.5px solid rgba(23, 111, 159, 0.5);
+    text-align: center;
+    font-size: 13px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 22px;
+    margin-top: 24px;
+    font-size: 26px;
+  }
+  .stats dt {
+    color: #62758a;
+    letter-spacing: 0.08em;
+  }
+  .stats dd {
+    color: #0645ad;
+  }
+  .foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 26px;
+  }
+  .site {
+    color: #0645ad;
+    font-size: 26px;
+    letter-spacing: 0.06em;
+  }
+  .id {
+    color: #62758a;
+    font-size: 18px;
+    letter-spacing: 0.08em;
+  }
+</style>
+</head>
+<body>
+  <div class="ticket">
+    <div class="notch notch-left"></div>
+    <div class="notch notch-right"></div>
+    <div class="stub">
+      <div id="map"></div>
+    </div>
+    <div class="main">
+      <p class="meta">FROM: SENDAI / VIA: AIZU / TO: TBD</p>
+      <p class="label">TRAVEL LOG</p>
+      <div class="title-row">
+        <p class="name">足跡マップ</p>
+        <div class="stamp">
+          <span class="stamp-sub">YONU.WORK</span>
+          <span class="stamp-mid">MAP</span>
+          <span class="stamp-sub">入鋏済</span>
+        </div>
+      </div>
+      <dl class="stats">
+        <dt>JAPAN</dt><dd data-stat="japan"></dd>
+        <dt>KOREA</dt><dd data-stat="korea"></dd>
+        <dt>TRIPS</dt><dd data-stat="trips"></dd>
+      </dl>
+      <div class="foot">
+        <p class="site">yonu.work</p>
+        <p class="id">ID: YONU33</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

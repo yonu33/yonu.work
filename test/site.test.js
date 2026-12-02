@@ -5,6 +5,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { catImages, catSvg } from '../scripts/cat-images.mjs';
+import { travelOgData, travelOgImage, travelOgStamp } from '../scripts/travel-og.mjs';
 import { fallbackArticles } from '../src/data/articles.js';
 import { catColors, catFrames } from '../src/data/cat.js';
 import { history, historyTypes } from '../src/data/history.js';
@@ -93,7 +94,7 @@ describe('src/data の整合性チェック', () => {
       assert.ok(article.platform && article.title && /^https:\/\//.test(article.url));
     }
 
-    for (const asset of ['og.png', 'favicon.svg', 'favicon.png', 'favicon-192.png', 'apple-touch-icon.png']) {
+    for (const asset of ['og.png', 'og-travel.png', 'favicon.svg', 'favicon.png', 'favicon-192.png', 'apple-touch-icon.png']) {
       const p = join(root, 'public', asset);
       assert.ok(existsSync(p) && statSync(p).size > 0, `public/${asset} が存在しません`);
     }
@@ -374,6 +375,12 @@ describe('翻訳（src/i18n）のチェック', () => {
     }
     assert.equal(stats.japanScore, 104, '日本の経県値合計が 104 点と一致しません');
     assert.ok(stats.japanVisited > 0 && stats.koreaVisited > 0 && stats.tripCount === trips.length);
+  });
+
+  it('足跡マップの共有画像が、今の訪問レベルと数字で作られている', () => {
+    assert.ok(existsSync(join(root, travelOgImage)), `${travelOgImage} がありません（npm run og -- travel）`);
+    const stamp = JSON.parse(readFileSync(join(root, travelOgStamp), 'utf8'));
+    assert.deepEqual(stamp, travelOgData(), '足跡マップの共有画像が古くなっています。`npm run og -- travel` で作り直して、public/og-travel.png と scripts/og/og-travel.json をコミットしてください');
   });
 
   it('サイトのフォント: ページで使う文字を集めて、その文字だけのファイルを作る', async () => {

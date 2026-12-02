@@ -1,7 +1,10 @@
 /**
- * OGP 画像（public/og.png, 1200×630）を作るスクリプト。`npm run og` で実行する。
+ * OGP 画像（1200×630）を作るスクリプト。`npm run og` で実行する。
+ *   - public/og.png        … トップページなど（scripts/og/og.html）
+ *   - public/og-travel.png … 足跡マップ（scripts/og/travel.html に、地図と数字を scripts/travel-og.mjs で入れる）
+ * 片方だけ作るときは `npm run og -- top` か `npm run og -- travel`。
  *
- * scripts/og/og.html を手元のブラウザ（Edge か Chrome）で開いて撮影する。追加のパッケージは使わない。
+ * ひな形を手元のブラウザ（Edge か Chrome）で開いて撮影する。追加のパッケージは使わない。
  * ブラウザの場所を変えるときは、環境変数 OG_BROWSER にブラウザの実行ファイルのパスを入れる。
  * フォント（DotGothic16）を Google Fonts から読むので、インターネットにつながった状態で実行する。
  */
@@ -10,10 +13,30 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { travelOgData, travelOgImage, travelOgMap, travelOgStamp } from './travel-og.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const template = join(root, 'scripts/og/og.html');
-const output = join(root, 'public/og.png');
+const jobs = [
+  { name: 'top', template: 'scripts/og/og.html', output: 'public/og.png' },
+  {
+    name: 'travel',
+    template: 'scripts/og/travel.html',
+    output: travelOgImage,
+    // 撮影する前に、地図と数字を入れる
+    prepare: `(() => {
+      document.getElementById('map').innerHTML = ${JSON.stringify(travelOgMap())};
+      const stats = ${JSON.stringify(travelOgData().stats)};
+      for (const el of document.querySelectorAll('[data-stat]')) el.textContent = stats[el.dataset.stat];
+      return true;
+    })()`,
+    // 作ったときの中身を残しておく（npm test が、今のデータと違えば作り直し忘れとして知らせる）
+    done: () => writeFileSync(join(root, travelOgStamp), `${JSON.stringify(travelOgData(), null, 2)}\n`),
+  },
+].filter((job) => !process.argv[2] || job.name === process.argv[2]);
+if (jobs.length === 0) {
+  console.error('作る画像は top か travel を指定してください（省略するとどちらも作る）');
+  process.exit(1);
+}
 const WIDTH = 1200;
 const HEIGHT = 630;
 const PORT = 9400 + Math.floor(Math.random() * 400);
@@ -76,29 +99,33 @@ try {
 
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: false });
-  const loaded = new Promise((resolve) => events.push((m) => m.method === 'Page.loadEventFired' && resolve()));
-  await send('Page.navigate', { url: pathToFileURL(template).href });
-  await loaded;
+  for (const job of jobs) {
+    const loaded = new Promise((resolve) => events.push((m) => m.method === 'Page.loadEventFired' && resolve()));
+    await send('Page.navigate', { url: pathToFileURL(join(root, job.template)).href });
+    await loaded;
+    if (job.prepare) await send('Runtime.evaluate', { expression: job.prepare, returnByValue: true });
 
-  // フォントと画像の読み込みを待つ（フォントが読めないまま撮らないように確かめる）
-  const { result } = await send('Runtime.evaluate', {
-    expression: `(async () => {
-      await document.fonts.ready;
-      await Promise.all([...document.images].map((img) => img.complete ? null : new Promise((r) => { img.onload = img.onerror = r; })));
-      return { font: document.fonts.check('96px "DotGothic16"'), images: [...document.images].every((img) => img.naturalWidth > 0) };
-    })()`,
-    awaitPromise: true,
-    returnByValue: true,
-  });
-  if (!result.value.font) throw new Error('DotGothic16 を読み込めませんでした（インターネットにつながっているか確認してください）');
-  if (!result.value.images) throw new Error('画像を読み込めませんでした');
+    // フォントと画像の読み込みを待つ（フォントが読めないまま撮らないように確かめる）
+    const { result } = await send('Runtime.evaluate', {
+      expression: `(async () => {
+        await document.fonts.ready;
+        await Promise.all([...document.images].map((img) => img.complete ? null : new Promise((r) => { img.onload = img.onerror = r; })));
+        return { font: document.fonts.check('96px "DotGothic16"'), images: [...document.images].every((img) => img.naturalWidth > 0) };
+      })()`,
+      awaitPromise: true,
+      returnByValue: true,
+    });
+    if (!result.value.font) throw new Error('DotGothic16 を読み込めませんでした（インターネットにつながっているか確認してください）');
+    if (!result.value.images) throw new Error('画像を読み込めませんでした');
 
-  const { data } = await send('Page.captureScreenshot', {
-    format: 'png',
-    clip: { x: 0, y: 0, width: WIDTH, height: HEIGHT, scale: 1 },
-  });
-  writeFileSync(output, Buffer.from(data, 'base64'));
-  console.log(`作成しました: public/og.png (${WIDTH}×${HEIGHT})`);
+    const { data } = await send('Page.captureScreenshot', {
+      format: 'png',
+      clip: { x: 0, y: 0, width: WIDTH, height: HEIGHT, scale: 1 },
+    });
+    writeFileSync(join(root, job.output), Buffer.from(data, 'base64'));
+    job.done?.();
+    console.log(`作成しました: ${job.output} (${WIDTH}×${HEIGHT})`);
+  }
   ws.close();
 } catch (error) {
   console.error(error.message);

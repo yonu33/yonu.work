@@ -58,6 +58,7 @@ export const ui = {
 
     // 足跡マップ（/travel/）
     travelTitle: '足跡マップ',
+    travelOgImageAlt: '乗車券風の枠に、日本と韓国で訪れた地域を色分けしたドット地図と「足跡マップ」「yonu.work」の文字',
     travelDescription: '日本と韓国で訪れた場所と旅のルートをまとめた足跡マップです。',
     travelBackToHome: '← トップページへ戻る',
     travelViewAll: '日韓',
@@ -164,6 +165,7 @@ export const ui = {
     travelMapLink: 'Open travel map →',
 
     travelTitle: 'Travel Map',
+    travelOgImageAlt: 'A card styled like a train ticket, with a pixel map of the places visited in Japan and Korea, “TRAVEL LOG”, a title in Japanese, and “yonu.work”',
     travelDescription: 'A footprint map of places visited and travel routes across Japan and South Korea.',
     travelBackToHome: '← Back to top',
     travelViewAll: 'All',
@@ -266,6 +268,7 @@ export const ui = {
     travelMapLink: '발자취 지도 보기 →',
 
     travelTitle: '발자취 지도',
+    travelOgImageAlt: '승차권 모양의 틀에 일본과 한국에서 방문한 지역을 색으로 나눈 도트 지도와 “TRAVEL LOG”, 일본어 제목, “yonu.work”가 들어간 이미지',
     travelDescription: '일본과 한국에서 방문한 곳과 여행 경로를 정리한 발자취 지도입니다.',
     travelBackToHome: '← 첫 페이지로 돌아가기',
     travelViewAll: '한일',
