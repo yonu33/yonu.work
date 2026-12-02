@@ -90,6 +90,13 @@ describe('src/data の整合性チェック', () => {
     }
 
     assert.ok(profile.name && profile.bio && profile.avatar);
+    // 連絡先と切符のアイコンは本人のアカウントだけ（どれも sameAs にある。サーバーの招待リンクなどは置かない）
+    const hero = readFileSync(join(root, 'src/components/Hero.astro'), 'utf8');
+    const ticketLinks = [...(hero.match(/<nav class="ticket-socials"[\s\S]*?<\/nav>/)?.[0] ?? '').matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(ticketLinks.length > 0, '切符のアイコンが見つかりません');
+    for (const href of [...profile.contacts.flatMap((contact) => contact.href ?? []), ...ticketLinks]) {
+      assert.ok(profile.sameAs.includes(href), `${href} が profile.js の sameAs にありません`);
+    }
     for (const article of fallbackArticles) {
       assert.ok(article.platform && article.title && /^https:\/\//.test(article.url));
     }
