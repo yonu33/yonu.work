@@ -88,6 +88,8 @@ en: 'Took part in “Zli Tech Roundtable 2026” ([[Zli 技術座談会 2026]]) 
 - 作品や記録の翻訳し忘れや、使われなくなった翻訳があると、`npm test` が失敗して、どの文かを表示します。
 - 記事は自動で増えるので、新しい記事の題名は `articles.js` に足すまで日本語のまま表示します。翻訳がない題名は、ビルドのログに `[i18n]` として出ます。
 
+ドット文字のフォント（[DotGothic16](https://fonts.google.com/specimen/DotGothic16)、SIL Open Font License 1.1）は、npm の `@fontsource/dotgothic16` から作って yonu.work から配信します。ビルドのたびに、できたページ・スクリプト・CSS に出てくる文字だけに自動で絞ります（約 40KB。`src/lib/siteFont.js` と `astro.config.mjs` の `siteFont`）。文や記事が増えても、作り直すだけで足りない文字は出ません。開発サーバーでは、絞らずにそのまま使います。
+
 ハングルは DotGothic16 にないので、韓国語版だけドット文字フォントの [Galmuri14](https://github.com/quiple/galmuri)（SIL Open Font License 1.1）を使います。元のフォント（`src/assets/fonts/`）は約 550KB ありますが、ビルドのたびに `src/i18n/` の韓国語で使う文字だけに自動で絞ります（約 10KB。`src/lib/koreanFont.js`）。日本語版と英語版では読み込みません。
 
 ### 猫のドット絵（`cat.js`）
@@ -143,7 +145,7 @@ npm run cards     # 作ったもののプレビュー画像（public/projects/*.
 
 | ファイル | 内容 |
 | --- | --- |
-| `public/_headers` | セキュリティ関連のヘッダーと、`/_astro/`（CSS・JS など）と `/fonts/`（韓国語版のフォント）の長期キャッシュ |
+| `public/_headers` | セキュリティ関連のヘッダーと、`/_astro/`（CSS・JS など）と `/fonts/`（ドット文字のフォント）の長期キャッシュ |
 | `public/_redirects` | 以前の構成のページ（`/top`・`/about`・`/projects`）を、トップページの該当セクションへ転送する |
 | `public/robots.txt` | 検索エンジン向けの設定 |
 | `src/pages/sitemap.xml.js` | `sitemap.xml` をビルド時に作る。各言語のトップページは自動で入る。ほかのページを増やしたら `paths` に追加する |
@@ -198,12 +200,12 @@ SNS やブログを増やしたら `sameAs` に URL を足します。公開後�
 
 ```
 src/
-  pages/        各言語のトップ（index.astro・en/・ko/）、404、sitemap.xml、韓国語版のフォント
+  pages/        各言語のトップ（index.astro・en/・ko/）、404、sitemap.xml、韓国語版のフォントの配信
   layouts/      ページ共通の枠（ヘッダー、左右の目次、スマホの下部ナビ、<head>）
   components/   トップページの中身（HomePage.astro。全言語で共通）、チケット、記事、相互リンク、フッター、時計、言語とテーマの切り替え
   i18n/         翻訳と、言語の一覧
   data/         サイトの内容（プロフィール・作ったもの・記録・相互リンク・記事などの予備の値）
-  lib/          ビルド時の取得（記事一覧、GitHub の使用言語とリポジトリの情報、相互リンクのサイト名・紹介文・アイコン）と、韓国語版のフォント作り
+  lib/          ビルド時の取得（記事一覧、GitHub の使用言語とリポジトリの情報、相互リンクのサイト名・紹介文・アイコン）と、ドット文字のフォント作り（siteFont.js・koreanFont.js）
   styles/       見た目（末尾の「文字サイズの底上げ」で文字の大きさをまとめて調整）
   assets/       SNS のアイコン（icons/）、韓国語版のフォントとライセンス（fonts/）
 functions/      Cloudflare Pages Functions（アクセスカウンターの API）

@@ -1,18 +1,10 @@
-import { rename, rm } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import tailwind from '@astrojs/tailwind';
 import { languages } from './src/i18n/languages.js';
-
-// @fontsource のフォント CSS から、古いブラウザ向けの .woff の指定を外す（今のブラウザは .woff2 だけ読む）。
-// 指定が残っていると、使われない .woff ファイルまでビルド結果に入り、CSS も長くなる
-const woff2Only = {
-  name: 'fontsource-woff2-only',
-  enforce: 'pre',
-  transform(code, id) {
-    if (!id.includes('@fontsource/') || !id.endsWith('.css')) return null;
-    return { code: code.replace(/,\s*url\([^)]*\.woff\) format\('woff'\)/g, ''), map: null };
-  },
-};
+import { buildSiteFont, charactersIn, fullSiteFont, siteFontHead } from './src/lib/siteFont.js';
 
 // 英語版と韓国語版の 404 ページを、Cloudflare Pages が使える場所に移す（en/404/index.html → en/404.html）。
 // Astro が 404.html として書き出すのは直下の 404 だけ。Cloudflare Pages は、開いた URL に一番近い 404.html を出す
@@ -29,14 +21,44 @@ const nestedNotFoundPages = {
   },
 };
 
-export default defineConfig({
-  site: 'https://yonu.work',
-  integrations: [tailwind(), nestedNotFoundPages],
-  vite: {
-    plugins: [woff2Only],
-    build: {
-      // フォントは小さくても CSS に埋め込まない（埋め込むと、最初に読む CSS が大きくなって表示が遅れる）
-      assetsInlineLimit: (filePath) => (/\.woff2?$/.test(filePath) ? false : undefined),
+// サイト全体のドット文字（DotGothic16）。開発サーバーでは @fontsource の CSS をそのまま使う。
+// ビルドでは、できたページ・スクリプト・CSS に出てくる文字だけのフォントを dist/fonts/ に作り、各ページの <head> で読む（src/lib/siteFont.js）。
+// 404 ページを動かした後に文字を集めるので、integrations では nestedNotFoundPages より後に置く
+const siteFont = {
+  name: 'site-font',
+  hooks: {
+    'astro:config:setup': ({ command, injectScript }) => {
+      if (command === 'dev') injectScript('page-ssr', "import '@fontsource/dotgothic16';");
+    },
+    'astro:build:done': async ({ dir, logger }) => {
+      const root = fileURLToPath(dir);
+      const files = (await readdir(root, { recursive: true })).map((file) => join(root, file));
+      const pages = files.filter((file) => file.endsWith('.html'));
+      const points = new Set();
+      for (const file of files.filter((file) => /\.(html|js|css)$/.test(file))) {
+        for (const point of charactersIn(await readFile(file, 'utf8'))) points.add(point);
+      }
+      let faces;
+      try {
+        faces = await buildSiteFont(points);
+      } catch (error) {
+        logger.warn(`文字を絞れなかったため、日本語のフォントをそのまま使います: ${error.message}`);
+        faces = await fullSiteFont();
+      }
+      await mkdir(join(root, 'fonts'), { recursive: true });
+      for (const { fileName, data } of faces) await writeFile(join(root, 'fonts', fileName), data);
+      const head = siteFontHead(faces);
+      for (const page of pages) {
+        const html = await readFile(page, 'utf8');
+        if (html.includes('</head>')) await writeFile(page, html.replace('</head>', `${head}</head>`));
+      }
+      const size = faces.reduce((sum, { data }) => sum + data.length, 0);
+      logger.info(`DotGothic16: ${faces.length} ファイル・${(size / 1024).toFixed(1)}KB（${pages.length} ページ）`);
     },
   },
+};
+
+export default defineConfig({
+  site: 'https://yonu.work',
+  integrations: [tailwind(), nestedNotFoundPages, siteFont],
 });
