@@ -58,7 +58,7 @@ export const regionLevels = {
   'kr-busan': 4,
   'kr-jeonbuk': 4, // 全州・益山
   'kr-gyeonggi': 4, // 坡州・東灘
-  'kr-incheon': 4, // ホテルに泊まっただけ（2025 年）
+  'kr-incheon': 4, // 2025 年はホテルに泊まっただけ、2026 年は最終日に空港で泊まった
   // 3: 訪問
   'kr-daejeon': 3,
   'kr-gwangju': 3,
@@ -113,8 +113,10 @@ export const trips = [
       ko: '서울·부산·전라·충청 등 한국 각지를 둘러본 12일간의 여행.',
     },
     stops: [
+      { region: 'kr-incheon', name: { ja: '仁川空港', en: 'Incheon Airport', ko: '인천공항' } },
       { region: 'kr-seoul', name: { ja: 'ソウル', en: 'Seoul', ko: '서울' } },
       { region: 'kr-gyeonggi', name: { ja: '義王', en: 'Uiwang', ko: '의왕' } },
+      { region: 'kr-gyeonggi', name: { ja: '水原', en: 'Suwon', ko: '수원' } },
       { region: 'kr-seoul', name: { ja: 'ソウル', en: 'Seoul', ko: '서울' } },
       { region: 'kr-busan', name: { ja: '釜山', en: 'Busan', ko: '부산' } },
       { region: 'kr-seoul', name: { ja: 'ソウル', en: 'Seoul', ko: '서울' } },
@@ -126,6 +128,7 @@ export const trips = [
       { region: 'kr-jeonbuk', name: { ja: '益山', en: 'Iksan', ko: '익산' } },
       { region: 'kr-daejeon', name: { ja: '大田', en: 'Daejeon', ko: '대전' } },
       { region: 'kr-seoul', name: { ja: 'ソウル', en: 'Seoul', ko: '서울' } },
+      { region: 'kr-incheon', name: { ja: '仁川空港', en: 'Incheon Airport', ko: '인천공항' } },
     ],
   },
   {
@@ -243,6 +246,7 @@ export const trips = [
       ko: '서울·경기 지역(김포·파주·동탄)과 부산을 둘러보고, 인천에서도 묵은 8일간의 첫 해외여행.',
     },
     stops: [
+      { region: 'kr-incheon', name: { ja: '仁川空港', en: 'Incheon Airport', ko: '인천공항' } },
       { region: 'kr-seoul', name: { ja: 'ソウル', en: 'Seoul', ko: '서울' } },
       { region: 'kr-gyeonggi', name: { ja: '金浦', en: 'Gimpo', ko: '김포' } },
       { region: 'kr-gyeonggi', name: { ja: '坡州', en: 'Paju', ko: '파주' } },
