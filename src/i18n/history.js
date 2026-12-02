@@ -161,9 +161,9 @@ export const historyTexts = [
     ko: '아이즈대학 애니메이션 연구회 회지에 ‘한일 오타쿠 문화 최전선: 한국에서의 일본 오타쿠 문화 유행과 양방향 순환에 대하여’를 기고하고 ‘코믹마켓 108’에 참가',
   },
   {
-    ja: '韓国に12日間滞在（ソウル・義王・釜山・全州・光州・益山・群山・大田）',
-    en: 'Spent 12 days in South Korea (Seoul, Uiwang, Busan, Jeonju, Gwangju, Iksan, Gunsan, and Daejeon)',
-    ko: '한국에 12일간 체류(서울·의왕·부산·전주·광주·익산·군산·대전)',
+    ja: '韓国に12日間滞在（ソウル・義王・水原・釜山・全州・光州・益山・群山・大田・仁川）',
+    en: 'Spent 12 days in South Korea (Seoul, Uiwang, Suwon, Busan, Jeonju, Gwangju, Iksan, Gunsan, Daejeon, and Incheon)',
+    ko: '한국에 12일간 체류(서울·의왕·수원·부산·전주·광주·익산·군산·대전·인천)',
   },
   {
     ja: '『JPHACKS 2026 Hack Day』仙台会場にチーム参加、ブロックスポンサー賞を受賞',
