@@ -23,7 +23,7 @@ import { ui } from '../src/i18n/ui.js';
 import { fetchHatena } from '../src/lib/articles.js';
 import { getKoreanFont, koreanCharacters } from '../src/lib/koreanFont.js';
 import { buildSiteFont, charactersIn, siteFontHead, unicodeRange } from '../src/lib/siteFont.js';
-import { descriptionOf, iconUrlOf, siteNameOf } from '../src/lib/mutualLinks.js';
+import { descriptionOf, iconUrlOf, mergeSiteInfo, siteNameOf } from '../src/lib/mutualLinks.js';
 import { decodePng, encodePng, toPaths, toScanlines, toSvg } from '../src/lib/pixelArt.js';
 import { flipFrame, languageSwitchPage } from '../src/lib/textFlip.js';
 import {
@@ -524,6 +524,15 @@ describe('HTML / RSS 読み取り処理のテスト', () => {
     assert.equal(iconUrlOf(html, { meta: 'og:image' }, 'https://example.com/sub/page'), 'https://example.com/images/ogp.png');
     assert.equal(iconUrlOf(html, { img: 'site-logo' }, 'https://example.com/sub/page'), 'https://example.com/sub/assets/icon.webp');
     assert.equal(iconUrlOf(html, { img: 'missing' }, 'https://example.com/'), '');
+
+    // 取得できたサイト名を優先し、keepSiteName のサイトだけ mutualLinks.js の siteName を使う
+    const fetched = { siteName: 'ページ名 | サイト名', description: '取得した紹介文', icon: '' };
+    assert.equal(mergeSiteInfo({ siteName: '予備の名前' }, fetched).siteName, 'ページ名 | サイト名');
+    assert.equal(mergeSiteInfo({ siteName: 'サイト名', keepSiteName: true }, fetched).siteName, 'サイト名');
+    assert.equal(mergeSiteInfo({ siteName: '予備の名前' }, { siteName: '', description: '', icon: '' }).description, '');
+    for (const link of mutualLinks) {
+      assert.ok(!link.keepSiteName || link.siteName, `${link.name}: keepSiteName には siteName が必要です`);
+    }
   });
 
   it('articles: はてなブログ RSS からタイトル・日本時間日付・アイキャッチ画像を取り出せる', async () => {
