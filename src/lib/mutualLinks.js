@@ -6,6 +6,7 @@
  *   相手のサイトは作り直すたびに画像の URL が変わることがあるので、iconFrom の指定に従って
  *   ビルドのたびにページから今の URL を探す。icon に URL が書いてあれば、それをそのまま使う。
  * - 取得できなかったもの（書かれていない・通信に失敗した）は、src/data/mutualLinks.js の値を使う。
+ *   keepSiteName: true のサイトは、取得できてもいつも src/data/mutualLinks.js の siteName を使う。
  *   アイコンが見つからなければ、カードには名前の頭文字が出る。
  * - 開発サーバーでは同じ結果を CACHE_MS の間使い回す。
  */
@@ -83,18 +84,18 @@ async function fetchSiteInfo(site) {
   }
 }
 
+/** 取得した情報と src/data/mutualLinks.js の値を合わせて、カードに出す情報にする */
+export function mergeSiteInfo(site, fetched) {
+  return {
+    ...site,
+    siteName: (site.keepSiteName && site.siteName) || fetched.siteName || site.siteName || '',
+    description: fetched.description || site.description || '',
+    icon: site.icon || fetched.icon || '',
+  };
+}
+
 async function load() {
-  return Promise.all(
-    mutualLinks.map(async (site) => {
-      const fetched = await fetchSiteInfo(site);
-      return {
-        ...site,
-        siteName: fetched.siteName || site.siteName || '',
-        description: fetched.description || site.description || '',
-        icon: site.icon || fetched.icon || '',
-      };
-    }),
-  );
+  return Promise.all(mutualLinks.map(async (site) => mergeSiteInfo(site, await fetchSiteInfo(site))));
 }
 
 let cache = null;
