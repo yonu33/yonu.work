@@ -1,5 +1,6 @@
 ---
-// トップの切符の猫。ふだんは動かず、押すと少しの間だけ顔が変わる（label は読み上げ用の説明）。
+// トップの切符の猫。押すと少しの間だけ顔が変わる（label は読み上げ用の説明）。
+// 続けて RAMPAGE_CLICKS 回押すと、七色に光りながら画面を暴れ回り、ドットになって爆散してから切符に戻ってくる。
 // 絵は src/data/cat.js、大きさは global.css の .ticket-cat
 import CatArt from './CatArt.astro';
 
@@ -11,23 +12,257 @@ const { label } = Astro.props;
 </button>
 
 <script>
+  import { catColors, catFrames } from '../data/cat.js';
+
   const PRESSED_MS = 1000;
+  const RAMPAGE_CLICKS = 5; // 何回続けて押すと暴れるか
+  const CLICK_GAP = 400; // これより間が空いたら、続けて押したとは数えない（ms）
+  const RAMPAGE_MS = 4000; // 暴れ回る時間（ms）
+  const SCATTER_MS = 1400; // 爆散したドットが消えるまで（ms）
+
+  const WHITE = catColors.o;
+
   let timer = 0;
+  let comboTimer = 0;
+  let frameId = 0;
+  let rampageNodes: HTMLElement[] = [];
+
+  // ページを移るときは、飛んでいる猫やドットを片付ける
+  const cleanup = () => {
+    clearTimeout(timer);
+    clearTimeout(comboTimer);
+    cancelAnimationFrame(frameId);
+    rampageNodes.forEach((node) => node.remove());
+    rampageNodes = [];
+  };
 
   const initPixelCat = () => {
-    clearTimeout(timer);
-    const cat = document.querySelector('[data-cat]');
+    cleanup();
+    const cat = document.querySelector<HTMLButtonElement>('[data-cat]');
     if (!cat) return;
 
+    let clicks = 0;
+    let busy = false;
+
     cat.addEventListener('click', () => {
+      if (busy) return;
+
       clearTimeout(timer); // 続けて押したときは、最後に押したときから数え直す
       cat.classList.add('is-pressed');
       timer = window.setTimeout(() => cat.classList.remove('is-pressed'), PRESSED_MS);
+
+      clicks++;
+      clearTimeout(comboTimer);
+      comboTimer = window.setTimeout(() => {
+        clicks = 0;
+        resetCharge();
+      }, CLICK_GAP);
+
+      if (clicks >= RAMPAGE_CLICKS) {
+        clicks = 0;
+        clearTimeout(comboTimer);
+        resetCharge();
+        rampage();
+      } else if (clicks > 1) {
+        // 押すほど震えと光が強くなる
+        cat.style.setProperty('--cat-charge', String(1 + clicks * 0.08));
+        cat.style.setProperty('--cat-glow', `${clicks * 3}px`);
+        cat.style.setProperty('--cat-glow-color', `hsl(${clicks * 70} 100% 60%)`);
+        cat.classList.remove('is-charging');
+        void cat.offsetWidth; // アニメーションを最初からやり直す
+        cat.classList.add('is-charging');
+      }
     });
+
+    function resetCharge() {
+      cat!.classList.remove('is-charging');
+      ['--cat-charge', '--cat-glow', '--cat-glow-color'].forEach((name) => cat!.style.removeProperty(name));
+    }
+
+    function rampage() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // 動きを減らす設定のときは、その場で光って戻るだけにする
+        comeBack();
+        return;
+      }
+      busy = true;
+
+      const svg = cat!.querySelector('svg')!;
+      const start = svg.getBoundingClientRect();
+      const size = start.width;
+
+      // 切符の猫を写して、body 直下で飛ばす。白い毛のところを七色に塗り替える
+      const flyer = document.createElement('div');
+      flyer.className = 'cat-flyer';
+      flyer.style.width = flyer.style.height = `${size}px`;
+      const clone = svg.cloneNode(true) as SVGSVGElement;
+      clone.removeAttribute('class');
+      clone.setAttribute('width', '100%');
+      clone.setAttribute('height', '100%');
+      clone.querySelector('[data-cat-frame="pressed"]')?.remove();
+      clone.querySelector('[data-cat-frame="normal"]')?.removeAttribute('display');
+      const whites = [...clone.querySelectorAll<SVGPathElement>('path')].filter(
+        (path) => path.getAttribute('fill')?.toLowerCase() === WHITE,
+      );
+      flyer.append(clone);
+      document.body.append(flyer);
+      rampageNodes.push(flyer);
+      cat!.classList.remove('is-pressed');
+      cat!.classList.add('is-away');
+
+      // 位置は左上、速さは px/秒
+      let x = start.left;
+      let y = start.top;
+      const speed = Math.max(600, Math.hypot(window.innerWidth, window.innerHeight) * 0.6);
+      const angle = Math.random() * Math.PI * 2;
+      let vx = Math.cos(angle) * speed;
+      let vy = Math.sin(angle) * speed;
+      let rot = 0;
+      let spin = 720;
+
+      const t0 = performance.now();
+      let last = t0;
+
+      const step = (now: number) => {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const elapsed = now - t0;
+        const p = Math.min(1, elapsed / RAMPAGE_MS); // 0 → 1
+
+        // だんだん速く、大きく
+        const accel = 1 + p * 1.5;
+        x += vx * accel * dt;
+        y += vy * accel * dt;
+        rot += spin * accel * dt;
+        const scale = 1 + p * 0.8 + Math.sin(elapsed / 60) * 0.1;
+
+        // 画面の端で跳ね返る。跳ね返るたびに少し向きが乱れる
+        const maxX = window.innerWidth - size;
+        const maxY = window.innerHeight - size;
+        if (x < 0 || x > maxX) {
+          vx = -vx;
+          vy += (Math.random() - 0.5) * speed * 0.6;
+          x = Math.max(0, Math.min(maxX, x));
+          spin = -spin;
+        }
+        if (y < 0 || y > maxY) {
+          vy = -vy;
+          vx += (Math.random() - 0.5) * speed * 0.6;
+          y = Math.max(0, Math.min(maxY, y));
+          spin = -spin;
+        }
+        const v = Math.hypot(vx, vy) || 1;
+        vx = (vx / v) * speed;
+        vy = (vy / v) * speed;
+
+        // 七色に光る
+        const hue = (elapsed * 0.6) % 360;
+        whites.forEach((path) => path.setAttribute('fill', `hsl(${hue} 100% 70%)`));
+        const glow = 8 + p * 24;
+        flyer.style.filter =
+          `drop-shadow(0 0 ${glow}px hsl(${hue} 100% 60%)) ` +
+          `drop-shadow(0 0 ${glow * 1.8}px hsl(${(hue + 120) % 360} 100% 60%))`;
+
+        // 最後の 2 割は震えながら膨らむ
+        const shake = p > 0.8 ? (Math.random() - 0.5) * 40 * (p - 0.8) : 0;
+        flyer.style.transform = `translate(${x + shake}px, ${y + shake}px) rotate(${rot}deg) scale(${scale})`;
+
+        if (elapsed < RAMPAGE_MS) {
+          frameId = requestAnimationFrame(step);
+        } else {
+          flyer.remove();
+          explode(x + size / 2, y + size / 2, size * scale, rot, hue);
+        }
+      };
+      frameId = requestAnimationFrame(step);
+    }
+
+    // 猫のドットを 1 粒ずつ飛び散らせる
+    function explode(cx: number, cy: number, drawn: number, rot: number, hue: number) {
+      const flash = document.createElement('div');
+      flash.className = 'cat-flash';
+      flash.style.background =
+        `radial-gradient(circle at ${cx}px ${cy}px, #fff 0%, hsl(${hue} 100% 70% / .6) 20%, transparent 55%)`;
+      document.body.append(flash);
+      rampageNodes.push(flash);
+
+      const rows = catFrames.normal;
+      const dot = drawn / rows.length;
+      const turn = (rot * Math.PI) / 180;
+      const cos = Math.cos(turn);
+      const sin = Math.sin(turn);
+
+      const shards: { el: HTMLElement; x: number; y: number; vx: number; vy: number; r: number; vr: number }[] = [];
+      rows.forEach((row, j) => {
+        [...row].forEach((char, i) => {
+          if (char === '.') return;
+          // 回っていた向きのまま、絵の中のドットの位置から飛ばす
+          const ox = (i + 0.5 - rows.length / 2) * dot;
+          const oy = (j + 0.5 - rows.length / 2) * dot;
+          const px = cx + ox * cos - oy * sin;
+          const py = cy + ox * sin + oy * cos;
+
+          const el = document.createElement('div');
+          el.className = 'cat-shard';
+          el.style.width = el.style.height = `${dot}px`;
+          el.style.background = char === 'o' ? `hsl(${(hue + i * 12 + j * 12) % 360} 100% 70%)` : catColors[char as keyof typeof catColors];
+          document.body.append(el);
+          rampageNodes.push(el);
+
+          const away = Math.atan2(py - cy, px - cx) + (Math.random() - 0.5) * 0.8;
+          const power = 250 + Math.random() * 650;
+          shards.push({
+            el,
+            x: px - dot / 2,
+            y: py - dot / 2,
+            vx: Math.cos(away) * power,
+            vy: Math.sin(away) * power - 250,
+            r: rot,
+            vr: (Math.random() - 0.5) * 1440,
+          });
+        });
+      });
+
+      const t0 = performance.now();
+      let last = t0;
+      const step = (now: number) => {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const p = (now - t0) / SCATTER_MS;
+        for (const s of shards) {
+          s.vy += 1400 * dt; // 重力
+          s.vx *= 0.99;
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.r += s.vr * dt;
+          s.el.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${s.r}deg)`;
+          s.el.style.opacity = String(Math.max(0, 1 - p * p));
+        }
+        if (p < 1) {
+          frameId = requestAnimationFrame(step);
+        } else {
+          rampageNodes.forEach((node) => node.remove());
+          rampageNodes = [];
+          comeBack();
+        }
+      };
+      frameId = requestAnimationFrame(step);
+    }
+
+    // 切符にぽよんと戻ってくる
+    function comeBack() {
+      busy = true;
+      cat!.classList.remove('is-away');
+      cat!.classList.add('is-returning');
+      cat!.addEventListener('animationend', () => {
+        cat!.classList.remove('is-returning');
+        busy = false;
+      }, { once: true });
+    }
   };
 
   initPixelCat();
-  document.addEventListener('astro:before-swap', () => clearTimeout(timer));
+  document.addEventListener('astro:before-swap', cleanup);
   document.addEventListener('astro:after-swap', initPixelCat);
 </script>
 
@@ -48,5 +283,60 @@ const { label } = Astro.props;
 
   .pixel-cat.is-pressed :global([data-cat-frame="pressed"]) {
     display: inline;
+  }
+
+  /* 続けて押している間：震えて光る */
+  .pixel-cat.is-charging :global(svg) {
+    animation: cat-charge .25s ease-in-out;
+    filter: drop-shadow(0 0 var(--cat-glow) var(--cat-glow-color));
+  }
+
+  @keyframes cat-charge {
+    0%, 100% { transform: rotate(0) scale(var(--cat-charge)); }
+    25% { transform: rotate(-12deg) scale(var(--cat-charge)); }
+    75% { transform: rotate(12deg) scale(var(--cat-charge)); }
+  }
+
+  /* 暴れている間、切符の猫はいない */
+  .pixel-cat.is-away :global(svg) {
+    visibility: hidden;
+  }
+
+  .pixel-cat.is-returning :global(svg) {
+    animation: cat-return .7s cubic-bezier(.34, 1.56, .64, 1);
+  }
+
+  @keyframes cat-return {
+    0% { transform: scale(0) rotate(-360deg); opacity: 0; filter: drop-shadow(0 0 16px hsl(300 100% 60%)); }
+    70% { transform: scale(1.25) rotate(8deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); }
+  }
+
+  /* 飛んでいる猫・ドット・光は body 直下に作るので :global で書く */
+  :global(.cat-flyer),
+  :global(.cat-shard) {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  :global(.cat-flyer svg) {
+    display: block;
+  }
+
+  :global(.cat-flash) {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    pointer-events: none;
+    animation: cat-flash .5s ease-out forwards;
+  }
+
+  @keyframes cat-flash {
+    from { opacity: .85; }
+    to { opacity: 0; }
   }
 </style>
