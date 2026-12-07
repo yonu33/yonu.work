@@ -16,4 +16,9 @@ export const articleTitles = [
     en: 'Why I Recommend Remote SSH in Visual Studio Code: How to Do University Assignments at Home (for University of Aizu Students)',
     ko: 'Visual Studio Code에서 Remote SSH를 추천하는 이유: 집에서도 대학 과제를 하는 방법(아이즈대학 학생용)',
   },
+  {
+    ja: '限界旅行er、韓国を12日間さまよう【前編：ソウル・釜山編】',
+    en: 'An Extreme Budget Traveler Wanders Korea for 12 Days (Part 1: Seoul and Busan)',
+    ko: '한계 여행러, 한국을 12일간 헤매다(전편: 서울·부산 편)',
+  },
 ];
