@@ -14,6 +14,7 @@
   #history-filter,
   #history-toggle,
   #projects-toggle,
+  .articles-scroll-buttons,
   .articles-more,
   .contact-copy-badge,
   #mutual-links,
@@ -32,6 +33,13 @@
 
   #projects [data-project-card][hidden] {
     display: flex !important;
+  }
+
+  /* 記事は横に並べず、2 列で全部出す */
+  .articles-track {
+    grid-auto-flow: row !important;
+    grid-template-columns: 1fr 1fr !important;
+    overflow: visible !important;
   }
 
   body,
@@ -1325,6 +1333,61 @@ html[lang="ko"] [lang="ja"] {
 }
 
 /* ---------- 記事一覧：各サービスの過去記事リンクと、連絡先のコピーボタン ---------- */
+/* 記事：横一列に並べて横にスクロールする（次のカードが少しはみ出して見える） */
+.articles-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 82%;
+  gap: 1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  padding-bottom: .9rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
+}
+
+.articles-card {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.articles-scroll-buttons {
+  display: none;
+  justify-content: flex-end;
+  gap: .4rem;
+}
+
+.articles-scroll-buttons button {
+  padding: .1rem .75rem;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--accent-strong);
+  font-size: .9rem;
+  line-height: 1.6;
+  transition: border-color 150ms ease;
+}
+
+.articles-scroll-buttons button:hover:not(:disabled) {
+  border-color: var(--accent-strong);
+}
+
+.articles-scroll-buttons button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+@media (min-width: 768px) {
+  .articles-track {
+    grid-auto-columns: 40%;
+    gap: 2rem;
+  }
+
+  .articles-scroll-buttons {
+    display: flex;
+  }
+}
+
 .articles-more {
   display: flex;
   flex-wrap: wrap;

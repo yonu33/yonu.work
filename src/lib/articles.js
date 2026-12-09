@@ -12,8 +12,8 @@ import { fallbackArticles } from '../data/articles.js';
 const ACCOUNTS = { qiita: 'yonu', zenn: 'yonu', note: 'yonu33' };
 /** はてなブログのアドレス */
 const HATENA_BLOG = 'https://yonu.hatenablog.jp';
-/** 表示する件数（新しい順） */
-const LIMIT = 4;
+/** 表示する件数（新しい順。記事の欄では横一列に並べ、横にスクロールして見る） */
+const LIMIT = 8;
 const TIMEOUT_MS = 8000;
 const CACHE_MS = 10 * 60 * 1000;
 

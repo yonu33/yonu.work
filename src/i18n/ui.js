@@ -99,6 +99,8 @@ export const ui = {
     hatenaBlog: 'はてなブログ',
     articleLists: '各サービスの記事一覧',
     moreArticles: '過去の記事・一覧：',
+    previousArticles: '前の記事へ',
+    nextArticles: '次の記事へ',
 
     // つながり・連絡先、相互リンク
     copy: 'コピー',
@@ -206,6 +208,8 @@ export const ui = {
     hatenaBlog: 'Hatena Blog',
     articleLists: 'Article lists on each site',
     moreArticles: 'More articles:',
+    previousArticles: 'Previous articles',
+    nextArticles: 'Next articles',
 
     copy: 'Copy',
     copied: 'Copied',
@@ -310,6 +314,8 @@ export const ui = {
     hatenaBlog: '하테나 블로그',
     articleLists: '서비스별 글 목록',
     moreArticles: '지난 글 목록:',
+    previousArticles: '이전 글로',
+    nextArticles: '다음 글로',
 
     copy: '복사',
     copied: '복사했습니다',

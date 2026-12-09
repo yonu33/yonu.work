@@ -39,13 +39,14 @@ if (untranslated.length > 0) {
 ---
 
 <div>
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-8">
+  {/* 横一列に並べて横にスクロールする（次のカードが少しはみ出して見える）。勝手には動かさない */}
+  <div class="articles-track" data-articles-track>
     {articles.map(article => {
       const style = platformConfig[article.platform] || platformConfig.Blog;
       const proxyUrl = toProxyUrl(article.thumbnail);
 
       return (
-        <a href={article.url} target="_blank" rel="noopener noreferrer" class="group block">
+        <a href={article.url} target="_blank" rel="noopener noreferrer" class="articles-card group block">
           <div class="aspect-video w-full overflow-hidden border border-[var(--border-color)] group-hover:border-[var(--accent-strong)] transition-colors mb-4 bg-[var(--bg-card)] flex items-center justify-center">
             {proxyUrl && (
               <img
@@ -73,6 +74,11 @@ if (untranslated.length > 0) {
       );
     })}
   </div>
+  {/* 左右のボタン（PC だけ）。カードがはみ出していないときは出さない */}
+  <div class="articles-scroll-buttons" data-articles-buttons hidden>
+    <button type="button" data-articles-prev aria-label={t.previousArticles}>←</button>
+    <button type="button" data-articles-next aria-label={t.nextArticles}>→</button>
+  </div>
   <nav class="articles-more" aria-label={t.articleLists}>
     <span>{t.moreArticles}</span>
     <a href="https://qiita.com/yonu" target="_blank" rel="noopener noreferrer">Qiita →</a>
@@ -81,3 +87,38 @@ if (untranslated.length > 0) {
     <a href="https://yonu.hatenablog.jp/" target="_blank" rel="noopener noreferrer">{t.hatenaBlog} →</a>
   </nav>
 </div>
+
+<script>
+  // 記事の横スクロール：左右のボタンで 1 枚ずつ動かす。端ではその向きのボタンを押せなくする
+  const initArticlesScroll = () => {
+    const track = document.querySelector<HTMLElement>('[data-articles-track]');
+    const buttons = document.querySelector<HTMLElement>('[data-articles-buttons]');
+    const prev = buttons?.querySelector<HTMLButtonElement>('[data-articles-prev]');
+    const next = buttons?.querySelector<HTMLButtonElement>('[data-articles-next]');
+    if (!track || !buttons || !prev || !next) return;
+
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      buttons.hidden = max <= 1;
+      prev.disabled = track.scrollLeft <= 1;
+      next.disabled = track.scrollLeft >= max - 1;
+    };
+    const step = (direction: number) => {
+      const card = track.firstElementChild as HTMLElement | null;
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      track.scrollBy({ left: direction * ((card?.offsetWidth ?? track.clientWidth) + gap), behavior: reduceMotion ? 'auto' : 'smooth' });
+    };
+
+    prev.addEventListener('click', () => step(-1));
+    next.addEventListener('click', () => step(1));
+    track.addEventListener('scroll', update, { passive: true });
+    const resize = new ResizeObserver(update);
+    resize.observe(track);
+    document.addEventListener('astro:before-swap', () => resize.disconnect(), { once: true });
+    update();
+  };
+
+  initArticlesScroll();
+  document.addEventListener('astro:after-swap', initArticlesScroll);
+</script>
