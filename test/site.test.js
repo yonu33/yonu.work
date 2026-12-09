@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import { catImages, catSvg } from '../scripts/cat-images.mjs';
 import { travelOgData, travelOgImage, travelOgStamp } from '../scripts/travel-og.mjs';
-import { fallbackArticles } from '../src/data/articles.js';
+import { fallbackArticles, travelArticleUrls } from '../src/data/articles.js';
 import { catColors, catFrames } from '../src/data/cat.js';
 import { history, historyTypes } from '../src/data/history.js';
 import { mutualLinks } from '../src/data/mutualLinks.js';
@@ -100,6 +100,11 @@ describe('src/data の整合性チェック', () => {
     for (const article of fallbackArticles) {
       assert.ok(article.platform && article.title && /^https:\/\//.test(article.url));
     }
+    // 旅行の記事の URL（記事の欄の種類分け）
+    for (const url of travelArticleUrls) {
+      assert.match(url, /^https:\/\//, `travelArticleUrls: https の URL が必要です: ${url}`);
+    }
+    assert.equal(new Set(travelArticleUrls).size, travelArticleUrls.length, 'travelArticleUrls に同じ URL が重複しています');
 
     // 全ページに HSTS を付けている（サブドメインは含めない）
     const headers = readFileSync(join(root, 'public/_headers'), 'utf8').replace(/\r\n/g, '\n');

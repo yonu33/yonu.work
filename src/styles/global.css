@@ -14,7 +14,8 @@
   #history-filter,
   #history-toggle,
   #projects-toggle,
-  .articles-scroll-buttons,
+  .articles-filter,
+  .articles-pager,
   .articles-more,
   .contact-copy-badge,
   #mutual-links,
@@ -35,11 +36,15 @@
     display: flex !important;
   }
 
-  /* 記事は横に並べず、2 列で全部出す */
-  .articles-track {
-    grid-auto-flow: row !important;
+  /* 記事はページに分けず、2 列で全部出す */
+  .articles-grid {
     grid-template-columns: 1fr 1fr !important;
-    overflow: visible !important;
+  }
+
+  #articles .articles-card[hidden],
+  #articles .articles-grid > .articles-card {
+    display: block !important;
+    animation: none !important;
   }
 
   body,
@@ -1250,18 +1255,18 @@ html[lang="ko"] [lang="ja"] {
 }
 
 /* ---------- これまでの記録：種類のラベルと絞り込み ---------- */
-.history-filter {
+:is(.history-filter, .articles-filter) {
   display: flex;
   flex-wrap: wrap;
   gap: .4rem;
   margin-bottom: .9rem;
 }
 
-.history-filter[hidden] {
+:is(.history-filter, .articles-filter)[hidden] {
   display: none;
 }
 
-.history-filter button {
+:is(.history-filter, .articles-filter) button {
   padding: .2rem .65rem;
   border: 1px solid var(--border-color);
   background: var(--bg-card);
@@ -1272,26 +1277,26 @@ html[lang="ko"] [lang="ja"] {
   transition: border-color .15s, color .15s, background-color .15s;
 }
 
-.history-filter button:hover {
+:is(.history-filter, .articles-filter) button:hover {
   border-color: var(--accent-strong);
   color: var(--accent-strong);
 }
 
 /* 選んでいる種類は塗りつぶす */
-.history-filter button[aria-pressed="true"] {
+:is(.history-filter, .articles-filter) button[aria-pressed="true"] {
   border-color: var(--accent-strong);
   background: var(--accent-strong);
   color: var(--bg-card);
 }
 
 /* 件数 */
-.history-filter button span {
+:is(.history-filter, .articles-filter) button span {
   margin-left: .35rem;
   opacity: .7;
   font-variant-numeric: tabular-nums;
 }
 
-.history-filter button[aria-pressed="true"] span {
+:is(.history-filter, .articles-filter) button[aria-pressed="true"] span {
   opacity: .85;
 }
 
@@ -1333,33 +1338,50 @@ html[lang="ko"] [lang="ja"] {
 }
 
 /* ---------- 記事一覧：各サービスの過去記事リンクと、連絡先のコピーボタン ---------- */
-/* 記事：横一列に並べて横にスクロールする（次のカードが少しはみ出して見える） */
-.articles-track {
+/* 記事：PC は 2 件ずつ、スマホは 1 件ずつ出して、← → で切り替える */
+.articles-grid {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 82%;
-  gap: 1rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  padding-bottom: .9rem;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-color) transparent;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  /* 左右のスワイプは記事の切り替えに使う（ブラウザの「戻る」などに取られないように、縦のスクロールだけブラウザに任せる） */
+  touch-action: pan-y;
 }
 
-.articles-card {
-  min-width: 0;
-  scroll-snap-align: start;
+/* 切り替えたときに、新しく出た記事をふわっと出す（動きを減らす設定のときは出さない） */
+.articles-grid[data-ready] > .articles-card:not([hidden]) {
+  animation: articles-in 220ms ease-out;
 }
 
-.articles-scroll-buttons {
-  display: none;
-  justify-content: flex-end;
-  gap: .4rem;
+@keyframes articles-in {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
 }
 
-.articles-scroll-buttons button {
-  padding: .1rem .75rem;
+@media (prefers-reduced-motion: reduce) {
+  .articles-grid[data-ready] > .articles-card:not([hidden]) {
+    animation: none;
+  }
+}
+
+/* スクリプトが動く前のスマホは 1 件目だけ出す（2 件目が一瞬出てから消えないように） */
+@media (max-width: 767px) {
+  .articles-grid:not([data-ready]) > .articles-card:nth-child(2) {
+    display: none;
+  }
+}
+
+.articles-pager {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .7rem;
+  margin-top: 1.25rem;
+}
+
+.articles-pager button {
+  padding: .1rem .8rem;
   border: 1px solid var(--border-color);
   background: var(--bg-card);
   color: var(--accent-strong);
@@ -1368,23 +1390,27 @@ html[lang="ko"] [lang="ja"] {
   transition: border-color 150ms ease;
 }
 
-.articles-scroll-buttons button:hover:not(:disabled) {
+.articles-pager button:hover:not(:disabled) {
   border-color: var(--accent-strong);
 }
 
-.articles-scroll-buttons button:disabled {
+.articles-pager button:disabled {
   opacity: .35;
   cursor: default;
 }
 
-@media (min-width: 768px) {
-  .articles-track {
-    grid-auto-columns: 40%;
-    gap: 2rem;
-  }
+.articles-page {
+  min-width: 3.5em;
+  color: var(--text-muted);
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
 
-  .articles-scroll-buttons {
-    display: flex;
+@media (min-width: 768px) {
+  .articles-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
   }
 }
 

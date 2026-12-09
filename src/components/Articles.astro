@@ -29,7 +29,19 @@ const toProxyUrl = (thumbnail) => {
 
 // ビルド時に Qiita / Zenn / note / はてなブログ から新しい順に取得する（src/lib/articles.js）
 import { getArticles } from '../lib/articles.js';
+import { travelArticleUrls } from '../data/articles.js';
 const articles = await getArticles();
+
+// 種類：src/data/articles.js の travelArticleUrls にある記事は「旅行」、それ以外は「技術」
+const typeOf = (article) => (travelArticleUrls.includes(article.url) ? 'travel' : 'tech');
+const typeCounts = {
+  tech: articles.filter(article => typeOf(article) === 'tech').length,
+  travel: articles.filter(article => typeOf(article) === 'travel').length,
+};
+// 絞り込みボタンは、技術と旅行の両方があるときだけ出す
+const showFilter = typeCounts.tech > 0 && typeCounts.travel > 0;
+// PC は 2 件ずつ、スマホは 1 件ずつ出して、← → で切り替える（勝手には切り替えない）
+const PER_PAGE = 2;
 
 // 新しい記事の題名は、src/i18n/articles.js に翻訳を足すまで日本語のまま出す。足し忘れに気づけるよう、ビルドのログに出す
 const untranslated = articles.filter(article => langOf(article.title)).map(article => article.title);
@@ -38,15 +50,29 @@ if (untranslated.length > 0) {
 }
 ---
 
-<div>
-  {/* 横一列に並べて横にスクロールする（次のカードが少しはみ出して見える）。勝手には動かさない */}
-  <div class="articles-track" data-articles-track>
-    {articles.map(article => {
+<div data-articles>
+  {/* 種類で絞り込むボタン。JavaScript が動かないと押しても何も起きないので、最初は隠しておきスクリプトで出す */}
+  {showFilter && (
+    <div class="articles-filter" role="group" aria-label={t.filterArticles} data-articles-filter hidden>
+      <button type="button" data-articles-type="all" aria-pressed="true">{t.all}<span>{articles.length}</span></button>
+      <button type="button" data-articles-type="tech" aria-pressed="false">{t.articleTech}<span>{typeCounts.tech}</span></button>
+      <button type="button" data-articles-type="travel" aria-pressed="false">{t.articleTravel}<span>{typeCounts.travel}</span></button>
+    </div>
+  )}
+  <div class="articles-grid" data-articles-grid>
+    {articles.map((article, index) => {
       const style = platformConfig[article.platform] || platformConfig.Blog;
       const proxyUrl = toProxyUrl(article.thumbnail);
 
       return (
-        <a href={article.url} target="_blank" rel="noopener noreferrer" class="articles-card group block">
+        <a
+          href={article.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="articles-card group block"
+          data-article-type={typeOf(article)}
+          hidden={index >= PER_PAGE}
+        >
           <div class="aspect-video w-full overflow-hidden border border-[var(--border-color)] group-hover:border-[var(--accent-strong)] transition-colors mb-4 bg-[var(--bg-card)] flex items-center justify-center">
             {proxyUrl && (
               <img
@@ -74,9 +100,10 @@ if (untranslated.length > 0) {
       );
     })}
   </div>
-  {/* 左右のボタン（PC だけ）。カードがはみ出していないときは出さない */}
-  <div class="articles-scroll-buttons" data-articles-buttons hidden>
-    <button type="button" data-articles-prev aria-label={t.previousArticles}>←</button>
+  {/* ページ送り。1 ページに収まるときは出さない */}
+  <div class="articles-pager" data-articles-pager hidden={articles.length <= PER_PAGE}>
+    <button type="button" data-articles-prev aria-label={t.previousArticles} disabled>←</button>
+    <span class="articles-page" data-articles-page aria-live="polite">1 / {Math.ceil(articles.length / PER_PAGE)}</span>
     <button type="button" data-articles-next aria-label={t.nextArticles}>→</button>
   </div>
   <nav class="articles-more" aria-label={t.articleLists}>
@@ -89,36 +116,78 @@ if (untranslated.length > 0) {
 </div>
 
 <script>
-  // 記事の横スクロール：左右のボタンで 1 枚ずつ動かす。端ではその向きのボタンを押せなくする
-  const initArticlesScroll = () => {
-    const track = document.querySelector<HTMLElement>('[data-articles-track]');
-    const buttons = document.querySelector<HTMLElement>('[data-articles-buttons]');
-    const prev = buttons?.querySelector<HTMLButtonElement>('[data-articles-prev]');
-    const next = buttons?.querySelector<HTMLButtonElement>('[data-articles-next]');
-    if (!track || !buttons || !prev || !next) return;
+  // 記事のページ送り：PC は 2 件ずつ、スマホは 1 件ずつ出し、← → で切り替える（スマホはスワイプでも）。
+  // 種類を選ぶと、その種類の記事だけでページを数え直す。勝手には切り替えない
+  const initArticles = () => {
+    const root = document.querySelector<HTMLElement>('[data-articles]');
+    const grid = root?.querySelector<HTMLElement>('[data-articles-grid]');
+    const pager = root?.querySelector<HTMLElement>('[data-articles-pager]');
+    const prev = pager?.querySelector<HTMLButtonElement>('[data-articles-prev]');
+    const next = pager?.querySelector<HTMLButtonElement>('[data-articles-next]');
+    const pageLabel = pager?.querySelector<HTMLElement>('[data-articles-page]');
+    if (!root || !grid || !pager || !prev || !next || !pageLabel) return;
+    const filter = root.querySelector<HTMLElement>('[data-articles-filter]');
+    const cards = [...grid.querySelectorAll<HTMLElement>('.articles-card')];
+    const wide = window.matchMedia('(min-width: 768px)');
+    let type = 'all';
+    let first = 0; // 今のページの先頭が、絞り込んだ一覧の何番目か
 
-    const update = () => {
-      const max = track.scrollWidth - track.clientWidth;
-      buttons.hidden = max <= 1;
-      prev.disabled = track.scrollLeft <= 1;
-      next.disabled = track.scrollLeft >= max - 1;
+    const render = () => {
+      const perPage = wide.matches ? 2 : 1;
+      const shown = cards.filter((card) => type === 'all' || card.dataset.articleType === type);
+      const pages = Math.max(1, Math.ceil(shown.length / perPage));
+      const page = Math.min(Math.floor(first / perPage), pages - 1);
+      first = page * perPage;
+      const visible = new Set(shown.slice(first, first + perPage));
+      cards.forEach((card) => { card.hidden = !visible.has(card); });
+      pager.hidden = pages <= 1;
+      prev.disabled = page === 0;
+      next.disabled = page >= pages - 1;
+      pageLabel.textContent = `${page + 1} / ${pages}`;
+      filter?.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.articlesType === type));
+      });
+      grid.dataset.ready = '';
     };
     const step = (direction: number) => {
-      const card = track.firstElementChild as HTMLElement | null;
-      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      track.scrollBy({ left: direction * ((card?.offsetWidth ?? track.clientWidth) + gap), behavior: reduceMotion ? 'auto' : 'smooth' });
+      const perPage = wide.matches ? 2 : 1;
+      first = Math.max(0, first + direction * perPage);
+      render();
     };
 
     prev.addEventListener('click', () => step(-1));
     next.addEventListener('click', () => step(1));
-    track.addEventListener('scroll', update, { passive: true });
-    const resize = new ResizeObserver(update);
-    resize.observe(track);
-    document.addEventListener('astro:before-swap', () => resize.disconnect(), { once: true });
-    update();
+    if (filter) {
+      filter.hidden = false;
+      filter.addEventListener('click', (event) => {
+        const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-articles-type]') : null;
+        if (!button) return;
+        type = button.dataset.articlesType ?? 'all';
+        first = 0;
+        render();
+      });
+    }
+    // スマホは左右にスワイプしても切り替えられる（縦のスクロールとは向きで見分ける）
+    let startX = 0;
+    let startY = 0;
+    grid.addEventListener('touchstart', (event) => {
+      startX = event.touches[0].clientX;
+      startY = event.touches[0].clientY;
+    }, { passive: true });
+    grid.addEventListener('touchend', (event) => {
+      const dx = event.changedTouches[0].clientX - startX;
+      const dy = event.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        if (dx < 0 && !next.disabled) step(1);
+        if (dx > 0 && !prev.disabled) step(-1);
+      }
+    }, { passive: true });
+    // 画面の幅が変わって 1 件ずつ ⇔ 2 件ずつが切り替わったら、並べ直す
+    wide.addEventListener('change', render);
+    document.addEventListener('astro:before-swap', () => wide.removeEventListener('change', render), { once: true });
+    render();
   };
 
-  initArticlesScroll();
-  document.addEventListener('astro:after-swap', initArticlesScroll);
+  initArticles();
+  document.addEventListener('astro:after-swap', initArticles);
 </script>

@@ -111,7 +111,9 @@ en: 'Took part in “Zli Tech Roundtable 2026” ([[Zli 技術座談会 2026]]) 
 
 ### 記事一覧
 
-記事はビルド時に Qiita（`yonu`）・Zenn（`yonu`）・note（`yonu33`）・はてなブログ（`yonu.hatenablog.jp`）から自動で取得し、新しい順に最大 8 件を横一列に並べます（横にスクロールして見る。PC では左右のボタンでも動かせる。`src/lib/articles.js`）。
+記事はビルド時に Qiita（`yonu`）・Zenn（`yonu`）・note（`yonu33`）・はてなブログ（`yonu.hatenablog.jp`）から自動で取得し、新しい順に最大 8 件を、PC では 2 件ずつ、スマホでは 1 件ずつ出し、← → で切り替えます（スマホはスワイプでも。`src/lib/articles.js`）。
+
+- 旅行の記事は、その URL を `src/data/articles.js` の `travelArticleUrls` に足します。書いていない記事は「技術」になります。技術と旅行の両方があるときは、種類で絞り込むボタンが出ます。
 
 - 記事を書いたら、サイトを再デプロイすると反映されます。コードを変えずに再デプロイするには、空のコミットを push するか、Cloudflare のダッシュボードからデプロイをやり直します。
 
