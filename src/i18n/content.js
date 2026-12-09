@@ -52,10 +52,10 @@ export const content = [
   },
 
   // 連絡先のひとこと（profile.js の contacts の note）
-  { ja: '作ったもののコード', en: 'Code for my projects', ko: '만든 것의 코드' },
-  { ja: '日々のつぶやき', en: 'Everyday posts', ko: '일상 이야기' },
-  { ja: 'お仕事・ご相談はこちら', en: 'For work and inquiries', ko: '업무·문의는 여기로' },
-  { ja: 'DMもどうぞ', en: 'DMs welcome', ko: 'DM도 환영해요' },
+  { ja: '作ったもののコード', en: 'Code for my projects', ko: '만든 것의 코드', zh: '作品的代码' },
+  { ja: '日々のつぶやき', en: 'Everyday posts', ko: '일상 이야기', zh: '日常碎碎念' },
+  { ja: 'お仕事・ご相談はこちら', en: 'For work and inquiries', ko: '업무·문의는 여기로', zh: '工作和咨询请发邮件' },
+  { ja: 'DMもどうぞ', en: 'DMs welcome', ko: 'DM도 환영해요', zh: '欢迎私信' },
 
   // ---------- 作ったもの（projects.js） ----------
   // MoveGUI by Hand

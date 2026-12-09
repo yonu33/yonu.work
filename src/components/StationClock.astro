@@ -1,6 +1,6 @@
 ---
 // ヘッダーの駅の時計。どの国から見ても、会津（日本時間）の今の時刻を出す。
-// 広い画面では「AIZU 12:34 JST」、スマホでは時刻だけ。幅 360px より狭い画面では場所が足りないので出さない
+// 広い画面では「AIZU 12:34 JST」、スマホでは時刻だけ。幅 390px より狭い画面では、サイト名と言語の切り替え（4 言語）の間に場所が足りないので出さない
 const { label } = Astro.props;
 ---
 
@@ -65,7 +65,7 @@ const { label } = Astro.props;
     letter-spacing: .08em;
   }
 
-  @media (max-width: 359px) {
+  @media (max-width: 389px) {
     .station-clock {
       display: none;
     }

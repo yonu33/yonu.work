@@ -25,7 +25,7 @@ Astro と Tailwind CSS で作った 1 ページの静的サイトで、Cloudflar
 | トップのチケット（SNS リンク・発券情報） | `src/components/Hero.astro` |
 | 猫のドット絵（ページに出る猫、サイトのアイコン、OGP 画像の猫） | `src/data/cat.js`（下の「猫のドット絵」） |
 | 見出し・ボタンなどの文言と、サイトの説明文（検索結果や SNS で共有したときに出る文） | `src/i18n/ui.js` |
-| ヘッダーの時計（会津＝日本時間。幅 360px より狭い画面では出さない） | `src/components/StationClock.astro` |
+| ヘッダーの時計（会津＝日本時間。幅 390px より狭い画面では出さない） | `src/components/StationClock.astro` |
 | 404 ページ（無効な切符） | `src/components/NotFoundPage.astro`（文言は `src/i18n/ui.js`） |
 | フッター（切符の半券。最終更新日は最新の Git コミット日が自動で入る） | `src/components/Footer.astro` |
 

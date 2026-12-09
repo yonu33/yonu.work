@@ -360,8 +360,8 @@ export const ui = {
     profileTitle: '关于我',
     projectsTitle: '做过的东西',
     historyTitle: '至今的记录',
-    articlesTitle: '文章与分享',
-    linksTitle: '社交与联系方式',
+    articlesTitle: '文章',
+    linksTitle: '联系方式',
     mutualLinksTitle: '友情链接',
 
     contributionsAlt: 'yonu33的GitHub贡献记录',
