@@ -51,16 +51,25 @@ const ogImageOf = async (url) => {
   }
 };
 
-async function fetchQiita() {
-  const items = JSON.parse(await fetchText(`https://qiita.com/api/v2/users/${ACCOUNTS.qiita}/items?per_page=${LIMIT}`));
+/**
+ * Qiita のフィード（Atom）を読む。API はログインなしだと 1 時間に 60 回までで、
+ * ビルドのサーバーでは使い切られていることがあるため、フィードから取る（xml は引数で渡せる：テスト用）
+ */
+export async function fetchQiita(xml) {
+  xml ??= await fetchText(`https://qiita.com/${ACCOUNTS.qiita}/feed`);
+  const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].slice(0, LIMIT);
   return Promise.all(
-    items.map(async (item) => ({
-      platform: 'Qiita',
-      title: item.title,
-      url: item.url,
-      date: formatDate(item.created_at),
-      thumbnail: await ogImageOf(item.url),
-    })),
+    entries.map(async ([, body]) => {
+      const pick = (tag) => decodeEntities(body.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`))?.[1]);
+      const url = pick('url');
+      return {
+        platform: 'Qiita',
+        title: pick('title'),
+        url,
+        date: formatDate(pick('published')),
+        thumbnail: url ? await ogImageOf(url) : '',
+      };
+    }),
   );
 }
 

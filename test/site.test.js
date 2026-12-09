@@ -20,7 +20,7 @@ import { historyTexts } from '../src/i18n/history.js';
 import { format, splitCaption, splitJapaneseNames, translationEntries, useLanguage } from '../src/i18n/index.js';
 import { languages } from '../src/i18n/languages.js';
 import { ui } from '../src/i18n/ui.js';
-import { fetchHatena } from '../src/lib/articles.js';
+import { fetchHatena, fetchQiita } from '../src/lib/articles.js';
 import { chineseCharacters, getChineseFont } from '../src/lib/chineseFont.js';
 import { getKoreanFont, koreanCharacters } from '../src/lib/koreanFont.js';
 import { unifontBaseCharacters } from '../src/lib/unifontBase.js';
@@ -568,6 +568,28 @@ describe('HTML / RSS 読み取り処理のテスト', () => {
       url: 'https://yonu.hatenablog.jp/entry/2026/03/12/000000',
       date: '2026.03.12',
       thumbnail: 'https://cdn-ak.f.st-hatena.com/images/fotolife/y/yonu/sample.png',
+    });
+  });
+
+  it('articles: Qiita のフィード（Atom）からタイトル・URL・日本時間の日付を取り出せる', async () => {
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+      <feed xml:lang="ja-JP" xmlns="http://www.w3.org/2005/Atom">
+        <title>サンプルの記事 - Qiita</title>
+        <entry>
+          <published>2026-03-11T16:30:00Z</published>
+          <link rel="alternate" type="text/html" href="https://qiita.example/items/sample"/>
+          <url>https://qiita.example/items/sample</url>
+          <title>Atom &amp; フィードの読み方</title>
+        </entry>
+      </feed>`;
+    const items = await fetchQiita(xml);
+    assert.equal(items.length, 1);
+    assert.deepEqual(items[0], {
+      platform: 'Qiita',
+      title: 'Atom & フィードの読み方',
+      url: 'https://qiita.example/items/sample',
+      date: '2026.03.12',
+      thumbnail: '',
     });
   });
 });
