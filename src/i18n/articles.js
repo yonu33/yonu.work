@@ -21,4 +21,9 @@ export const articleTitles = [
     en: 'An Extreme Budget Traveler Wanders Korea for 12 Days (Part 1: Seoul and Busan)',
     ko: '한계 여행러, 한국을 12일간 헤매다(전편: 서울·부산 편)',
   },
+  {
+    ja: '「ミドルウェア」って結局何?意味はひとつ!じゃない!!',
+    en: 'What Is “Middleware,” Anyway? The Meaning Is One! …Not!!',
+    ko: '‘미들웨어’란 결국 뭘까? 의미는 하나!가 아니야!!',
+  },
 ];
