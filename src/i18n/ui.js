@@ -360,7 +360,7 @@ export const ui = {
     profileTitle: '关于我',
     projectsTitle: '做过的东西',
     historyTitle: '至今的记录',
-    articlesTitle: '文章',
+    articlesTitle: '写过的东西',
     linksTitle: '联系方式',
     mutualLinksTitle: '友情链接',
 
