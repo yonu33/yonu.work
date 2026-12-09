@@ -1459,6 +1459,49 @@ html[lang="ko"] [lang="ja"] {
   border-color: var(--accent-strong);
 }
 
+/* 連絡先：サービスのアイコンと、ひとこと。
+   幅が足りないときは右の値（メールアドレスとコピーなど）を次の行の右に回して、ひとことが細切れにならないようにする */
+.contact-card {
+  flex-wrap: wrap;
+}
+
+.contact-card > :first-child {
+  flex: 1 1 11rem;
+}
+
+.contact-card > :last-child {
+  margin-left: auto;
+}
+
+.contact-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-page);
+  color: var(--accent-strong);
+  transition: border-color 150ms ease;
+}
+
+.contact-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.contact-card:hover .contact-icon {
+  border-color: var(--accent-strong);
+}
+
+.contact-note {
+  margin-top: .15rem;
+  color: var(--text-muted);
+  font-size: .78rem;
+  line-height: 1.4;
+}
+
 .contact-copy-badge {
   padding: .1rem .5rem;
   border: 1px solid var(--border-color);

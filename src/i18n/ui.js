@@ -30,8 +30,8 @@ export const ui = {
     profileTitle: '自分について',
     projectsTitle: '作ったもの',
     historyTitle: 'これまでの記録',
-    articlesTitle: '記事・発信',
-    linksTitle: 'つながり・連絡先',
+    articlesTitle: '記事',
+    linksTitle: '連絡先',
     mutualLinksTitle: '相互リンク',
 
     // 自分について
@@ -145,8 +145,8 @@ export const ui = {
     profileTitle: 'About Me',
     projectsTitle: "Things I've Built",
     historyTitle: 'My Journey',
-    articlesTitle: 'Writing',
-    linksTitle: 'Get in Touch',
+    articlesTitle: 'Articles',
+    linksTitle: 'Contact',
     mutualLinksTitle: 'Mutual Links',
 
     contributionsAlt: "yonu33's GitHub contributions",
@@ -252,8 +252,8 @@ export const ui = {
     profileTitle: '자기소개',
     projectsTitle: '만든 것',
     historyTitle: '지금까지의 기록',
-    articlesTitle: '작성한 글',
-    linksTitle: 'SNS·연락처',
+    articlesTitle: '글',
+    linksTitle: '연락처',
     mutualLinksTitle: '상호 링크',
 
     contributionsAlt: 'yonu33의 GitHub 기여 기록',

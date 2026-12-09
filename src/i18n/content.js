@@ -46,6 +46,12 @@ export const content = [
     ko: '기본정보기술자(일본), 위험물취급자 을종 제4류(일본), 한국어(여행에 충분한 정도)',
   },
 
+  // 連絡先のひとこと（profile.js の contacts の note）
+  { ja: '作ったもののコード', en: 'Code for my projects', ko: '만든 것의 코드' },
+  { ja: '日々のつぶやき', en: 'Everyday posts', ko: '일상 이야기' },
+  { ja: 'お仕事・ご相談はこちら', en: 'For work and inquiries', ko: '업무·문의는 여기로' },
+  { ja: 'DMもどうぞ', en: 'DMs welcome', ko: 'DM도 환영해요' },
+
   // ---------- 作ったもの（projects.js） ----------
   // MoveGUI by Hand
   {

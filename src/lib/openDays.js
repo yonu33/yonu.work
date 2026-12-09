@@ -2,7 +2,7 @@
  * サイトの開設日と、開設から数えた日数（トップの切符の「ISSUE DATE」と「DAY-○○」）。
  * 開設日を DAY-1 とし、日本時間の 0 時に 1 増える。
  */
-export const OPENED_ON = '2025-11-01';
+export const OPENED_ON = '2025-10-31';
 
 const DAY = 24 * 60 * 60 * 1000;
 const JAPAN = 9 * 60 * 60 * 1000; // 日本は夏時間がないので、いつも UTC+9

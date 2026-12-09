@@ -137,6 +137,7 @@ describe('翻訳（src/i18n）のチェック', () => {
     profile.bio,
     ...profile.personal.flatMap((item) => [item.label, item.value]),
     ...profile.tech.map((item) => item.details),
+    ...profile.contacts.map((item) => item.note),
     ...projects.flatMap((p) => [p.title, p.summary, p.description, p.imageAlt, ...Object.values(p.stack)]),
     ...Object.values(historyTypes),
   ].filter((text) => text && hasJapanese(text));
@@ -421,12 +422,12 @@ describe('翻訳（src/i18n）のチェック', () => {
 
 describe('開設からの日数のチェック', () => {
   it('openDay: 開設日が DAY-1 で、日本時間の 0 時に 1 増える', () => {
-    assert.equal(OPENED_ON, '2025-11-01');
-    assert.equal(openDay(Date.parse('2025-11-01T00:00:00+09:00')), 1);
-    assert.equal(openDay(Date.parse('2025-11-01T23:59:59+09:00')), 1);
-    assert.equal(openDay(Date.parse('2025-11-02T00:00:00+09:00')), 2);
-    assert.equal(openDay(Date.parse('2026-11-01T12:00:00+09:00')), 366);
-    assert.equal(openDay(Date.parse('2026-12-01T00:00:00+09:00')), 396);
+    assert.equal(OPENED_ON, '2025-10-31');
+    assert.equal(openDay(Date.parse('2025-10-31T00:00:00+09:00')), 1);
+    assert.equal(openDay(Date.parse('2025-10-31T23:59:59+09:00')), 1);
+    assert.equal(openDay(Date.parse('2025-11-01T00:00:00+09:00')), 2);
+    assert.equal(openDay(Date.parse('2026-10-31T12:00:00+09:00')), 366);
+    assert.equal(openDay(Date.parse('2026-12-01T00:00:00+09:00')), 397);
   });
 });
 
