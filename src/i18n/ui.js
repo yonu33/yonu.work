@@ -101,9 +101,7 @@ export const ui = {
     moreArticles: '過去の記事・一覧：',
     previousArticles: '前の記事へ',
     nextArticles: '次の記事へ',
-    filterArticles: '記事の種類で絞り込む',
-    articleTech: '技術',
-    articleTravel: '旅行',
+    filterArticles: '記事をサイトで絞り込む',
 
     // つながり・連絡先、相互リンク
     copy: 'コピー',
@@ -213,9 +211,7 @@ export const ui = {
     moreArticles: 'More articles:',
     previousArticles: 'Previous articles',
     nextArticles: 'Next articles',
-    filterArticles: 'Filter articles by type',
-    articleTech: 'Tech',
-    articleTravel: 'Travel',
+    filterArticles: 'Filter articles by site',
 
     copy: 'Copy',
     copied: 'Copied',
@@ -322,9 +318,7 @@ export const ui = {
     moreArticles: '지난 글 목록:',
     previousArticles: '이전 글로',
     nextArticles: '다음 글로',
-    filterArticles: '글 종류로 보기',
-    articleTech: '기술',
-    articleTravel: '여행',
+    filterArticles: '사이트별로 글 보기',
 
     copy: '복사',
     copied: '복사했습니다',

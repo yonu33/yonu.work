@@ -29,17 +29,13 @@ const toProxyUrl = (thumbnail) => {
 
 // ビルド時に Qiita / Zenn / note / はてなブログ から新しい順に取得する（src/lib/articles.js）
 import { getArticles } from '../lib/articles.js';
-import { travelArticleUrls } from '../data/articles.js';
 const articles = await getArticles();
 
-// 種類：src/data/articles.js の travelArticleUrls にある記事は「旅行」、それ以外は「技術」
-const typeOf = (article) => (travelArticleUrls.includes(article.url) ? 'travel' : 'tech');
-const typeCounts = {
-  tech: articles.filter(article => typeOf(article) === 'tech').length,
-  travel: articles.filter(article => typeOf(article) === 'travel').length,
-};
-// 絞り込みボタンは、技術と旅行の両方があるときだけ出す
-const showFilter = typeCounts.tech > 0 && typeCounts.travel > 0;
+// サイトで絞り込むボタン：記事があるサイトだけを、右の一覧と同じ順に出す。記事のサイトが 1 つだけのときは出さない
+const sites = ['Qiita', 'Zenn', 'note', 'はてなブログ']
+  .map(platform => ({ platform, count: articles.filter(article => article.platform === platform).length }))
+  .filter(site => site.count > 0);
+const showFilter = sites.length > 1;
 // PC は 2 件ずつ、スマホは 1 件ずつ出して、← → で切り替える（勝手には切り替えない）
 const PER_PAGE = 2;
 
@@ -51,14 +47,15 @@ if (untranslated.length > 0) {
 ---
 
 <div data-articles>
-  {/* 上の 1 行：左に種類の絞り込み、右に各サービスの記事一覧（スマホでは絞り込みの下に回る） */}
+  {/* 上の 1 行：左にサイトの絞り込み、右に各サービスの記事一覧（スマホでは絞り込みの下に回る） */}
   <div class="articles-toolbar">
-    {/* 種類で絞り込むボタン。JavaScript が動かないと押しても何も起きないので、最初は隠しておきスクリプトで出す */}
+    {/* サイトで絞り込むボタン。JavaScript が動かないと押しても何も起きないので、最初は隠しておきスクリプトで出す */}
     {showFilter && (
       <div class="articles-filter" role="group" aria-label={t.filterArticles} data-articles-filter hidden>
-        <button type="button" data-articles-type="all" aria-pressed="true">{t.all}<span>{articles.length}</span></button>
-        <button type="button" data-articles-type="tech" aria-pressed="false">{t.articleTech}<span>{typeCounts.tech}</span></button>
-        <button type="button" data-articles-type="travel" aria-pressed="false">{t.articleTravel}<span>{typeCounts.travel}</span></button>
+        <button type="button" data-articles-site="all" aria-pressed="true">{t.all}<span>{articles.length}</span></button>
+        {sites.map(site => (
+          <button type="button" data-articles-site={site.platform} aria-pressed="false">{platformName(site.platform)}<span>{site.count}</span></button>
+        ))}
       </div>
     )}
     <nav class="articles-more" aria-label={t.articleLists}>
@@ -80,7 +77,7 @@ if (untranslated.length > 0) {
           target="_blank"
           rel="noopener noreferrer"
           class="articles-card group block"
-          data-article-type={typeOf(article)}
+          data-article-site={article.platform}
           hidden={index >= PER_PAGE}
         >
           <div class="aspect-video w-full overflow-hidden border border-[var(--border-color)] group-hover:border-[var(--accent-strong)] transition-colors mb-4 bg-[var(--bg-card)] flex items-center justify-center">
@@ -120,7 +117,7 @@ if (untranslated.length > 0) {
 
 <script>
   // 記事のページ送り：PC は 2 件ずつ、スマホは 1 件ずつ出し、← → で切り替える（スマホはスワイプでも）。
-  // 種類を選ぶと、その種類の記事だけでページを数え直す。勝手には切り替えない
+  // サイトを選ぶと、そのサイトの記事だけでページを数え直す。勝手には切り替えない
   const initArticles = () => {
     const root = document.querySelector<HTMLElement>('[data-articles]');
     const grid = root?.querySelector<HTMLElement>('[data-articles-grid]');
@@ -132,12 +129,12 @@ if (untranslated.length > 0) {
     const filter = root.querySelector<HTMLElement>('[data-articles-filter]');
     const cards = [...grid.querySelectorAll<HTMLElement>('.articles-card')];
     const wide = window.matchMedia('(min-width: 768px)');
-    let type = 'all';
+    let site = 'all';
     let first = 0; // 今のページの先頭が、絞り込んだ一覧の何番目か
 
     const render = () => {
       const perPage = wide.matches ? 2 : 1;
-      const shown = cards.filter((card) => type === 'all' || card.dataset.articleType === type);
+      const shown = cards.filter((card) => site === 'all' || card.dataset.articleSite === site);
       const pages = Math.max(1, Math.ceil(shown.length / perPage));
       const page = Math.min(Math.floor(first / perPage), pages - 1);
       first = page * perPage;
@@ -148,7 +145,7 @@ if (untranslated.length > 0) {
       next.disabled = page >= pages - 1;
       pageLabel.textContent = `${page + 1} / ${pages}`;
       filter?.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
-        button.setAttribute('aria-pressed', String(button.dataset.articlesType === type));
+        button.setAttribute('aria-pressed', String(button.dataset.articlesSite === site));
       });
       grid.dataset.ready = '';
     };
@@ -163,9 +160,9 @@ if (untranslated.length > 0) {
     if (filter) {
       filter.hidden = false;
       filter.addEventListener('click', (event) => {
-        const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-articles-type]') : null;
+        const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-articles-site]') : null;
         if (!button) return;
-        type = button.dataset.articlesType ?? 'all';
+        site = button.dataset.articlesSite ?? 'all';
         first = 0;
         render();
       });

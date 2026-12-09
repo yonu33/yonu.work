@@ -1,9 +1,3 @@
-// 記事の欄で「旅行」に分ける記事の URL。ここに書いていない記事は、すべて「技術」になる。
-// 旅行の記事を書いたら、その URL をここに足す（どのサービスの記事でもよい）。
-export const travelArticleUrls = [
-  "https://yonu.hatenablog.jp/entry/korea-trip-2026-part1",
-];
-
 // 記事一覧は src/lib/articles.js がビルド時に Qiita / Zenn / note / はてなブログ から自動で取得する。
 // ここは取得に失敗したときだけ使う予備リスト（新しい記事を書いても通常は更新不要）。
 export const fallbackArticles = [
