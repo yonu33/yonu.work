@@ -30,7 +30,7 @@ export const ui = {
     profileTitle: '自分について',
     projectsTitle: '作ったもの',
     historyTitle: 'これまでの記録',
-    articlesTitle: '記事',
+    articlesTitle: '書いたもの',
     linksTitle: '連絡先',
     mutualLinksTitle: '相互リンク',
 
@@ -145,7 +145,7 @@ export const ui = {
     profileTitle: 'About Me',
     projectsTitle: "Things I've Built",
     historyTitle: 'My Journey',
-    articlesTitle: 'Articles',
+    articlesTitle: "Things I've Written",
     linksTitle: 'Contact',
     mutualLinksTitle: 'Mutual Links',
 
@@ -252,7 +252,7 @@ export const ui = {
     profileTitle: '자기소개',
     projectsTitle: '만든 것',
     historyTitle: '지금까지의 기록',
-    articlesTitle: '글',
+    articlesTitle: '쓴 글',
     linksTitle: '연락처',
     mutualLinksTitle: '상호 링크',
 

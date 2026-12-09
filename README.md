@@ -19,7 +19,7 @@ Astro と Tailwind CSS で作った 1 ページの静的サイトで、Cloudflar
 | GitHub のコントリビューション（草） | ビルド時に GitHub から自動で取得して SVG で描画（`src/lib/githubContributions.js`）。取得に失敗したら外部画像（`ghchart.rshah.org`） |
 | GitHub の使用言語 | ビルド時に公開リポジトリから自動で集計（`src/lib/githubLanguages.js`）。CSS・HTML などは除く。取得に失敗したら `src/data/githubLanguages.js` の予備の値 |
 | 作ったものの詳細のスター数・最新コミット | ビルド時に各リポジトリから自動で取得（`src/lib/githubRepos.js`）。取得に失敗したら出さない |
-| 記事 | 自動で取得（下の「記事一覧」） |
+| 書いたもの（記事） | 自動で取得（下の「記事一覧」） |
 | 相互リンク | `src/data/mutualLinks.js`。サイト名・紹介文・アイコンはビルド時に各サイトから自動で取得し、取れなければ `siteName` / `description` を使う（`keepSiteName: true` のサイトは、サイト名はいつも `siteName`。`src/lib/mutualLinks.js`）。アイコンは相手の画像への直リンクで、他の人の画像のコピーはリポジトリに置かない |
 | このサイトへのリンク（相互リンクしてくれる人向けの情報） | `src/components/MutualLinks.astro` |
 | トップのチケット（SNS リンク・発券情報） | `src/components/Hero.astro` |
