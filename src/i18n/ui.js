@@ -1,7 +1,7 @@
 /**
  * 見出し・ボタン・読み上げ用の説明など、ページの部品の文言（プロフィールや作品の文章は content.js）。
  *
- * - 3つの言語で同じ項目をそろえる（足りない項目があると npm test が失敗する）。
+ * - すべての言語で同じ項目をそろえる（足りない項目があると npm test が失敗する）。
  * - {n} や {title} は、表示するときに数や作品名に置き換わる。
  * - japaneseOnly は、記事の見出しに添える（題名は翻訳しても、記事の中身は日本語なので）。日本語版では空にする。
  */
@@ -336,5 +336,113 @@ export const ui = {
     notFoundMessage: '이 승차권은 유효하지 않습니다. 찾으시는 페이지가 없습니다.',
     notFoundReason: '페이지가 이동되었거나 삭제되었을 수 있습니다.',
     backToHome: '첫 페이지로 돌아가기 →',
+  },
+
+  // 中国語（簡体字）。日本語と同じく、漢字と英数字の間にスペースは入れない
+  zh: {
+    siteDescription: '动手做东西，召集伙伴，偶尔去旅行。这里是热爱旅行的学生工程师yonu的作品集网站。',
+    personDescription: '热爱旅行的学生工程师',
+    ogImageAlt: '车票样式的边框中，有像素风格的猫、“yonu”、日语标语和“yonu.work”',
+    japaneseOnly: '（日语）',
+
+    clock: '会津的当前时间（日本时间）',
+    language: '语言',
+    toggleTheme: '切换主题',
+    contents: '目录',
+    pageSections: '页面内链接',
+    backToTop: '回到顶部',
+
+    caption: '热爱旅行的|学生工程师',
+    catLabel: '{name}的头像（按下会改变表情）',
+    stamp: '已剪票',
+    socialLinks: '社交链接',
+
+    profileTitle: '关于我',
+    projectsTitle: '做过的东西',
+    historyTitle: '至今的记录',
+    articlesTitle: '文章与分享',
+    linksTitle: '社交与联系方式',
+    mutualLinksTitle: '友情链接',
+
+    contributionsAlt: 'yonu33的GitHub贡献记录',
+    languagesLabel: '公开仓库使用的语言（代码量占比）',
+
+    mainTech: '主要技术',
+    viewDetails: '查看详情 +',
+    close: '关闭',
+    imageAlt: '{title}的画面',
+    latestCommit: '最新提交',
+    openSite: '打开网站 →',
+    readArticle: '解说文章（日语）→',
+    projectNav: '上一个和下一个作品',
+
+    filterByType: '按记录类型筛选',
+    all: '全部',
+    showAllHistory: '显示全部记录（共{n}条）',
+    collapseHistory: '收起记录',
+    showAllProjects: '显示全部作品（共{n}个）',
+    collapseProjects: '收起作品',
+    travelMapLink: '查看足迹地图 →',
+
+    travelTitle: '足迹地图',
+    travelOgImageAlt: '车票样式的边框中，有按颜色标出在日本和韩国到访地区的像素地图、“TRAVEL LOG”、日语标题和“yonu.work”',
+    travelDescription: '整理了在日本和韩国去过的地方与旅行路线的足迹地图。',
+    travelBackToHome: '← 回到首页',
+    travelViewAll: '日韩',
+    travelViewJp: '日本',
+    travelViewKr: '韩国',
+    travelViewLabel: '切换地图范围',
+    travelRoutesLabel: '按旅行路线筛选',
+    travelAllFootprints: '全部足迹',
+    travelLevel5: '居住',
+    travelLevel4: '住宿',
+    travelLevel3: '到访',
+    travelLevel2: '下车',
+    travelLevel1: '途经',
+    travelLevel0: '未到',
+    travelLevel5Desc: '居住（5分）',
+    travelLevel4Desc: '住宿（4分）',
+    travelLevel3Desc: '到访（3分）',
+    travelLevel2Desc: '下车（2分）',
+    travelLevel1Desc: '途经（1分）',
+    travelLevel0Desc: '尚未到访',
+    travelStatScore: '经县值（日本）',
+    travelStatScoreUnit: '分',
+    travelStatJapan: '日本',
+    travelStatKorea: '韩国',
+    travelStatTrips: '旅行记录',
+    travelSource: '出处：',
+    travelSelectHint: '点击地图上的地区，即可查看到访等级、去过的城市和旅行记录。',
+    travelTripsTitle: '旅行记录',
+    travelTransfers: '查看换乘站',
+    travelShowOnMap: '在地图上查看',
+    travelShowingOnMap: '显示中',
+    travelPlay: '播放',
+    travelStop: '停止',
+    travelMapAria: '日本和韩国的足迹地图',
+
+    hatenaBlog: 'Hatena博客',
+    articleLists: '各平台的文章列表',
+    moreArticles: '更多文章：',
+    previousArticles: '上一页',
+    nextArticles: '下一页',
+    filterArticles: '按网站筛选文章',
+
+    copy: '复制',
+    copied: '已复制',
+    copyFailed: '复制失败',
+    copyFailedShort: '失败',
+    copyItem: '复制{label}',
+    linkKitTitle: '本站链接信息',
+    linkKitText: '欢迎交换友情链接。下面的信息可以随意使用，图标也可以直接引用。',
+    linkKitName: '网站名称',
+    linkKitDescription: '简介',
+    linkKitIcon: '图标（{format}）',
+
+    visitors: '访问人数（同一浏览器每天只计一次）',
+
+    notFoundMessage: '这张车票无效。找不到您要访问的页面。',
+    notFoundReason: '页面可能已被移动或删除。',
+    backToHome: '回到首页 →',
   },
 };

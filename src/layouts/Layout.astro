@@ -10,6 +10,7 @@ import ThemeIcon from '../components/ThemeIcon.astro';
 import { profile } from '../data/profile.js';
 import { useLanguage } from '../i18n/index.js';
 import { fallbackLanguage, languageOf, languages } from '../i18n/languages.js';
+import { chineseFontUnicodeRange, getChineseFont } from '../lib/chineseFont.js';
 import { getKoreanFont } from '../lib/koreanFont.js';
 // image・imageAlt … リンクを貼ったときの画像を、ページごとに変えるとき（足跡マップは /og-travel.png）
 const { title, description, lang = 'ja', pagePath = '', image = '/og.png', imageAlt } = Astro.props;
@@ -71,6 +72,11 @@ const canonicalUrl = absoluteUrl(hasAlternates ? pathFor(language.path) : Astro.
 const koreanFontCss = lang === 'ko'
   ? `@font-face{font-family:"Galmuri14";src:url("/fonts/${(await getKoreanFont()).fileName}") format("woff2");font-display:swap;size-adjust:93.75%;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7AF}`
   : '';
+// 中国語版だけで使う漢字のドット文字（GNU Unifont）。DotGothic16 と同じ 1 文字 16 ドットなので、大きさはそのまま。
+// 漢字と中国語の記号だけを受け持ち、英数字とかなは DotGothic16 のまま（src/lib/chineseFont.js）
+const chineseFontCss = lang === 'zh'
+  ? `@font-face{font-family:"UnifontZh";src:url("/fonts/${(await getChineseFont()).fileName}") format("woff2");font-display:swap;unicode-range:${chineseFontUnicodeRange}}`
+  : '';
 
 // 検索エンジン向けの構造化データ（JSON-LD）。ページには表示されない。日本語版のトップページにだけ入れる
 // WebSite：検索結果に出すサイト名、Person：このサイトの持ち主と、同じ人のほかのアカウント
@@ -83,7 +89,7 @@ const jsonLd = {
       '@id': `${siteUrl}#website`,
       name: siteName,
       url: siteUrl,
-      inLanguage: languages.map(({ code }) => code),
+      inLanguage: languages.map(({ tag }) => tag),
       description: siteDescription,
       author: { '@id': `${siteUrl}#person` },
     },
@@ -104,7 +110,7 @@ const jsonLd = {
 const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
 ---
 
-<html lang={language.code} transition:animate={pageTransition}>
+<html lang={language.tag} transition:animate={pageTransition}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -120,7 +126,7 @@ const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
     <meta name="description" content={siteDescription} />
     {is404 ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
     {/* 同じページの別言語版を検索エンジンに伝える。x-default は、どの言語にも当てはまらない人に勧めるページ */}
-    {hasAlternates && languages.map(({ code, path }) => <link rel="alternate" hreflang={code} href={absoluteUrl(pathFor(path))} />)}
+    {hasAlternates && languages.map(({ tag, path }) => <link rel="alternate" hreflang={tag} href={absoluteUrl(pathFor(path))} />)}
     {hasAlternates && <link rel="alternate" hreflang="x-default" href={absoluteUrl(pathFor(languageOf(fallbackLanguage).path))} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteName} />
@@ -147,7 +153,9 @@ const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
     <meta name="twitter:image:alt" content={ogImageAlt} />
     {isHome && lang === 'ja' && <script type="application/ld+json" set:html={jsonLdText} />}
     {/* data-preload-font … 言語を切り替えるとき、ページを差し替える前に読み込むフォントの名前（src/lib/languageSwitch.js） */}
-    {koreanFontCss && <style is:inline data-preload-font="Galmuri14" set:html={koreanFontCss}></style>}
+    {/* data-preload-sample … そのフォントで表示する字の例（読み込みを始めるのに使う） */}
+    {koreanFontCss && <style is:inline data-preload-font="Galmuri14" data-preload-sample="가" set:html={koreanFontCss}></style>}
+    {chineseFontCss && <style is:inline data-preload-font="UnifontZh" data-preload-sample="中" set:html={chineseFontCss}></style>}
     <ClientRouter />
 
     <script is:inline>

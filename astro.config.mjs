@@ -1,12 +1,13 @@
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import tailwind from '@astrojs/tailwind';
 import { languages } from './src/i18n/languages.js';
+import { isChineseFontPoint } from './src/lib/chineseFontRange.js';
 import { buildSiteFont, charactersIn, fullSiteFont, siteFontHead } from './src/lib/siteFont.js';
 
-// 英語版と韓国語版の 404 ページを、Cloudflare Pages が使える場所に移す（en/404/index.html → en/404.html）。
+// 英語版・韓国語版・中国語版の 404 ページを、Cloudflare Pages が使える場所に移す（en/404/index.html → en/404.html）。
 // Astro が 404.html として書き出すのは直下の 404 だけ。Cloudflare Pages は、開いた URL に一番近い 404.html を出す
 const nestedNotFoundPages = {
   name: 'nested-not-found-pages',
@@ -35,8 +36,13 @@ const siteFont = {
       const files = (await readdir(root, { recursive: true })).map((file) => join(root, file));
       const pages = files.filter((file) => file.endsWith('.html'));
       const points = new Set();
+      // 中国語版のページの漢字と中国語の記号は Unifont が受け持つので、DotGothic16 には入れない（src/lib/chineseFont.js）
+      const chineseRoot = join(root, 'zh') + sep;
       for (const file of files.filter((file) => /\.(html|js|css)$/.test(file))) {
-        for (const point of charactersIn(await readFile(file, 'utf8'))) points.add(point);
+        const chinese = file.startsWith(chineseRoot);
+        for (const point of charactersIn(await readFile(file, 'utf8'))) {
+          if (!(chinese && isChineseFontPoint(point))) points.add(point);
+        }
       }
       let faces;
       try {

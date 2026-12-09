@@ -21,7 +21,9 @@ import { format, splitCaption, splitJapaneseNames, translationEntries, useLangua
 import { languages } from '../src/i18n/languages.js';
 import { ui } from '../src/i18n/ui.js';
 import { fetchHatena } from '../src/lib/articles.js';
+import { chineseCharacters, getChineseFont } from '../src/lib/chineseFont.js';
 import { getKoreanFont, koreanCharacters } from '../src/lib/koreanFont.js';
+import { unifontBaseCharacters } from '../src/lib/unifontBase.js';
 import { buildSiteFont, charactersIn, siteFontHead, unicodeRange } from '../src/lib/siteFont.js';
 import { descriptionOf, iconUrlOf, mergeSiteInfo, siteNameOf } from '../src/lib/mutualLinks.js';
 import { decodePng, encodePng, toPaths, toScanlines, toSvg } from '../src/lib/pixelArt.js';
@@ -415,6 +417,17 @@ describe('翻訳（src/i18n）のチェック', () => {
     const { data, fileName } = await getKoreanFont();
     assert.ok(koreanCharacters().length > 100);
     assert.match(fileName, /^galmuri14-ko\.[0-9a-f]{10}\.woff2$/);
+    assert.equal(Buffer.from(data).subarray(0, 4).toString('latin1'), 'wOF2');
+    assert.ok(data.length < 60 * 1024, `フォントが大きすぎます（${Math.round(data.length / 1024)}KB）。文字を絞れていない可能性があります`);
+  });
+
+  it('中国語フォント: 中国語の文言の字がすべて Unifont に入っていて、必要な文字だけに絞られている', async () => {
+    const base = new Set(unifontBaseCharacters());
+    const missing = [...chineseCharacters()].filter((char) => !base.has(char));
+    assert.deepEqual(missing, [], `Unifont に入っていない字があります: ${missing.join('')}（src/lib/unifontBase.js の EXTRA に足して、scripts/unifont-zh.mjs で作り直す）`);
+    const { data, fileName } = await getChineseFont();
+    assert.ok(chineseCharacters().length > 100);
+    assert.match(fileName, /^unifont-zh\.[0-9a-f]{10}\.woff2$/);
     assert.equal(Buffer.from(data).subarray(0, 4).toString('latin1'), 'wOF2');
     assert.ok(data.length < 60 * 1024, `フォントが大きすぎます（${Math.round(data.length / 1024)}KB）。文字を絞れていない可能性があります`);
   });

@@ -10,20 +10,24 @@ export const articleTitles = [
     ja: '大学メールアドレスによるメール認証システムを作ってDiscordの大学コミュニティに導入した話',
     en: 'How I Built an Email Verification System Using University Addresses and Introduced It to a University Discord Community',
     ko: '대학 이메일 주소로 인증하는 시스템을 만들어 Discord 대학 커뮤니티에 도입한 이야기',
+    zh: '制作基于大学邮箱地址的邮件验证系统，并引入大学Discord社群的经历',
   },
   {
     ja: 'Visual Studio CodeでRemote SSHのすすめ～自宅でも大学の課題をする方法～【会津大生向け】',
     en: 'Why I Recommend Remote SSH in Visual Studio Code: How to Do University Assignments at Home (for University of Aizu Students)',
     ko: 'Visual Studio Code에서 Remote SSH를 추천하는 이유: 집에서도 대학 과제를 하는 방법(아이즈대학 학생용)',
+    zh: '推荐在Visual Studio Code中使用Remote SSH：在家也能完成大学作业的方法（面向会津大学学生）',
   },
   {
     ja: '限界旅行er、韓国を12日間さまよう【前編：ソウル・釜山編】',
     en: 'An Extreme Budget Traveler Wanders Korea for 12 Days (Part 1: Seoul and Busan)',
     ko: '한계 여행러, 한국을 12일간 헤매다(전편: 서울·부산 편)',
+    zh: '极限旅行者，在韩国漫游12天（前篇：首尔、釜山篇）',
   },
   {
     ja: '「ミドルウェア」って結局何?意味はひとつ!じゃない!!',
     en: 'What Is “Middleware,” Anyway? The Meaning Is One! …Not!!',
     ko: '‘미들웨어’란 결국 뭘까? 의미는 하나!가 아니야!!',
+    zh: '“中间件”到底是什么？意思只有一个！……才怪！！',
   },
 ];

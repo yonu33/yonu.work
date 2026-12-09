@@ -22,7 +22,7 @@ let stopFlip = () => {};
 const FONT_WAIT = 500; // フォントを待つ時間の上限（ミリ秒）
 
 /**
- * 新しいページだけで使うフォント（韓国語の Galmuri14）を、ページを差し替える前に読み込む。
+ * 新しいページだけで使うフォント（韓国語の Galmuri14、中国語の Unifont）を、ページを差し替える前に読み込む。
  * 差し替えた後に読み込まれると、文字の幅が変わって、行の折り返しや地図の位置がずれるため。
  * 中身が同じ <style> は、Astro がページを差し替えるときにそのまま残すので、読み込んだフォントもすぐに使える。
  */
@@ -33,7 +33,7 @@ const loadFonts = async (newDocument) => {
     .filter((style) => !current.includes(style.textContent))
     .map((style) => {
       document.head.append(document.importNode(style, true));
-      return document.fonts.load(`16px "${style.dataset.preloadFont}"`, '가');
+      return document.fonts.load(`16px "${style.dataset.preloadFont}"`, style.dataset.preloadSample ?? '가');
     });
   if (loading.length === 0) return;
   await Promise.race([Promise.allSettled(loading), new Promise((done) => setTimeout(done, FONT_WAIT))]);
