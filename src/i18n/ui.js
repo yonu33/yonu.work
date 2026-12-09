@@ -53,6 +53,8 @@ export const ui = {
     all: 'すべて',
     showAllHistory: '過去の履歴をすべて表示 (全{n}件)',
     collapseHistory: '履歴を折りたたむ',
+    showAllProjects: '作ったものをすべて表示 (全{n}件)',
+    collapseProjects: '作ったものを折りたたむ',
     travelMapLink: '足跡マップを見る →',
 
     // 足跡マップ（/travel/）
@@ -160,6 +162,8 @@ export const ui = {
     all: 'All',
     showAllHistory: 'Show all {n} entries',
     collapseHistory: 'Show less',
+    showAllProjects: 'Show all {n} projects',
+    collapseProjects: 'Show less',
     travelMapLink: 'Open travel map →',
 
     travelTitle: 'Travel Map',
@@ -262,6 +266,8 @@ export const ui = {
     all: '전체',
     showAllHistory: '지난 기록 모두 보기 (총 {n}건)',
     collapseHistory: '기록 접기',
+    showAllProjects: '만든 것 모두 보기 (총 {n}건)',
+    collapseProjects: '만든 것 접기',
     travelMapLink: '발자취 지도 보기 →',
 
     travelTitle: '발자취 지도',

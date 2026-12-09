@@ -13,6 +13,7 @@
   .project-toggle,
   #history-filter,
   #history-toggle,
+  #projects-toggle,
   .articles-more,
   .contact-copy-badge,
   #mutual-links,
@@ -27,6 +28,10 @@
 
   #history .marsu-row[hidden] {
     display: grid !important;
+  }
+
+  #projects [data-project-card][hidden] {
+    display: flex !important;
   }
 
   body,

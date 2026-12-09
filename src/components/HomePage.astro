@@ -48,6 +48,8 @@ const projectCards = projects.map((project, index) => ({
   image: projectImages[index] || '',
   stats: projectRepoStats[index],
 })).reverse();
+// 最初に表示するのは新しい VISIBLE_PROJECTS 件だけ（残りは「すべて表示」で開く）
+const VISIBLE_PROJECTS = 6;
 
 // 草の濃さごとのクラス名（動的な文字列結合にすると Tailwind が未使用とみなして消してしまうため、完全な文字列で並べる）
 const contribLevelClasses = [
@@ -183,11 +185,13 @@ const sectionTitles = {
         </div>
       </div>
       <div class="grid items-stretch gap-4 md:grid-cols-2">
-        {projectCards.map(({ project, log, image, stats }) => (
+        {projectCards.map(({ project, log, image, stats }, index) => (
           <div
             id={project.id}
             class="journey-card retro-panel p-0 flex flex-col scroll-mt-24"
             data-project-card
+            data-project-extra={index >= VISIBLE_PROJECTS ? '' : undefined}
+            hidden={index >= VISIBLE_PROJECTS}
             tabindex="0"
             role="button"
             aria-expanded="false"
@@ -221,6 +225,20 @@ const sectionTitles = {
           </div>
         ))}
       </div>
+      {projectCards.length > VISIBLE_PROJECTS && (
+        <div class="mt-4">
+          <button
+            id="projects-toggle"
+            type="button"
+            class="border border-[var(--border-color)] px-4 py-2 text-xs font-bold text-[var(--accent-strong)] hover:border-[var(--accent-strong)] transition-colors"
+            aria-expanded="false"
+            data-show={format(t.showAllProjects, { n: projectCards.length })}
+            data-collapse={t.collapseProjects}
+          >
+            {format(t.showAllProjects, { n: projectCards.length })}
+          </button>
+        </div>
+      )}
     </section>
 
 
@@ -456,6 +474,31 @@ const sectionTitles = {
       });
     };
 
+    // 作ったもの：新しい数件だけ出し、残りは「すべて表示」で開く
+    const setProjectsExpanded = (expanded: boolean) => {
+      const toggle = document.getElementById('projects-toggle');
+      if (!toggle) return;
+      document.querySelectorAll<HTMLElement>('#projects [data-project-extra]').forEach((card) => {
+        card.hidden = !expanded;
+      });
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.textContent = expanded ? (toggle.dataset.collapse ?? '') : (toggle.dataset.show ?? '');
+    };
+
+    const initProjectsToggle = () => {
+      const toggle = document.getElementById('projects-toggle');
+      const section = document.getElementById('projects');
+      toggle?.addEventListener('click', () => {
+        const expanded = toggle.getAttribute('aria-expanded') !== 'true';
+        setProjectsExpanded(expanded);
+        // 下まで読んでから折りたたんだとき、通り過ぎて迷子にならないよう作ったものの先頭へ戻す
+        if (!expanded && section && section.getBoundingClientRect().top < 0) {
+          const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+      });
+    };
+
     const initEmailCopy = () => {
       // メールアドレスは HTML 上では [at] のままにしておき、押されたときにだけ @ に直してコピーする
       document.querySelectorAll<HTMLButtonElement>('#links [data-copy-email]').forEach((button) => {
@@ -515,6 +558,8 @@ const sectionTitles = {
       };
 
       const open = (card: HTMLElement, { updateUrl = true } = {}) => {
+        // #id や前後のボタンで、畳まれている作品を開くときは、作ったものを全部表示する（閉じたときにカードへ戻れるように）
+        if (card.hidden) setProjectsExpanded(true);
         const wasOpen = !popover.classList.contains('hidden');
         if (openedFrom === card && wasOpen) return;
         if (openedFrom && openedFrom !== card) openedFrom.setAttribute('aria-expanded', 'false');
@@ -800,6 +845,7 @@ const sectionTitles = {
       cleanup = () => controller.abort();
 
       initHistory();
+      initProjectsToggle();
       initEmailCopy();
       initProjectPopover(controller.signal);
 
