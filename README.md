@@ -4,7 +4,7 @@ yonu のポートフォリオサイト（https://yonu.work/ ）です。作っ�
 
 Astro と Tailwind CSS で作った 1 ページの静的サイトで、Cloudflare Pages で公開しています。
 
-日本語（`/`）のほかに、英語版（`/en/`）と韓国語版（`/ko/`）があります。
+日本語（`/`）のほかに、英語版（`/en/`）・韓国語版（`/ko/`）・中国語版（簡体字、`/zh/`）があります。
 
 ## 内容の更新
 
@@ -15,7 +15,7 @@ Astro と Tailwind CSS で作った 1 ページの静的サイトで、Cloudflar
 | プロフィール・技術スタック・連絡先 | `src/data/profile.js`。`sameAs` は検索エンジンに「同じ人のアカウント」と伝える一覧で、ページには表示しない（下の「検索エンジン向けの情報」） |
 | 作ったもの | `src/data/projects.js` |
 | これまでの記録 | `src/data/history.js` |
-| 足跡マップ（訪れた場所・旅のルート） | `src/data/travel.js`（日本・韓国の地図座標は `src/data/travelMap.js`）。`/travel/`・`/en/travel/`・`/ko/travel/` で公開 |
+| 足跡マップ（訪れた場所・旅のルート） | `src/data/travel.js`（日本・韓国の地図座標は `src/data/travelMap.js`）。`/travel/`・`/en/travel/`・`/ko/travel/`・`/zh/travel/` で公開 |
 | GitHub のコントリビューション（草） | ビルド時に GitHub から自動で取得して SVG で描画（`src/lib/githubContributions.js`）。取得に失敗したら外部画像（`ghchart.rshah.org`） |
 | GitHub の使用言語 | ビルド時に公開リポジトリから自動で集計（`src/lib/githubLanguages.js`）。CSS・HTML などは除く。取得に失敗したら `src/data/githubLanguages.js` の予備の値 |
 | 作ったものの詳細のスター数・最新コミット | ビルド時に各リポジトリから自動で取得（`src/lib/githubRepos.js`）。取得に失敗したら出さない |
@@ -67,34 +67,36 @@ Astro と Tailwind CSS で作った 1 ページの静的サイトで、Cloudflar
 
 種類を増やしたり名前を変えたりするときは、`history.js` の先頭の `historyTypes` を書き換えます（ボタンはこの順に並びます）。表示名を変えたら、翻訳も直します。
 
-### 翻訳（日本語・英語・韓国語）
+### 翻訳（日本語・英語・韓国語・中国語）
 
 | ファイル | 内容 |
 | --- | --- |
-| `src/i18n/content.js` | プロフィール・作ったもの・記録の種類の翻訳。日本語・英語・韓国語を 1 組ずつ並べる |
+| `src/i18n/content.js` | プロフィール・作ったもの・記録の種類の翻訳。日本語・英語・韓国語・中国語を 1 組ずつ並べる |
 | `src/i18n/history.js` | これまでの記録の翻訳。`src/data/history.js` と同じ順に並べる |
 | `src/i18n/articles.js` | 記事の題名の翻訳。記事の中身は日本語のまま |
-| `src/i18n/ui.js` | 見出し・ボタン・読み上げ用の説明など。3 つの言語で同じ項目をそろえる |
-| `src/i18n/languages.js` | 言語の一覧（ヘッダーの `JA / EN / KO`、サイトマップ、検索エンジン向けの hreflang に使う） |
+| `src/i18n/ui.js` | 見出し・ボタン・読み上げ用の説明など。すべての言語で同じ項目をそろえる |
+| `src/i18n/languages.js` | 言語の一覧（ヘッダーの `JA / EN / KO / ZH`、サイトマップ、検索エンジン向けの hreflang に使う）。`tag` は HTML の lang と hreflang に書く言語タグで、中国語は簡体字なので `zh-Hans` |
 
 相互リンクの紹介文は翻訳せず、元の言語のまま載せます。
 
-年表のイベントなどの名前は、公式の訳があればそれを使います。韓国語は、公式の訳がなければナムウィキの表記を使います。どちらもなければ、元の名前で検索できるように「訳（日本語の名前）」の形で併記します。日本語の名前は、`ja` から 1 文字も変えずに `[[ ]]` で囲みます（表示するときに `[[ ]]` は消えます）。
+年表のイベントなどの名前は、公式の訳があればそれを使います。韓国語は、公式の訳がなければナムウィキの表記を使います。どちらもなければ、元の名前で検索できるように「訳（日本語の名前）」の形で併記します。中国語は、公式の中国語名がなければ同じく「訳（日本語の名前）」にします。日本語の名前は、`ja` から 1 文字も変えずに `[[ ]]` で囲みます（表示するときに `[[ ]]` は消えます）。
 
 ```js
 en: 'Took part in “Zli Tech Roundtable 2026” ([[Zli 技術座談会 2026]]) as part of GDGoC Aizu',
 ```
 
-`src/data/` の日本語を変えたり、作品や記録を足したりしたときは、上のファイルにも同じ日本語（`ja`）と、その英語（`en`）・韓国語（`ko`）を書きます。
+`src/data/` の日本語を変えたり、作品や記録を足したりしたときは、上のファイルにも同じ日本語（`ja`）と、その英語（`en`）・韓国語（`ko`）・中国語（`zh`）を書きます。
 
 - `ja` は、`src/data/` の日本語や記事の題名と 1 文字も違わないように書きます。
-- 一致する翻訳がない文は、英語版と韓国語版でも日本語のまま表示します（古い翻訳が残らないようにするため。ビルドは止まりません）。
+- 一致する翻訳がない文は、英語版・韓国語版・中国語版でも日本語のまま表示します（古い翻訳が残らないようにするため。ビルドは止まりません）。
 - 作品や記録の翻訳し忘れや、使われなくなった翻訳があると、`npm test` が失敗して、どの文かを表示します。
 - 記事は自動で増えるので、新しい記事の題名は `articles.js` に足すまで日本語のまま表示します。翻訳がない題名は、ビルドのログに `[i18n]` として出ます。
 
 ドット文字のフォント（[DotGothic16](https://fonts.google.com/specimen/DotGothic16)、SIL Open Font License 1.1）は、npm の `@fontsource/dotgothic16` から作って yonu.work から配信します。ビルドのたびに、できたページ・スクリプト・CSS に出てくる文字だけに自動で絞ります（約 40KB。`src/lib/siteFont.js` と `astro.config.mjs` の `siteFont`）。文や記事が増えても、作り直すだけで足りない文字は出ません。開発サーバーでは、絞らずにそのまま使います。
 
-ハングルは DotGothic16 にないので、韓国語版だけドット文字フォントの [Galmuri14](https://github.com/quiple/galmuri)（SIL Open Font License 1.1）を使います。元のフォント（`src/assets/fonts/`）は約 550KB ありますが、ビルドのたびに `src/i18n/` の韓国語で使う文字だけに自動で絞ります（約 10KB。`src/lib/koreanFont.js`）。日本語版と英語版では読み込みません。
+ハングルは DotGothic16 にないので、韓国語版だけドット文字フォントの [Galmuri14](https://github.com/quiple/galmuri)（SIL Open Font License 1.1）を使います。元のフォント（`src/assets/fonts/`）は約 550KB ありますが、ビルドのたびに `src/i18n/` の韓国語で使う文字だけに自動で絞ります（約 10KB。`src/lib/koreanFont.js`）。日本語版・英語版・中国語版では読み込みません。
+
+中国語版では、漢字と中国語の記号を [GNU Unifont](https://unifoundry.com/unifont/)（SIL Open Font License 1.1 と GPLv2+（フォント埋め込みの例外つき）の二重ライセンス）で表示します。DotGothic16 は日本語の字形で、簡体字にしかない字（们・这 など）がないためです。Unifont も 1 文字 16 ドットなので、ドットの大きさがそろいます。元のフォントは約 5MB あるので、よく使う簡体字（GB2312 の漢字 6,763 字）と記号に絞ったもの（約 170KB）を `src/assets/fonts/unifont-zh-hans.woff2` に置き、ビルドのたびに中国語版で使う字だけに自動で絞ります（約 20KB。`src/lib/chineseFont.js`）。英数字とかな、日本語のまま載せているところ（`lang="ja"`）は DotGothic16 のままです。中国語の文に Unifont に入っていない字を使うと `npm test` が知らせるので、`src/lib/unifontBase.js` の `EXTRA` に足して、`node scripts/unifont-zh.mjs <unifont の .otf>` で作り直します。
 
 ### 猫のドット絵（`cat.js`）
 
@@ -157,7 +159,7 @@ npm run cards     # 作ったもののプレビュー画像（public/projects/*.
 | `public/_redirects` | 以前の構成のページ（`/top`・`/about`・`/projects`）を、トップページの該当セクションへ転送する |
 | `public/robots.txt` | 検索エンジン向けの設定 |
 | `src/pages/sitemap.xml.js` | `sitemap.xml` をビルド時に作る。各言語のトップページは自動で入る。ほかのページを増やしたら `paths` に追加する |
-| `src/pages/404.astro`・`en/404.astro`・`ko/404.astro` | 存在しない URL のときのページ。英語版と韓国語版は、ビルドの最後に `en/404.html`・`ko/404.html` に移す（`astro.config.mjs`）。Cloudflare Pages は、開いた URL に一番近い `404.html` を出す |
+| `src/pages/404.astro`・`en/404.astro`・`ko/404.astro`・`zh/404.astro` | 存在しない URL のときのページ。英語版・韓国語版・中国語版は、ビルドの最後に `en/404.html` などに移す（`astro.config.mjs`）。Cloudflare Pages は、開いた URL に一番近い `404.html` を出す |
 
 アクセス解析は Cloudflare Web Analytics を使っています（ダッシュボードで設定。コードの変更は不要）。
 
@@ -208,14 +210,14 @@ SNS やブログを増やしたら `sameAs` に URL を足します。公開後�
 
 ```
 src/
-  pages/        各言語のトップ（index.astro・en/・ko/）、404、sitemap.xml、韓国語版のフォントの配信
+  pages/        各言語のトップ（index.astro・en/・ko/・zh/）、404、sitemap.xml、韓国語版・中国語版のフォントの配信
   layouts/      ページ共通の枠（ヘッダー、左右の目次、スマホの下部ナビ、<head>）
   components/   トップページの中身（HomePage.astro。全言語で共通）、チケット、記事、相互リンク、フッター、時計、言語とテーマの切り替え
   i18n/         翻訳と、言語の一覧
   data/         サイトの内容（プロフィール・作ったもの・記録・相互リンク・記事などの予備の値）
   lib/          ビルド時の取得（記事一覧、GitHub の使用言語とリポジトリの情報、相互リンクのサイト名・紹介文・アイコン）と、ドット文字のフォント作り（siteFont.js・koreanFont.js）
   styles/       見た目（末尾の「文字サイズの底上げ」で文字の大きさをまとめて調整）
-  assets/       SNS のアイコン（icons/）、韓国語版のフォントとライセンス（fonts/）
+  assets/       SNS のアイコン（icons/）、韓国語版・中国語版のフォントとライセンス（fonts/）
 functions/      Cloudflare Pages Functions（アクセスカウンターの API）
 db/             アクセスカウンター用の D1 データベースの表の定義
 public/         そのまま配信するファイル（アイコン画像、OGP 画像、_headers、_redirects、robots.txt）
