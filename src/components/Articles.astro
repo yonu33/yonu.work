@@ -51,14 +51,24 @@ if (untranslated.length > 0) {
 ---
 
 <div data-articles>
-  {/* 種類で絞り込むボタン。JavaScript が動かないと押しても何も起きないので、最初は隠しておきスクリプトで出す */}
-  {showFilter && (
-    <div class="articles-filter" role="group" aria-label={t.filterArticles} data-articles-filter hidden>
-      <button type="button" data-articles-type="all" aria-pressed="true">{t.all}<span>{articles.length}</span></button>
-      <button type="button" data-articles-type="tech" aria-pressed="false">{t.articleTech}<span>{typeCounts.tech}</span></button>
-      <button type="button" data-articles-type="travel" aria-pressed="false">{t.articleTravel}<span>{typeCounts.travel}</span></button>
-    </div>
-  )}
+  {/* 上の 1 行：左に種類の絞り込み、右に各サービスの記事一覧（スマホでは絞り込みの下に回る） */}
+  <div class="articles-toolbar">
+    {/* 種類で絞り込むボタン。JavaScript が動かないと押しても何も起きないので、最初は隠しておきスクリプトで出す */}
+    {showFilter && (
+      <div class="articles-filter" role="group" aria-label={t.filterArticles} data-articles-filter hidden>
+        <button type="button" data-articles-type="all" aria-pressed="true">{t.all}<span>{articles.length}</span></button>
+        <button type="button" data-articles-type="tech" aria-pressed="false">{t.articleTech}<span>{typeCounts.tech}</span></button>
+        <button type="button" data-articles-type="travel" aria-pressed="false">{t.articleTravel}<span>{typeCounts.travel}</span></button>
+      </div>
+    )}
+    <nav class="articles-more" aria-label={t.articleLists}>
+      <span>{t.moreArticles}</span>
+      <a href="https://qiita.com/yonu" target="_blank" rel="noopener noreferrer">Qiita →</a>
+      <a href="https://zenn.dev/yonu" target="_blank" rel="noopener noreferrer">Zenn →</a>
+      <a href="https://note.com/yonu33" target="_blank" rel="noopener noreferrer">note →</a>
+      <a href="https://yonu.hatenablog.jp/" target="_blank" rel="noopener noreferrer">{t.hatenaBlog} →</a>
+    </nav>
+  </div>
   <div class="articles-grid" data-articles-grid>
     {articles.map((article, index) => {
       const style = platformConfig[article.platform] || platformConfig.Blog;
@@ -106,13 +116,6 @@ if (untranslated.length > 0) {
     <span class="articles-page" data-articles-page aria-live="polite">1 / {Math.ceil(articles.length / PER_PAGE)}</span>
     <button type="button" data-articles-next aria-label={t.nextArticles}>→</button>
   </div>
-  <nav class="articles-more" aria-label={t.articleLists}>
-    <span>{t.moreArticles}</span>
-    <a href="https://qiita.com/yonu" target="_blank" rel="noopener noreferrer">Qiita →</a>
-    <a href="https://zenn.dev/yonu" target="_blank" rel="noopener noreferrer">Zenn →</a>
-    <a href="https://note.com/yonu33" target="_blank" rel="noopener noreferrer">note →</a>
-    <a href="https://yonu.hatenablog.jp/" target="_blank" rel="noopener noreferrer">{t.hatenaBlog} →</a>
-  </nav>
 </div>
 
 <script>

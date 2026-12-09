@@ -14,9 +14,8 @@
   #history-filter,
   #history-toggle,
   #projects-toggle,
-  .articles-filter,
+  .articles-toolbar,
   .articles-pager,
-  .articles-more,
   .contact-copy-badge,
   #mutual-links,
   .stub-cut,
@@ -1414,15 +1413,32 @@ html[lang="ko"] [lang="ja"] {
   }
 }
 
+/* 記事の上の 1 行：左に種類の絞り込み、右に各サービスの記事一覧。入りきらないときは一覧が下の行に回る */
+.articles-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem 1.25rem;
+  margin-bottom: 1.1rem;
+}
+
+.articles-toolbar .articles-filter {
+  margin-bottom: 0;
+}
+
 .articles-more {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: .4rem;
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px dashed var(--border-color);
+  margin-left: auto;
   font-size: .78rem;
+}
+
+@media (max-width: 767px) {
+  .articles-more {
+    margin-left: 0;
+  }
 }
 
 .articles-more > span {
