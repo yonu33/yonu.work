@@ -87,8 +87,8 @@ const sectionTitles = {
   top: t.backToTop,
   profile: t.profileTitle,
   projects: t.projectsTitle,
-  history: t.historyTitle,
   articles: t.articlesTitle,
+  history: t.historyTitle,
   links: t.linksTitle,
   'mutual-links': t.mutualLinksTitle,
 };
@@ -249,9 +249,20 @@ const sectionTitles = {
     </section>
 
 
-    <section id="history" data-scroll-scene="bus" class="mb-16 md:mb-20 scroll-mt-24">
+    <div id="articles" data-scroll-scene="articles" class="article-sign-wrap mb-16 md:mb-20 scroll-mt-24">
       <div class="section-title mb-6">
         <span>03</span>
+        <div>
+          <p>ARTICLES</p>
+          <h2>{t.articlesTitle}{t.japaneseOnly && <small class="section-note">{t.japaneseOnly}</small>}</h2>
+        </div>
+      </div>
+      <Articles lang={lang} />
+    </div>
+
+    <section id="history" data-scroll-scene="bus" class="mb-16 md:mb-20 scroll-mt-24">
+      <div class="section-title mb-6">
+        <span>04</span>
         <div>
           <p>HISTORY</p>
           <h2>{t.historyTitle}</h2>
@@ -320,17 +331,6 @@ const sectionTitles = {
         </a>
       </div>
     </section>
-
-    <div id="articles" data-scroll-scene="articles" class="article-sign-wrap mb-16 md:mb-20 scroll-mt-24">
-      <div class="section-title mb-6">
-        <span>04</span>
-        <div>
-          <p>ARTICLES</p>
-          <h2>{t.articlesTitle}{t.japaneseOnly && <small class="section-note">{t.japaneseOnly}</small>}</h2>
-        </div>
-      </div>
-      <Articles lang={lang} />
-    </div>
 
     <section id="links" data-scroll-scene="links" class="mb-16 md:mb-20 scroll-mt-24">
       <div class="section-title mb-6">
@@ -435,8 +435,8 @@ const sectionTitles = {
       { scene: 'passport', id: 'top', name: 'TOP' },
       { scene: 'train', id: 'profile', name: 'PROFILE' },
       { scene: 'plane', id: 'projects', name: 'PROJECTS' },
-      { scene: 'bus', id: 'history', name: 'HISTORY' },
       { scene: 'articles', id: 'articles', name: 'ARTICLES' },
+      { scene: 'bus', id: 'history', name: 'HISTORY' },
       { scene: 'links', id: 'links', name: 'CONTACT' },
       { scene: 'mutual', id: 'mutual-links', name: 'LINKS' },
     ];
@@ -796,8 +796,8 @@ const sectionTitles = {
           passport: 'top',
           train: 'profile',
           plane: 'projects',
-          bus: 'history',
           articles: 'articles',
+          bus: 'history',
           links: 'links',
           mutual: 'links',
         };
@@ -812,8 +812,8 @@ const sectionTitles = {
         const sections = [
           { id: 'profile', element: document.getElementById('profile') },
           { id: 'projects', element: document.getElementById('projects') },
-          { id: 'history', element: document.getElementById('history') },
           { id: 'articles', element: document.getElementById('articles') },
+          { id: 'history', element: document.getElementById('history') },
           { id: 'links', element: document.getElementById('links') },
           { id: 'mutual-links', element: document.getElementById('mutual-links') },
         ];
@@ -832,8 +832,8 @@ const sectionTitles = {
           top: 'passport',
           profile: 'train',
           projects: 'plane',
-          history: 'bus',
           articles: 'articles',
+          history: 'bus',
           links: 'links',
           'mutual-links': 'mutual',
         };
