@@ -96,10 +96,10 @@ const sectionTitles = {
 
 {/* 1ページだけのサイトなので、タイトルはサイト名のみ（title を渡さない） */}
 <Layout lang={lang}>
-  <div id="top" data-scroll-scene="passport" class="py-10">
+  <div id="top" class="py-10">
     <Hero lang={lang} />
 
-    <section id="profile" data-scroll-scene="train" class="mb-16 md:mb-20 scroll-mt-24">
+    <section id="profile" class="mb-16 md:mb-20 scroll-mt-24">
       <div class="section-title mb-6">
         <span>01</span>
         <div>
@@ -183,7 +183,7 @@ const sectionTitles = {
       </div>
     </section>
 
-    <section id="projects" data-scroll-scene="plane" class="mb-16 md:mb-20 scroll-mt-24">
+    <section id="projects" class="mb-16 md:mb-20 scroll-mt-24">
       <div class="section-title mb-6">
         <span>02</span>
         <div>
@@ -249,7 +249,7 @@ const sectionTitles = {
     </section>
 
 
-    <div id="articles" data-scroll-scene="articles" class="article-sign-wrap mb-16 md:mb-20 scroll-mt-24">
+    <div id="articles" class="article-sign-wrap mb-16 md:mb-20 scroll-mt-24">
       <div class="section-title mb-6">
         <span>03</span>
         <div>
@@ -260,7 +260,7 @@ const sectionTitles = {
       <Articles lang={lang} />
     </div>
 
-    <section id="history" data-scroll-scene="bus" class="mb-16 md:mb-20 scroll-mt-24">
+    <section id="history" class="mb-16 md:mb-20 scroll-mt-24">
       <div class="section-title mb-6">
         <span>04</span>
         <div>
@@ -332,7 +332,7 @@ const sectionTitles = {
       </div>
     </section>
 
-    <section id="links" data-scroll-scene="links" class="mb-16 md:mb-20 scroll-mt-24">
+    <section id="links" class="mb-16 md:mb-20 scroll-mt-24">
       <div class="section-title mb-6">
         <span>05</span>
         <div>
@@ -430,15 +430,15 @@ const sectionTitles = {
   <script>
     import { flipText, restoreView } from '../lib/languageSwitch.js';
 
-    // 左右の目次に出すセクション（ページ上の並び順）。scene は data-scroll-scene の値
+    // 左右の目次に出すセクション（ページ上の並び順）
     const tocSections = [
-      { scene: 'passport', id: 'top', name: 'TOP' },
-      { scene: 'train', id: 'profile', name: 'PROFILE' },
-      { scene: 'plane', id: 'projects', name: 'PROJECTS' },
-      { scene: 'articles', id: 'articles', name: 'ARTICLES' },
-      { scene: 'bus', id: 'history', name: 'HISTORY' },
-      { scene: 'links', id: 'links', name: 'CONTACT' },
-      { scene: 'mutual', id: 'mutual-links', name: 'LINKS' },
+      { id: 'top', name: 'TOP' },
+      { id: 'profile', name: 'PROFILE' },
+      { id: 'projects', name: 'PROJECTS' },
+      { id: 'articles', name: 'ARTICLES' },
+      { id: 'history', name: 'HISTORY' },
+      { id: 'links', name: 'CONTACT' },
+      { id: 'mutual-links', name: 'LINKS' },
     ];
 
     let cleanup = () => {};
@@ -770,42 +770,33 @@ const sectionTitles = {
       if (!sectionTitlesEl) return;
       const sectionTitles = JSON.parse(sectionTitlesEl.textContent || '{}') as Record<string, string>;
       const tocLinks = document.querySelectorAll<HTMLElement>('[data-toc-id]');
-      const sceneRightLink = document.getElementById('scene-right-link') as HTMLAnchorElement | null;
-      const sceneRightMain = document.getElementById('scene-right-main');
-      const sceneRightSub = document.getElementById('scene-right-sub');
-      const sceneRightArrow = sceneRightLink?.querySelector('.side-arrow');
+      const nextLink = document.getElementById('next-section-link') as HTMLAnchorElement | null;
+      const nextMain = document.getElementById('next-section-main');
+      const nextSub = document.getElementById('next-section-sub');
+      const nextArrow = nextLink?.querySelector('.side-arrow');
 
       // 左＝目次の中で今いるセクションを強調、右＝次のセクション（最後まで来たら先頭へ戻るリンク）
-      const updateSideToc = (scene: string) => {
-        const index = tocSections.findIndex((section) => section.scene === scene);
+      const updateSideToc = (id: string) => {
+        const index = tocSections.findIndex((section) => section.id === id);
         if (index < 0) return;
         const current = tocSections[index];
         const isLast = index === tocSections.length - 1;
         const next = isLast ? tocSections[0] : tocSections[index + 1];
         tocLinks.forEach((link) => link.toggleAttribute('aria-current', link.dataset.tocId === current.id));
-        if (sceneRightLink) sceneRightLink.href = `#${next.id}`;
-        if (sceneRightMain) sceneRightMain.textContent = next.name;
-        if (sceneRightSub) sceneRightSub.textContent = sectionTitles[next.id] ?? '';
-        if (sceneRightArrow) sceneRightArrow.textContent = isLast ? '↑' : '→';
+        if (nextLink) nextLink.href = `#${next.id}`;
+        if (nextMain) nextMain.textContent = next.name;
+        if (nextSub) nextSub.textContent = sectionTitles[next.id] ?? '';
+        if (nextArrow) nextArrow.textContent = isLast ? '↑' : '→';
       };
 
-      const setScene = (scene: string) => {
-        document.documentElement.dataset.scene = scene;
-        // スマホの下部バーは6項目なので、相互リンクの位置でも Links を強調したままにする
-        const sceneTargets: Record<string, string> = {
-          passport: 'top',
-          train: 'profile',
-          plane: 'projects',
-          articles: 'articles',
-          bus: 'history',
-          links: 'links',
-          mutual: 'links',
-        };
+      const setSection = (id: string) => {
+        document.documentElement.dataset.section = id;
+        // スマホの下部バーは6項目なので、相互リンクの位置でも Contact を強調したままにする
+        const dockTarget = id === 'mutual-links' ? 'links' : id;
         document.querySelectorAll<HTMLAnchorElement>('.section-dock a').forEach((link) => {
-          const active = link.getAttribute('href')?.endsWith(`#${sceneTargets[scene]}`);
-          link.toggleAttribute('aria-current', Boolean(active));
+          link.toggleAttribute('aria-current', link.getAttribute('href') === `#${dockTarget}`);
         });
-        updateSideToc(scene);
+        updateSideToc(id);
       };
 
       const updateCurrentSection = () => {
@@ -828,16 +819,7 @@ const sectionTitles = {
         if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
           current = 'mutual-links';
         }
-        const sceneById: Record<string, string> = {
-          top: 'passport',
-          profile: 'train',
-          projects: 'plane',
-          articles: 'articles',
-          history: 'bus',
-          links: 'links',
-          'mutual-links': 'mutual',
-        };
-        setScene(sceneById[current]);
+        setSection(current);
       };
 
       let scrollFrame = 0;
@@ -852,7 +834,7 @@ const sectionTitles = {
       signal.addEventListener('abort', () => cancelAnimationFrame(scrollFrame));
 
       // 初回表示中は位置を測らず（レイアウト計算の前倒しを避ける）、読み込み完了後や遷移後に現在地を合わせる
-      setScene('passport');
+      setSection('top');
       if (document.readyState === 'complete') updateCurrentSection();
       else window.addEventListener('load', onScroll, { once: true, signal });
       window.addEventListener('scroll', onScroll, { passive: true, signal });

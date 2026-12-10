@@ -79,7 +79,7 @@ const TARGET_GROUPS = [
   { selector: '.ticket-bio-stack > span:first-child', mode: 'element' },
   { selector: '.ticket-stamp-sub', mode: 'element' },
   { selector: '.section-title h2', mode: 'firstText' },
-  { selector: '#scene-right-sub', mode: 'element' },
+  { selector: '#next-section-sub', mode: 'element' },
   { selector: '#profile .resume-sheet dt', mode: 'element' },
   { selector: '#profile .resume-sheet dd', mode: 'element' },
   { selector: '#profile .space-y-2 dd', mode: 'element' },

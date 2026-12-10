@@ -191,10 +191,10 @@ const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
       </nav>
     )}
     {isHome && (
-      <a id="scene-right-link" href="#profile" class="side-route side-right" transition:name="side-next">
+      <a id="next-section-link" href="#profile" class="side-route side-right" transition:name="side-next">
         <span class="side-arrow" aria-hidden="true">→</span>
-        <strong id="scene-right-main">PROFILE</strong>
-        <span id="scene-right-sub">{t.profileTitle}</span>
+        <strong id="next-section-main">PROFILE</strong>
+        <span id="next-section-sub">{t.profileTitle}</span>
         <span class="side-line" aria-hidden="true"></span>
       </a>
     )}

@@ -119,7 +119,7 @@ describe('src/data の整合性チェック', () => {
     const mutualSrc = readFileSync(join(root, 'src/components/MutualLinks.astro'), 'utf8');
 
     const tocItems = [...layoutSrc.matchAll(/\{\s*id:\s*'([^']+)',\s*name:\s*'([^']+)'\s*\}/g)].map((m) => [m[1], m[2]]);
-    const tocSections = [...indexSrc.matchAll(/\{\s*scene:\s*'[^']+',\s*id:\s*'([^']+)',\s*name:\s*'([^']+)'/g)].map((m) => [m[1], m[2]]);
+    const tocSections = [...indexSrc.matchAll(/\{\s*id:\s*'([^']+)',\s*name:\s*'([^']+)'\s*\}/g)].map((m) => [m[1], m[2]]);
     assert.deepEqual(tocItems, tocSections, 'Layout.astro の tocItems と HomePage.astro の tocSections が食い違っています');
 
     const headings = [

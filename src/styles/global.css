@@ -87,8 +87,7 @@
     --accent-strong: #0645ad;
     --accent-cool: #176f9f;
     --shadow-color: #8aa3bb;
-    --scene-bg: #dfeaf5;
-    --scene-accent: #0645ad;
+    --section-accent: #0645ad;
   }
 
   :root.dark {
@@ -101,26 +100,25 @@
     --accent-strong: #8bc7ff;
     --accent-cool: #71d7e8;
     --shadow-color: #07101a;
-    --scene-bg: #172638;
-    --scene-accent: #71d7e8;
+    --section-accent: #71d7e8;
   }
 
   /* セクションごとに変わるのはアクセント色だけ（背景色は固定） */
-  :root[data-scene="passport"] { --scene-accent: #0645ad; }
-  :root[data-scene="train"] { --scene-accent: #2f6652; }
-  :root[data-scene="plane"] { --scene-accent: #176f9f; }
-  :root[data-scene="bus"] { --scene-accent: #85613f; }
-  :root[data-scene="articles"] { --scene-accent: #705a84; }
-  :root[data-scene="links"] { --scene-accent: #36736b; }
-  :root[data-scene="mutual"] { --scene-accent: #2c6878; }
+  :root[data-section="top"] { --section-accent: #0645ad; }
+  :root[data-section="profile"] { --section-accent: #2f6652; }
+  :root[data-section="projects"] { --section-accent: #176f9f; }
+  :root[data-section="history"] { --section-accent: #85613f; }
+  :root[data-section="articles"] { --section-accent: #705a84; }
+  :root[data-section="links"] { --section-accent: #36736b; }
+  :root[data-section="mutual-links"] { --section-accent: #2c6878; }
 
-  :root.dark[data-scene="passport"] { --scene-accent: #8bc7ff; }
-  :root.dark[data-scene="train"] { --scene-accent: #86baa2; }
-  :root.dark[data-scene="plane"] { --scene-accent: #71d7e8; }
-  :root.dark[data-scene="bus"] { --scene-accent: #d1ad82; }
-  :root.dark[data-scene="articles"] { --scene-accent: #b69acf; }
-  :root.dark[data-scene="links"] { --scene-accent: #82bfb5; }
-  :root.dark[data-scene="mutual"] { --scene-accent: #7ec8d9; }
+  :root.dark[data-section="top"] { --section-accent: #8bc7ff; }
+  :root.dark[data-section="profile"] { --section-accent: #86baa2; }
+  :root.dark[data-section="projects"] { --section-accent: #71d7e8; }
+  :root.dark[data-section="history"] { --section-accent: #d1ad82; }
+  :root.dark[data-section="articles"] { --section-accent: #b69acf; }
+  :root.dark[data-section="links"] { --section-accent: #82bfb5; }
+  :root.dark[data-section="mutual-links"] { --section-accent: #7ec8d9; }
 
   html {
     background: var(--bg-page);
@@ -138,7 +136,7 @@
   }
 
   body {
-    background-color: var(--scene-bg);
+    background-color: var(--bg-page);
     background-image:
       linear-gradient(90deg, rgba(89, 113, 137, 0.06) 1px, transparent 1px),
       linear-gradient(#f8fbff 0, var(--bg-page) 180px);
@@ -178,7 +176,7 @@
       width: clamp(126px, calc((100vw - 60rem) / 2 - 36px), 210px);
       display: flex;
       flex-direction: column;
-      color: var(--scene-accent);
+      color: var(--section-accent);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       transform: translateY(-50%);
       transition: transform 800ms cubic-bezier(.22, 1, .36, 1);
@@ -216,7 +214,7 @@
       max-width: 100%;
       padding: 0.35rem 0.6rem;
       border: 1px solid currentColor;
-      background: color-mix(in srgb, var(--scene-bg) 88%, transparent);
+      background: color-mix(in srgb, var(--bg-page) 88%, transparent);
       font-size: clamp(0.92rem, 0.8rem + 0.2vw, 1rem);
       letter-spacing: 0.06em;
       white-space: nowrap;
@@ -257,7 +255,7 @@
 
     .side-toc-list a:hover,
     .side-toc-list a[aria-current] {
-      color: var(--scene-accent);
+      color: var(--section-accent);
     }
 
     .side-toc-marker {
@@ -275,7 +273,7 @@
     .side-toc-list a[aria-current] .side-toc-marker + span {
       padding: 0.16rem 0.5rem;
       border: 1px solid currentColor;
-      background: color-mix(in srgb, var(--scene-bg) 88%, transparent);
+      background: color-mix(in srgb, var(--bg-page) 88%, transparent);
     }
 
     .side-toc .side-line {
@@ -283,14 +281,14 @@
       opacity: 0.92;
     }
 
-    :root[data-scene="train"] .side-left,
-    :root[data-scene="bus"] .side-left,
-    :root[data-scene="mutual"] .side-left {
+    :root[data-section="profile"] .side-left,
+    :root[data-section="history"] .side-left,
+    :root[data-section="mutual-links"] .side-left {
       transform: translateY(-50%) translateX(8px);
     }
 
-    :root[data-scene="plane"] .side-right,
-    :root[data-scene="links"] .side-right {
+    :root[data-section="projects"] .side-right,
+    :root[data-section="links"] .side-right {
       transform: translateY(-50%) translateX(-8px);
     }
   }
@@ -722,7 +720,7 @@
     height: 44px;
     border: 0;
     border-radius: 50%;
-    background: var(--scene-bg);
+    background: var(--bg-page);
     transform: translateY(-50%);
   }
 
