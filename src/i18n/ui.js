@@ -7,7 +7,7 @@
  */
 export const ui = {
   ja: {
-    siteDescription: '作って、仲間を集めて、ときどき旅に出る。旅好きな学生エンジニア、yonuのポートフォリオサイトです。',
+    siteDescription: '作って、仲間を集めて、ときどき旅に出る。旅好きな学生エンジニア、yonuのホームページです。',
     personDescription: '旅好きな学生エンジニア',
     ogImageAlt: '乗車券風の枠にドット絵の猫と「yonu」「作って、仲間を集めて、ときどき旅に出る。」「yonu.work」の文字',
     japaneseOnly: '',
@@ -125,7 +125,7 @@ export const ui = {
   },
 
   en: {
-    siteDescription: 'Building things, bringing people together, and traveling now and then. This is the portfolio of yonu, a student engineer who loves to travel.',
+    siteDescription: 'Building things, bringing people together, and traveling now and then. This is the personal homepage of yonu, a student engineer who loves to travel.',
     personDescription: 'A student engineer who loves to travel',
     ogImageAlt: 'A card styled like a train ticket, with a pixel-art cat, “yonu”, a tagline in Japanese, and “yonu.work”',
     japaneseOnly: '(in Japanese)',
@@ -232,7 +232,7 @@ export const ui = {
   },
 
   ko: {
-    siteDescription: '만들고, 사람들을 모으고, 가끔 여행을 떠납니다. 여행을 좋아하는 학생 엔지니어 yonu의 포트폴리오 사이트입니다.',
+    siteDescription: '만들고, 사람들을 모으고, 가끔 여행을 떠납니다. 여행을 좋아하는 학생 엔지니어 yonu의 홈페이지입니다.',
     personDescription: '여행을 좋아하는 학생 엔지니어',
     ogImageAlt: '승차권 모양의 틀에 도트 그림 고양이와 “yonu”, 일본어 문구, “yonu.work”가 들어간 이미지',
     japaneseOnly: '(일본어)',
@@ -340,7 +340,7 @@ export const ui = {
 
   // 中国語（簡体字）。日本語と同じく、漢字と英数字の間にスペースは入れない
   zh: {
-    siteDescription: '动手做东西，召集伙伴，偶尔去旅行。这里是热爱旅行的学生工程师yonu的作品集网站。',
+    siteDescription: '动手做东西，召集伙伴，偶尔去旅行。这里是热爱旅行的学生工程师yonu的个人主页。',
     personDescription: '热爱旅行的学生工程师',
     ogImageAlt: '车票样式的边框中，有像素风格的猫、“yonu”、日语标语和“yonu.work”',
     japaneseOnly: '（日语）',

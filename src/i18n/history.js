@@ -62,10 +62,10 @@ export const historyTexts = [
     zh: '参加“Zli大型闪电演讲2025秋 in Aizu”（[[Zli 大LT 2025 秋 in Aizu]]）',
   },
   {
-    ja: '自身のポートフォリオサイトを作成',
-    en: 'Created my portfolio website',
-    ko: '개인 포트폴리오 사이트 제작',
-    zh: '制作个人作品集网站',
+    ja: '自身のホームページを作成',
+    en: 'Created my personal homepage',
+    ko: '개인 홈페이지 제작',
+    zh: '制作个人主页',
   },
   {
     ja: '独自ドメイン『yonu.work』を取得',
