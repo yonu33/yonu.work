@@ -1,7 +1,7 @@
 /**
  * 記事一覧をビルド時に Qiita / Zenn / note / はてなブログ から取得する。
  *
- * - サムネイルは note は RSS の画像、はてなブログは RSS のアイキャッチ画像（なければ OGP 画像）、
+ * - サムネイルは note は RSS の画像（なければ OGP 画像）、はてなブログは RSS のアイキャッチ画像（なければ OGP 画像）、
  *   Qiita / Zenn は記事ページの OGP 画像を使う。
  * - 取得に失敗したサービスは、src/data/articles.js の予備リストで補う（ビルドは止めない）。
  * - 開発サーバーでは同じ結果を CACHE_MS の間使い回す。
@@ -89,19 +89,26 @@ async function fetchZenn() {
   );
 }
 
-async function fetchNote() {
-  const xml = await fetchText(`https://note.com/${ACCOUNTS.note}/rss`);
+/**
+ * note の RSS を読む（xml は引数で渡せるようにしてある：テスト用）。
+ * 見出し画像のない記事は RSS に画像がないので、記事ページの OGP 画像（note が自動で作る、題名入りの画像）を使う
+ */
+export async function fetchNote(xml) {
+  xml ??= await fetchText(`https://note.com/${ACCOUNTS.note}/rss`);
   const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, LIMIT);
-  return items.map(([, body]) => {
-    const pick = (tag) => decodeEntities(body.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`))?.[1]);
-    return {
-      platform: 'note',
-      title: pick('title'),
-      url: pick('link'),
-      date: formatDate(pick('pubDate')),
-      thumbnail: pick('media:thumbnail'),
-    };
-  });
+  return Promise.all(
+    items.map(async ([, body]) => {
+      const pick = (tag) => decodeEntities(body.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`))?.[1]);
+      const url = pick('link');
+      return {
+        platform: 'note',
+        title: pick('title'),
+        url,
+        date: formatDate(pick('pubDate')),
+        thumbnail: pick('media:thumbnail') || (url ? await ogImageOf(url) : ''),
+      };
+    }),
+  );
 }
 
 /** はてなブログの RSS を読む（xml は引数で渡せるようにしてある：テスト用） */
@@ -124,7 +131,7 @@ export async function fetchHatena(xml) {
   );
 }
 
-const sources = { Qiita: fetchQiita, Zenn: fetchZenn, note: fetchNote, はてなブログ: () => fetchHatena() };
+const sources = { Qiita: () => fetchQiita(), Zenn: fetchZenn, note: () => fetchNote(), はてなブログ: () => fetchHatena() };
 
 async function load() {
   const results = await Promise.all(

@@ -20,7 +20,7 @@ import { historyTexts } from '../src/i18n/history.js';
 import { format, splitCaption, splitJapaneseNames, translationEntries, useLanguage } from '../src/i18n/index.js';
 import { languages } from '../src/i18n/languages.js';
 import { ui } from '../src/i18n/ui.js';
-import { fetchHatena, fetchQiita } from '../src/lib/articles.js';
+import { fetchHatena, fetchNote, fetchQiita } from '../src/lib/articles.js';
 import { chineseCharacters, getChineseFont } from '../src/lib/chineseFont.js';
 import { getKoreanFont, koreanCharacters } from '../src/lib/koreanFont.js';
 import { unifontBaseCharacters } from '../src/lib/unifontBase.js';
@@ -577,6 +577,39 @@ describe('HTML / RSS 読み取り処理のテスト', () => {
       date: '2026.03.12',
       thumbnail: 'https://cdn-ak.f.st-hatena.com/images/fotolife/y/yonu/sample.png',
     });
+  });
+
+  it('articles: note の RSS から、見出し画像があればそれを、なければ記事ページの OGP 画像を使う', async () => {
+    const ogPage = '<html><head><meta property="og:image" content="https://note.example/og/sample.png"/></head></html>';
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (url) => (String(url) === 'https://note.example/n/no-image'
+      ? new Response(ogPage, { status: 200 })
+      : new Response('', { status: 404 }));
+    try {
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+          <channel>
+            <item>
+              <title>見出し画像のある記事</title>
+              <link>https://note.example/n/with-image</link>
+              <pubDate>Wed, 11 Mar 2026 16:30:00 +0000</pubDate>
+              <media:thumbnail>https://assets.note.example/thumb.png</media:thumbnail>
+            </item>
+            <item>
+              <title>見出し画像のない記事</title>
+              <link>https://note.example/n/no-image</link>
+              <pubDate>Thu, 12 Mar 2026 01:00:00 +0000</pubDate>
+            </item>
+          </channel>
+        </rss>`;
+      const items = await fetchNote(xml);
+      assert.deepEqual(items.map((item) => [item.title, item.date, item.thumbnail]), [
+        ['見出し画像のある記事', '2026.03.12', 'https://assets.note.example/thumb.png'],
+        ['見出し画像のない記事', '2026.03.12', 'https://note.example/og/sample.png'],
+      ]);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
   });
 
   it('articles: Qiita のフィード（Atom）からタイトル・URL・日本時間の日付を取り出せる', async () => {
