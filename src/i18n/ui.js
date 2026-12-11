@@ -117,6 +117,13 @@ export const ui = {
 
     // フッター
     visitors: '訪問者数（同じブラウザからは1日1回まで）',
+    // キリ番（訪問者数が 100 の倍数・ゾロ目・連番になったとき、数えた人にだけ出す。{n} は数）。
+    // X の共有文の最後には、profile.js の X のアカウントへのメンションが付く
+    kiribanTitle: 'キリ番ゲット！',
+    kiribanMessage: 'おめでとうございます！あなたはキリ番「{n}」を踏みました！',
+    kiribanNote: 'キリ番を踏んだ方は、ぜひXで教えてください。',
+    kiribanShare: 'Xでシェアする',
+    kiribanShareText: 'yonu.work でキリ番「{n}」を踏みました！',
 
     // 404 ページ
     notFoundMessage: 'この切符は無効です。お探しのページは見つかりませんでした。',
@@ -225,6 +232,11 @@ export const ui = {
     linkKitIcon: 'Icon ({format})',
 
     visitors: 'Visitors (counted up to once a day per browser)',
+    kiribanTitle: 'Kiriban!',
+    kiribanMessage: 'Congratulations! You hit kiriban (lucky number) {n}!',
+    kiribanNote: 'If you hit a kiriban, let me know on X!',
+    kiribanShare: 'Share on X',
+    kiribanShareText: 'I hit kiriban (lucky number) {n} on yonu.work!',
 
     notFoundMessage: 'This ticket is not valid. The page you are looking for could not be found.',
     notFoundReason: 'It may have been moved or deleted.',
@@ -332,6 +344,11 @@ export const ui = {
     linkKitIcon: '아이콘({format})',
 
     visitors: '방문자 수(같은 브라우저에서는 하루에 한 번만 집계)',
+    kiribanTitle: '키리반 달성!',
+    kiribanMessage: '축하합니다! 행운의 번호(키리반) {n}번을 밟았습니다!',
+    kiribanNote: '키리반을 밟으셨다면 X로 알려 주세요!',
+    kiribanShare: 'X에 공유하기',
+    kiribanShareText: 'yonu.work에서 행운의 번호(키리반) {n}번을 밟았습니다!',
 
     notFoundMessage: '이 승차권은 유효하지 않습니다. 찾으시는 페이지가 없습니다.',
     notFoundReason: '페이지가 이동되었거나 삭제되었을 수 있습니다.',
@@ -440,6 +457,11 @@ export const ui = {
     linkKitIcon: '图标（{format}）',
 
     visitors: '访问人数（同一浏览器每天只计一次）',
+    kiribanTitle: '幸运号码！',
+    kiribanMessage: '恭喜！你踩中了幸运号码 {n}！',
+    kiribanNote: '踩中幸运号码的话，欢迎在X上告诉我！',
+    kiribanShare: '分享到X',
+    kiribanShareText: '我在yonu.work踩中了幸运号码 {n}！',
 
     notFoundMessage: '这张车票无效。找不到您要访问的页面。',
     notFoundReason: '页面可能已被移动或删除。',

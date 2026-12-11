@@ -1,10 +1,13 @@
 ---
 import { execFileSync } from 'node:child_process';
+import { profile } from '../data/profile.js';
 import { useLanguage } from '../i18n/index.js';
 
 // countVisit を付けたページ（各言語のトップページ）を開いたときだけ訪問者を数える。404 ページでは数を出すだけ
 const { lang = 'ja', countVisit = false } = Astro.props;
 const { t } = useLanguage(lang);
+// 共有文の最後に付けるメンション（X のアカウント。例: @yonu33）
+const kiribanMention = profile.contacts.find(contact => contact.icon === 'x')?.val ?? '';
 
 // 最終更新日＝最新の Git コミット日（日本時間）。
 // 定期自動リビルドでビルドし直しても、手元で内容を更新した日が変わらないようにする（取得できない環境ではビルド日にフォールバック）
@@ -44,11 +47,62 @@ const scissorsPath = 'M19 3l-6 6l2 2l7-7V3m-10 9.5a.5.5 0 0 1-.5-.5a.5.5 0 0 1 .
   </div>
 </footer>
 
+{/* キリ番を踏んだ人にだけ出すダイアログ。{n} はスクリプトが数に置き換える */}
+<dialog
+  class="kiriban-dialog"
+  data-kiriban-dialog
+  data-message={t.kiribanMessage}
+  data-share-text={t.kiribanShareText}
+  data-mention={kiribanMention}
+  aria-labelledby="kiriban-title"
+>
+  <div class="kiriban-head">
+    <span>KIRIBAN</span>
+    <span>yonu.work</span>
+  </div>
+  <div class="kiriban-body">
+    <p id="kiriban-title" class="kiriban-title">{t.kiribanTitle}</p>
+    <p class="kiriban-number">No. <span data-kiriban-number></span></p>
+    <p class="kiriban-message" data-kiriban-message></p>
+    <p class="kiriban-note">{t.kiribanNote}</p>
+    <div class="kiriban-actions">
+      <a class="kiriban-share" data-kiriban-share href="https://x.com/intent/post" target="_blank" rel="noopener noreferrer">{t.kiribanShare}</a>
+      <form method="dialog"><button type="submit" class="kiriban-close">{t.close}</button></form>
+    </div>
+  </div>
+</dialog>
+
 <script>
   // アクセスカウンター（functions/api/visits.js）。
   // トップページ（どの言語でも）を開いたときに、同じブラウザからは 1 日 1 回だけ数を 1 増やす（ブラウザには数えた日付だけを残す）。
   // それ以外のとき（同じ日の 2 回目以降や 404 ページ）は数を読むだけ。取れなければ何も出さない。
+  import { isKiriban } from '../lib/kiriban.js';
+
   const KEY = 'visit-counted-on';
+
+  // キリ番のダイアログを開く（数えた結果がキリ番だったときだけ呼ぶ）
+  const showKiriban = (count: number) => {
+    const dialog = document.querySelector<HTMLDialogElement>('[data-kiriban-dialog]');
+    if (!dialog || dialog.open) return;
+    const fill = (template = '') => template.replaceAll('{n}', String(count));
+    const number = dialog.querySelector('[data-kiriban-number]');
+    const message = dialog.querySelector('[data-kiriban-message]');
+    const share = dialog.querySelector<HTMLAnchorElement>('[data-kiriban-share]');
+    if (number) number.textContent = String(count).padStart(6, '0');
+    if (message) message.textContent = fill(dialog.dataset.message);
+    if (share) {
+      // 本文の次の行に、ハッシュタグとメンションを付ける。URL は付けない（本文の yonu.work が X でリンクになるため）。
+      // メンションを先頭に置くと返信扱いになり、フォロワーのタイムラインに出にくいので最後に置く
+      const tags = ['#yonuwork', dialog.dataset.mention].filter(Boolean).join(' ');
+      // 空白や改行を + ではなく %20・%0A にするため、URLSearchParams ではなく encodeURIComponent で組み立てる
+      share.href = `https://x.com/intent/post?text=${encodeURIComponent(`${fill(dialog.dataset.shareText)}\n${tags}`)}`;
+    }
+    // 枠の外（背景）を押しても閉じる
+    dialog.onclick = (event) => {
+      if (event.target === dialog) dialog.close();
+    };
+    dialog.showModal();
+  };
   let cachedCount: number | null = null;
   let controller: AbortController | null = null;
 
@@ -92,8 +146,15 @@ const scissorsPath = 'M19 3l-6 6l2 2l7-7V3m-10 9.5a.5.5 0 0 1-.5-.5a.5.5 0 0 1 .
           try { localStorage.setItem(KEY, today); } catch {}
         }
         renderCount(counter, count);
+        if (shouldCount && isKiriban(count)) showKiriban(count);
       } catch {}
     };
+
+    // 開発サーバーでだけ、?kiriban=200 のように付けるとダイアログを試せる（カウンターの API は手元では動かないため）
+    if (import.meta.env.DEV) {
+      const preview = Number(new URLSearchParams(location.search).get('kiriban'));
+      if (preview > 0) showKiriban(preview);
+    }
 
     // ページの表示を邪魔しないよう、読み込みが終わってから問い合わせる
     if (document.readyState === 'complete') show();
@@ -122,6 +183,112 @@ const scissorsPath = 'M19 3l-6 6l2 2l7-7V3m-10 9.5a.5.5 0 0 1-.5-.5a.5.5 0 0 1 .
     color: var(--accent-cool);
     font-size: .78rem;
     letter-spacing: .15em;
+  }
+
+  .kiriban-dialog {
+    width: min(calc(100% - 32px), 420px);
+    padding: 0;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-main);
+    box-shadow: 0 16px 48px rgba(7, 16, 26, .35);
+  }
+
+  .kiriban-dialog::backdrop {
+    background: rgba(7, 16, 26, .55);
+  }
+
+  .kiriban-dialog[open] {
+    animation: kiriban-in 320ms cubic-bezier(0.2, 0, 0, 1.4);
+  }
+
+  @keyframes kiriban-in {
+    from { opacity: 0; transform: scale(.85) rotate(-2deg); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kiriban-dialog[open] {
+      animation: none;
+    }
+  }
+
+  .kiriban-head {
+    display: flex;
+    justify-content: space-between;
+    padding: .5rem 1rem;
+    background: var(--accent-strong);
+    color: var(--bg-card);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: .72rem;
+    letter-spacing: .2em;
+  }
+
+  .kiriban-body {
+    padding: 1.5rem 1.25rem 1.25rem;
+    text-align: center;
+  }
+
+  .kiriban-title {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .kiriban-number {
+    display: inline-block;
+    margin: .9rem 0;
+    padding: .35rem 1rem;
+    border: 2px dashed var(--accent-strong);
+    color: var(--accent-strong);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 1.6rem;
+    letter-spacing: .12em;
+  }
+
+  .kiriban-message {
+    margin: 0 0 .4rem;
+    font-size: .92rem;
+    line-height: 1.7;
+  }
+
+  .kiriban-note {
+    margin: 0;
+    font-size: .78rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .kiriban-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .6rem;
+    margin-top: 1.25rem;
+  }
+
+  .kiriban-share,
+  .kiriban-close {
+    display: inline-block;
+    padding: .5rem 1rem;
+    border: 1px solid var(--accent-strong);
+    font-size: .8rem;
+    font-weight: 700;
+  }
+
+  .kiriban-share {
+    background: var(--accent-strong);
+    color: var(--bg-card);
+  }
+
+  .kiriban-close {
+    background: transparent;
+    color: var(--accent-strong);
+  }
+
+  .kiriban-share:hover,
+  .kiriban-close:hover {
+    opacity: .85;
   }
 
   @media (max-width: 767px) {

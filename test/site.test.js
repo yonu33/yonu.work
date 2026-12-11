@@ -41,6 +41,7 @@ import {
   tileRect,
   viewBoxFor,
 } from '../src/lib/travel.js';
+import { isKiriban } from '../src/lib/kiriban.js';
 import { OPENED_ON, openDay } from '../src/lib/openDays.js';
 import { walkingCatSize } from '../src/lib/walkingCat.js';
 
@@ -430,6 +431,13 @@ describe('翻訳（src/i18n）のチェック', () => {
     assert.match(fileName, /^unifont-zh\.[0-9a-f]{10}\.woff2$/);
     assert.equal(Buffer.from(data).subarray(0, 4).toString('latin1'), 'wOF2');
     assert.ok(data.length < 60 * 1024, `フォントが大きすぎます（${Math.round(data.length / 1024)}KB）。文字を絞れていない可能性があります`);
+  });
+});
+
+describe('キリ番のチェック', () => {
+  it('isKiriban: 100 以上の、100 の倍数・ゾロ目・連番だけがキリ番', () => {
+    for (const n of [100, 111, 123, 200, 222, 234, 345, 777, 1000, 1111, 1234, 1500, 3456, 12345]) assert.ok(isKiriban(n), `${n} はキリ番のはずです`);
+    for (const n of [0, 1, 11, 12, 99, 101, 124, 129, 210, 321, 1001, 1235, 2468, -100, 1.5, NaN]) assert.ok(!isKiriban(n), `${n} はキリ番ではないはずです`);
   });
 });
 
