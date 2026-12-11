@@ -30,4 +30,10 @@ export const articleTitles = [
     ko: '‘미들웨어’란 결국 뭘까? 의미는 하나!가 아니야!!',
     zh: '“中间件”到底是什么？意思只有一个！……才怪！！',
   },
+  {
+    ja: 'AI時代こそ、個人HPと相互リンクを──来たるべき「ウェブ・ルネサンス」のために',
+    en: 'Personal Homepages and Mutual Links Matter More in the Age of AI: Toward the Coming “Web Renaissance”',
+    ko: 'AI 시대야말로 개인 홈페이지와 상호 링크를: 다가올 ‘웹 르네상스’를 위하여',
+    zh: '正因身处AI时代，才更需要个人主页与友情链接——为了即将到来的“网络文艺复兴”',
+  },
 ];
