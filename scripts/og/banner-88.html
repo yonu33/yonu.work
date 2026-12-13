@@ -1,0 +1,55 @@
+<!doctype html>
+<!--
+  相互リンク用の小さいバナー（public/banner-88.png, 88×31）のひな形。scripts/generate-og.mjs がブラウザで開いて撮影する。
+  banner.html（200×40）と同じ乗車券の見た目。左右の切り欠きは透明。
+  文字は「yonu.work」。DotGothic16 は 16px（半角 1 文字 8px、9 文字で 72px）でないとドットがそろわないので、
+  猫を並べる幅はなく、文字だけにしている。
+  文言や配色を変えたら `npm run og -- banner-88` で作り直す。
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=block" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 88px; height: 31px; overflow: hidden; background: transparent; }
+  body { font-family: "DotGothic16", sans-serif; font-size: 16px; line-height: 16px; }
+  .ticket {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    background: #ffffff;
+    border: 1px solid #9db4ca;
+    -webkit-mask:
+      radial-gradient(circle 4px at 0 50%, transparent 4px, #000 4px) left / 51% 100% no-repeat,
+      radial-gradient(circle 4px at 100% 50%, transparent 4px, #000 4px) right / 51% 100% no-repeat;
+  }
+  .notch {
+    position: absolute;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
+    border: 1px solid #9db4ca;
+    border-radius: 50%;
+  }
+  .notch-left { left: -5px; clip-path: inset(0 0 0 5px); }
+  .notch-right { right: -5px; clip-path: inset(0 5px 0 0); }
+  .main {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    color: #1b2f48;
+  }
+</style>
+</head>
+<body>
+  <div class="ticket">
+    <p class="main">yonu.work</p>
+  </div>
+  <div class="notch notch-left"></div>
+  <div class="notch notch-right"></div>
+</body>
+</html>

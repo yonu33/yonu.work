@@ -7,13 +7,15 @@ import { getMutualLinks } from '../lib/mutualLinks.js';
 const { language, t } = useLanguage(Astro.props.lang);
 const mutualLinks = await getMutualLinks();
 
-// 「このサイトへのリンク」に載せる情報
+// 「このサイトへのリンク」に載せる情報。image があれば、URL の上に実物を出す（バナーは scripts/og/banner*.html から `npm run og` で作る）
 const linkKit = [
   { label: t.linkKitName, value: 'yonu.work' },
   { label: 'URL', value: new URL(language.path, 'https://yonu.work').href },
   { label: t.linkKitDescription, value: t.siteDescription },
   { label: format(t.linkKitIcon, { format: 'PNG' }), value: 'https://yonu.work/favicon.png' },
   { label: format(t.linkKitIcon, { format: 'SVG' }), value: 'https://yonu.work/favicon.svg' },
+  { label: format(t.linkKitBanner, { size: '200×40' }), value: 'https://yonu.work/banner.png', image: { src: '/banner.png', width: 200, height: 40 } },
+  { label: format(t.linkKitBanner, { size: '88×31' }), value: 'https://yonu.work/banner-88.png', image: { src: '/banner-88.png', width: 88, height: 31 } },
 ];
 ---
 
@@ -89,7 +91,14 @@ const linkKit = [
         <div>
           <dt>{row.label}</dt>
           <dd>
-            <code>{row.value}</code>
+            {row.image ? (
+              <span class="link-kit-banner">
+                <img src={row.image.src} width={row.image.width} height={row.image.height} alt="" loading="lazy" />
+                <code>{row.value}</code>
+              </span>
+            ) : (
+              <code>{row.value}</code>
+            )}
             <button type="button" data-copy={row.value} data-label={t.copy} data-copied={t.copied} data-copy-failed={t.copyFailed} aria-label={format(t.copyItem, { label: row.label })}>{t.copy}</button>
           </dd>
         </div>

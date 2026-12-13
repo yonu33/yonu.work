@@ -108,9 +108,14 @@ describe('src/data の整合性チェック', () => {
     assert.match(headers, /^\/\*\n(?:  .+\n)*  Strict-Transport-Security: max-age=31536000\n/m, 'public/_headers の /* に HSTS がありません');
     assert.ok(!/includeSubDomains|preload/.test(headers.replace(/^#.*$/gm, '')), 'HSTS にサブドメインや事前登録を含めるときは、サブドメインがすべて https か確かめてください');
 
-    for (const asset of ['og.png', 'og-travel.png', 'favicon.svg', 'favicon.png', 'favicon-192.png', 'apple-touch-icon.png']) {
+    for (const asset of ['og.png', 'og-travel.png', 'favicon.svg', 'favicon.png', 'favicon-192.png', 'apple-touch-icon.png', 'banner.png', 'banner-88.png']) {
       const p = join(root, 'public', asset);
       assert.ok(existsSync(p) && statSync(p).size > 0, `public/${asset} が存在しません`);
+    }
+    // 相互リンク用のバナーは、決まった大きさ（PNG の 16〜23 バイト目に幅と高さが入っている）
+    for (const [asset, width, height] of [['banner.png', 200, 40], ['banner-88.png', 88, 31]]) {
+      const png = readFileSync(join(root, 'public', asset));
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, height], `public/${asset} が ${width}×${height} ではありません（npm run og で作り直してください）`);
     }
   });
 
