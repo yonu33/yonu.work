@@ -71,9 +71,9 @@ const browser = spawn(
 );
 
 try {
-  // ブラウザの起動を待って、開いているタブにつなぐ
+  // ブラウザの起動を待って、開いているタブにつなぐ（起動に 10 秒ほどかかることがあるので、20 秒まで待つ）
   let targets = [];
-  for (let i = 0; i < 50 && !targets.some((t) => t.type === 'page'); i++) {
+  for (let i = 0; i < 100 && !targets.some((t) => t.type === 'page'); i++) {
     await sleep(200);
     targets = await fetch(`http://127.0.0.1:${PORT}/json/list`).then((r) => r.json()).catch(() => []);
   }
