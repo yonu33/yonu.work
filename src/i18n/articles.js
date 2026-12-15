@@ -36,4 +36,10 @@ export const articleTitles = [
     ko: 'AI 시대야말로 개인 홈페이지와 상호 링크를: 다가올 ‘웹 르네상스’를 위하여',
     zh: '正因身处AI时代，才更需要个人主页与友情链接——为了即将到来的“网络文艺复兴”',
   },
+  {
+    ja: '限界旅行er、韓国を12日間さまよう【中編：地方都市めぐり編】',
+    en: 'An Extreme Budget Traveler Wanders Korea for 12 Days (Part 2: Touring Regional Cities)',
+    ko: '한계 여행러, 한국을 12일간 헤매다(중편: 지방 도시 탐방 편)',
+    zh: '极限旅行者，在韩国漫游12天（中篇：地方城市巡游篇）',
+  },
 ];
