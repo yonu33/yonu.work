@@ -1201,11 +1201,17 @@ html[lang="ko"] [lang="ja"] {
   font-size: 9.5px;
 }
 
-.gh-contrib-lv0 { fill: color-mix(in srgb, var(--border-color) 38%, var(--bg-page)); }
-.gh-contrib-lv1 { fill: color-mix(in srgb, var(--accent-strong) 28%, var(--bg-page)); }
-.gh-contrib-lv2 { fill: color-mix(in srgb, var(--accent-strong) 52%, var(--bg-page)); }
-.gh-contrib-lv3 { fill: color-mix(in srgb, var(--accent-strong) 76%, var(--bg-page)); }
-.gh-contrib-lv4 { fill: var(--accent-strong); }
+/* 草のない日（lv0）は背景になじませ、いちばん薄い草（lv1）との差を大きくとる */
+.gh-contrib-lv0 { fill: #e9eff6; }
+.gh-contrib-lv1 { fill: #86abe6; }
+.gh-contrib-lv2 { fill: #4a7fd6; }
+.gh-contrib-lv3 { fill: #0645ad; }
+.gh-contrib-lv4 { fill: #04245c; }
+:root.dark .gh-contrib-lv0 { fill: #2a425b; }
+:root.dark .gh-contrib-lv1 { fill: #4d85ba; }
+:root.dark .gh-contrib-lv2 { fill: #74aee4; }
+:root.dark .gh-contrib-lv3 { fill: #a9d5ff; }
+:root.dark .gh-contrib-lv4 { fill: #eaf6ff; }
 
 .gh-languages {
   margin-top: 1rem;
