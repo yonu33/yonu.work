@@ -39,7 +39,7 @@ export const mutualLinks = [
   {
     name: "そらい",
     siteName: "Sorai",
-    url: "https://sudo-sorai.dev/",
+    url: "https://sorai.dev/",
     description: "Web Front / Game Developer",
     // サイトの写真はスクリプトで読み込まれ、ページから URL を探せないので GitHub のアイコン
     icon: "https://github.com/sorai-loop.png",
