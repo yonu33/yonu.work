@@ -42,4 +42,10 @@ export const articleTitles = [
     ko: '한계 여행러, 한국을 12일간 헤매다(중편: 지방 도시 탐방 편)',
     zh: '极限旅行者，在韩国漫游12天（中篇：地方城市巡游篇）',
   },
+  {
+    ja: '限界旅行er、韓国を12日間さまよう【後編：ソウル再訪〜帰国編】',
+    en: 'An Extreme Budget Traveler Wanders Korea for 12 Days (Part 3: Back to Seoul and Heading Home)',
+    ko: '한계 여행러, 한국을 12일간 헤매다(후편: 서울 재방문~귀국 편)',
+    zh: '极限旅行者，在韩国漫游12天（后篇：重访首尔至回国篇）',
+  },
 ];
