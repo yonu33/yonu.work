@@ -1585,19 +1585,6 @@ html[lang="ko"] [lang="ja"] {
   overflow-wrap: anywhere;
 }
 
-/* バナーは実物を URL の上に出す。ドット絵なので、拡大・縮小されてもにじまないようにする */
-.link-kit-banner {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: .35rem;
-  min-width: 0;
-}
-
-.link-kit-banner img {
-  image-rendering: pixelated;
-}
-
 .link-kit-rows button {
   padding: .2rem .6rem;
   border: 1px solid var(--border-color);

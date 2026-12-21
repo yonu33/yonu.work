@@ -1,10 +1,8 @@
 /**
- * OGP 画像（1200×630）と、相互リンク用のバナーを作るスクリプト。`npm run og` で実行する。
- *   - public/og.png         … トップページなど（scripts/og/og.html）
- *   - public/og-travel.png  … 足跡マップ（scripts/og/travel.html に、地図と数字を scripts/travel-og.mjs で入れる）
- *   - public/banner.png     … 相互リンク用のバナー 200×40（scripts/og/banner.html。切り欠きは透明）
- *   - public/banner-88.png  … 相互リンク用のバナー 88×31（scripts/og/banner-88.html。切り欠きは透明）
- * 1 つだけ作るときは `npm run og -- top`（travel・banner・banner-88 も同じ）。
+ * OGP 画像（1200×630）を作るスクリプト。`npm run og` で実行する。
+ *   - public/og.png        … トップページなど（scripts/og/og.html）
+ *   - public/og-travel.png … 足跡マップ（scripts/og/travel.html に、地図と数字を scripts/travel-og.mjs で入れる）
+ * 片方だけ作るときは `npm run og -- top` か `npm run og -- travel`。
  *
  * ひな形を手元のブラウザ（Edge か Chrome）で開いて撮影する。追加のパッケージは使わない。
  * ブラウザの場所を変えるときは、環境変数 OG_BROWSER にブラウザの実行ファイルのパスを入れる。
@@ -20,9 +18,6 @@ import { travelOgData, travelOgImage, travelOgMap, travelOgStamp } from './trave
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const jobs = [
   { name: 'top', template: 'scripts/og/og.html', output: 'public/og.png' },
-  // バナーは小さいので、4 倍で描いてから補間なしで縮める（pixelate）。そのまま 16px で描くと、ドット文字の輪郭がぼやけるため
-  { name: 'banner', template: 'scripts/og/banner.html', output: 'public/banner.png', width: 200, height: 40, transparent: true, pixelate: 4 },
-  { name: 'banner-88', template: 'scripts/og/banner-88.html', output: 'public/banner-88.png', width: 88, height: 31, transparent: true, pixelate: 4 },
   {
     name: 'travel',
     template: 'scripts/og/travel.html',
@@ -39,7 +34,7 @@ const jobs = [
   },
 ].filter((job) => !process.argv[2] || job.name === process.argv[2]);
 if (jobs.length === 0) {
-  console.error('作る画像は top・travel・banner・banner-88 のどれかを指定してください（省略するとすべて作る）');
+  console.error('作る画像は top か travel を指定してください（省略するとどちらも作る）');
   process.exit(1);
 }
 const WIDTH = 1200;
@@ -71,9 +66,9 @@ const browser = spawn(
 );
 
 try {
-  // ブラウザの起動を待って、開いているタブにつなぐ（起動に 10 秒ほどかかることがあるので、20 秒まで待つ）
+  // ブラウザの起動を待って、開いているタブにつなぐ
   let targets = [];
-  for (let i = 0; i < 100 && !targets.some((t) => t.type === 'page'); i++) {
+  for (let i = 0; i < 50 && !targets.some((t) => t.type === 'page'); i++) {
     await sleep(200);
     targets = await fetch(`http://127.0.0.1:${PORT}/json/list`).then((r) => r.json()).catch(() => []);
   }
@@ -103,13 +98,8 @@ try {
     });
 
   await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: false });
   for (const job of jobs) {
-    const width = job.width ?? WIDTH;
-    const height = job.height ?? HEIGHT;
-    const scale = job.pixelate ?? 1;
-    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false });
-    // 背景を透明にして撮る（バナーの切り欠きを、貼る先のサイトの背景色に溶け込ませるため）
-    await send('Emulation.setDefaultBackgroundColorOverride', job.transparent ? { color: { r: 0, g: 0, b: 0, a: 0 } } : {});
     const loaded = new Promise((resolve) => events.push((m) => m.method === 'Page.loadEventFired' && resolve()));
     await send('Page.navigate', { url: pathToFileURL(join(root, job.template)).href });
     await loaded;
@@ -120,10 +110,7 @@ try {
       expression: `(async () => {
         await document.fonts.ready;
         await Promise.all([...document.images].map((img) => img.complete ? null : new Promise((r) => { img.onload = img.onerror = r; })));
-        // ページに出ている文字で確かめる（Google Fonts は文字ごとにファイルが分かれていて、使わない文字の分は読み込まれないため）
-        const text = document.body.innerText.replace(/\s/g, '');
-        await document.fonts.load('16px "DotGothic16"', text);
-        return { font: document.fonts.check('16px "DotGothic16"', text), images: [...document.images].every((img) => img.naturalWidth > 0) };
+        return { font: document.fonts.check('96px "DotGothic16"'), images: [...document.images].every((img) => img.naturalWidth > 0) };
       })()`,
       awaitPromise: true,
       returnByValue: true,
@@ -131,33 +118,13 @@ try {
     if (!result.value.font) throw new Error('DotGothic16 を読み込めませんでした（インターネットにつながっているか確認してください）');
     if (!result.value.images) throw new Error('画像を読み込めませんでした');
 
-    let { data } = await send('Page.captureScreenshot', {
+    const { data } = await send('Page.captureScreenshot', {
       format: 'png',
-      clip: { x: 0, y: 0, width, height, scale: 1 },
+      clip: { x: 0, y: 0, width: WIDTH, height: HEIGHT, scale: 1 },
     });
-    if (scale > 1) {
-      // scale 倍の画像を、各 scale×scale マスの真ん中の色だけを拾って縮める（ドットの境目のぼかしを捨てる）
-      const { result: shrunk } = await send('Runtime.evaluate', {
-        expression: `(async () => {
-          const img = new Image();
-          img.src = 'data:image/png;base64,${data}';
-          await img.decode();
-          const canvas = document.createElement('canvas');
-          canvas.width = ${width};
-          canvas.height = ${height};
-          const ctx = canvas.getContext('2d');
-          ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(img, 0, 0, ${width}, ${height});
-          return canvas.toDataURL('image/png').split(',')[1];
-        })()`,
-        awaitPromise: true,
-        returnByValue: true,
-      });
-      data = shrunk.value;
-    }
     writeFileSync(join(root, job.output), Buffer.from(data, 'base64'));
     job.done?.();
-    console.log(`作成しました: ${job.output} (${width}×${height})`);
+    console.log(`作成しました: ${job.output} (${WIDTH}×${HEIGHT})`);
   }
   ws.close();
 } catch (error) {
