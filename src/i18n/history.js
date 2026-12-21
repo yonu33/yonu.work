@@ -212,4 +212,10 @@ export const historyTexts = [
     ko: '일본 ‘방위성 사이버 콘테스트 U-25 학생 대회’([[防衛省サイバーコンテストU-25学生大会]])에 팀으로 참가',
     zh: '以团队身份参加日本“防卫省网络安全竞赛U-25学生大赛”（[[防衛省サイバーコンテストU-25学生大会]]）',
   },
+  {
+    ja: 'AizuDMC主催『GLAZE 55』にDJとして出演（会場：karan堂）',
+    en: 'Performed as a DJ at “GLAZE 55,” hosted by AizuDMC (venue: [[karan堂]])',
+    ko: 'AizuDMC 주최 ‘GLAZE 55’에 DJ로 출연(장소: [[karan堂]])',
+    zh: '以DJ身份参加AizuDMC主办的“GLAZE 55”（场地：[[karan堂]]）',
+  },
 ];

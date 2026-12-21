@@ -42,5 +42,6 @@ export const history = [
   { date: "2026.08.28 - 09.08", type: "hobby", text: "韓国に12日間滞在（ソウル・義王・水原・釜山・全州・光州・益山・群山・大田・仁川）", trip: "korea-2026-summer" },
   { date: "2026.10.17 - 10.18", type: "compete", text: "『JPHACKS 2026 Hack Day』仙台会場にチーム参加、ブロックスポンサー賞を受賞", href: "https://jphacks.com/2026/hackday/sd/" },
   { date: "2026.11.01", type: "organize", text: "『TSKaigi Sendai 2026』にスタッフとして参加", href: "https://tskaigi.connpass.com/event/399797/" },
-  { date: "2026.11.29", type: "compete", text: "『防衛省サイバーコンテストU-25学生大会』にチーム参加", href: "https://www.mod.go.jp/j/approach/defense/cyber/c_contest/modccu25.html" }
+  { date: "2026.11.29", type: "compete", text: "『防衛省サイバーコンテストU-25学生大会』にチーム参加", href: "https://www.mod.go.jp/j/approach/defense/cyber/c_contest/modccu25.html" },
+  { date: "2026.12.20", type: "hobby", text: "AizuDMC主催『GLAZE 55』にDJとして出演（会場：karan堂）", href: "https://x.com/aizudmc/status/2133102006625878268" }
 ];
