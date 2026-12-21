@@ -73,33 +73,33 @@ export function flipFrame(oldChars, newChars, progress, step = 0) {
 //   firstText … 先頭のテキストノードだけを差し替える（横の件数 <span> や <small> 注記を残すため）
 //   textNodes … 要素内の各テキストノードをそのまま個別に差し替える（.ticket-caption の <wbr> 折り返しを崩さないため）
 // lock を付けた要素は、文字替えの間だけ、大きさを新しい言語のときの大きさに固定する。
-// 足跡マップは、ボタンや文章の折り返しが途中で変わると、下にある地図が上下に動いてしまうため。
+// 途中の文字数や折り返しの変化でカードや表の箱サイズが変わって画面がガタつくのを防ぐため、HTML の対象には基本すべて付ける。
 const TARGET_GROUPS = [
-  { selector: '.ticket-caption', mode: 'textNodes' },
-  { selector: '.ticket-bio-stack > span:first-child', mode: 'element' },
-  { selector: '.ticket-stamp-sub', mode: 'element' },
-  { selector: '.section-title h2', mode: 'firstText' },
-  { selector: '#next-section-sub', mode: 'element' },
-  { selector: '#profile .resume-sheet dt', mode: 'element' },
-  { selector: '#profile .resume-sheet dd', mode: 'element' },
-  { selector: '#profile .space-y-2 dd', mode: 'element' },
-  { selector: '[data-project-card] h3', mode: 'element' },
-  { selector: '[data-project-card] p', mode: 'element' },
-  { selector: '[data-project-card] .project-toggle', mode: 'element' },
-  { selector: '#history-filter button', mode: 'firstText' },
-  { selector: '#history .marsu-row .history-type', mode: 'element' },
-  { selector: '#history .marsu-row > a, #history .marsu-row > span:last-child', mode: 'element' },
-  { selector: '#history-toggle', mode: 'element' },
-  { selector: '#history a[href$="travel/"]', mode: 'element' },
-  { selector: '#articles h3', mode: 'element' },
-  { selector: '.articles-more > span', mode: 'element' },
-  { selector: '.articles-more a:last-child', mode: 'element' },
-  { selector: '#links .contact-copy-badge', mode: 'element' },
-  { selector: '.link-kit h3', mode: 'element' },
-  { selector: '.link-kit p', mode: 'element' },
-  { selector: '.link-kit dt', mode: 'element' },
-  { selector: '.link-kit dd code', mode: 'element' },
-  { selector: '.link-kit button', mode: 'element' },
+  { selector: '.ticket-caption', mode: 'textNodes', lock: true },
+  { selector: '.ticket-bio-stack > span:first-child', mode: 'element', lock: true },
+  { selector: '.ticket-stamp-sub', mode: 'element', lock: true },
+  { selector: '.section-title h2', mode: 'firstText', lock: true },
+  { selector: '#next-section-sub', mode: 'element', lock: true },
+  { selector: '#profile .resume-sheet dt', mode: 'element', lock: true },
+  { selector: '#profile .resume-sheet dd', mode: 'element', lock: true },
+  { selector: '#profile .cert-list li > span', mode: 'element', lock: true },
+  { selector: '[data-project-card] h3', mode: 'element', lock: true },
+  { selector: '[data-project-card] p', mode: 'element', lock: true },
+  { selector: '[data-project-card] .project-toggle', mode: 'element', lock: true },
+  { selector: '#history-filter button', mode: 'firstText', lock: true },
+  { selector: '#history .marsu-row .history-type', mode: 'element', lock: true },
+  { selector: '#history .marsu-row > a, #history .marsu-row > span:last-child', mode: 'element', lock: true },
+  { selector: '#history-toggle', mode: 'element', lock: true },
+  { selector: '#history a[href$="travel/"]', mode: 'element', lock: true },
+  { selector: '#articles h3', mode: 'element', lock: true },
+  { selector: '.articles-more > span', mode: 'element', lock: true },
+  { selector: '.articles-more a:last-child', mode: 'element', lock: true },
+  { selector: '#links .contact-copy-badge', mode: 'element', lock: true },
+  { selector: '.link-kit h3', mode: 'element', lock: true },
+  { selector: '.link-kit p', mode: 'element', lock: true },
+  { selector: '.link-kit dt', mode: 'element', lock: true },
+  { selector: '.link-kit dd code', mode: 'element', lock: true },
+  { selector: '.link-kit button', mode: 'element', lock: true },
   // ---------- 足跡マップ（見出しの h2 は、上の .section-title h2 と同じ） ----------
   { selector: '.travel-back-link', mode: 'element', lock: true },
   { selector: '.travel-page .section-title h1', mode: 'element', lock: true },
@@ -197,7 +197,14 @@ const isOneLine = (el) => {
 /** lock を付けた要素の大きさを、今（新しい言語）の大きさに固定するスタイル。SVG の文字は大きさが変わらないので要らない */
 const lockedSize = (el, rect) => {
   if (!(el instanceof HTMLElement)) return {};
-  const size = { width: `${rect.width}px`, height: `${rect.height}px`, overflow: 'clip' };
+  const style = getComputedStyle(el);
+  const size = {
+    width: `${rect.width}px`,
+    height: `${rect.height}px`,
+    overflow: 'clip',
+    boxSizing: 'border-box',
+    ...(style.display === 'inline' ? { display: 'inline-block', verticalAlign: 'bottom' } : {}),
+  };
   return isOneLine(el) ? { ...size, whiteSpace: 'nowrap' } : size;
 };
 
@@ -256,9 +263,9 @@ export function playTextFlip(snapshot, root = document) {
         nodes.forEach((node, partIndex) => {
           pushTextNodeItem(el, node, oldParts[partIndex] ?? '', node.textContent ?? '', rect.top);
         });
-        // 途中フレームで一時的に 1 行に縮んで猫が上下しないよう、要素全体の高さを固定する
+        // 途中フレームで一時的に縮んだり伸びたりして箱がガタつかないよう、要素全体の大きさを固定する
         if (items.length > startCount && rect.height > 0) {
-          items[startCount].styles = { minHeight: `${Math.ceil(rect.height)}px` };
+          items[startCount].styles = lock ? lockedSize(el, rect) : { minHeight: `${Math.ceil(rect.height)}px` };
         }
         return;
       }
