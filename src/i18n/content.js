@@ -39,16 +39,22 @@ export const content = [
   { ja: '旅行、音楽、韓国語', en: 'Travel, music, Korean', ko: '여행, 음악, 한국어', zh: '旅行、音乐、韩语' },
   { ja: '関心領域', en: 'Interests', ko: '관심 분야', zh: '关注领域' },
   {
-    ja: 'AI / LLM, Web開発, セキュリティ, 電子工作',
+    ja: 'AI / LLM、Web開発、セキュリティ、電子工作',
     en: 'AI / LLMs, web development, security, electronics',
     ko: 'AI / LLM, 웹 개발, 보안, 전자공작',
     zh: 'AI / LLM、Web开发、网络安全、电子制作',
   },
   {
-    ja: '基本情報技術者, 危険物取扱者乙種4類, 韓国語（旅行に十分な程度）',
-    en: 'Fundamental Information Technology Engineer (Japan), Hazardous Materials Handler Class B Group 4 (Japan), Korean (enough for travel)',
-    ko: '기본정보기술자(일본), 위험물취급자 을종 제4류(일본), 한국어(여행에 충분한 정도)',
-    zh: '基本信息技术者（日本）、危险物品处理者乙种第4类（日本）、韩语（足以应付旅行）',
+    ja: '基本情報技術者',
+    en: 'Fundamental Information Technology Engineer (Japan)',
+    ko: '기본정보기술자(일본)',
+    zh: '基本信息技术者（日本）',
+  },
+  {
+    ja: '危険物取扱者乙種4類',
+    en: 'Hazardous Materials Handler Class B Group 4 (Japan)',
+    ko: '위험물취급자 을종 제4류(일본)',
+    zh: '危险物品处理者乙种第4类（日本）',
   },
 
   // 連絡先のひとこと（profile.js の contacts の note）
@@ -77,13 +83,6 @@ export const content = [
     ko: 'Raspberry Pi 4 Model B 4GB, RasTech 카메라 모듈',
     zh: 'Raspberry Pi 4 Model B 4GB, RasTech摄像头模块',
   },
-  {
-    ja: 'MoveGUI by Handの21点ハンドランドマーク認識とジェスチャ操作一覧',
-    en: "MoveGUI by Hand's 21-point hand landmark recognition and its list of gestures",
-    ko: 'MoveGUI by Hand의 손 랜드마크 21개 인식과 제스처 조작 목록',
-    zh: 'MoveGUI by Hand的21点手部关键点识别与手势操作列表',
-  },
-
   // gakushoku-bot（「Discord に届く」ことが作った理由なので、訳でも Discord を残す）
   {
     ja: '毎日定時に会津大学の学食メニューをDiscordへ通知するBot',
@@ -97,13 +96,6 @@ export const content = [
     ko: '식단이 Discord로 자동으로 오면 편리할 것 같아 제작. 매일 정해진 시간에 아이즈대학 학식 메뉴를 Discord로 알려 주는 애플리케이션. 10:00에 ‘오늘의 런치’, 15:30에 ‘저녁 세트’, 19:00에 ‘내일 메뉴 예고’를 알려 준다.',
     zh: '觉得菜单能自动发到Discord会很方便，于是制作了它。每天定时把会津大学食堂菜单发送到Discord的应用程序。10:00发送“今日午餐”，15:30发送“晚餐套餐”，19:00发送“明日菜单预告”。',
   },
-  {
-    ja: 'gakushoku-botの定時通知スケジュールとDiscord通知イメージ',
-    en: "gakushoku-bot's posting schedule and a sample Discord post",
-    ko: 'gakushoku-bot의 알림 시간표와 Discord 알림 예시',
-    zh: 'gakushoku-bot的定时通知时间表与Discord通知示例',
-  },
-
   // uoa-hub-auth-bot
   {
     ja: '大学Discordのメール認証＆自動ロール付与システム',
@@ -117,13 +109,6 @@ export const content = [
     ko: '수작업이던 아이즈대학 학생 확인을 자동화하고 싶어 제작. 대학 커뮤니티와 관련 단체의 Discord 서버 참가자를 위한 이메일 인증 시스템. 대학 도메인의 이메일 주소로 인증하면 역할을 자동으로 부여한다.',
     zh: '想把原本手动进行的会津大学学生身份确认自动化，于是制作了它。面向大学社群及相关团体Discord服务器成员的邮箱验证系统。用大学域名的邮箱地址完成验证后，自动分配身份组。',
   },
-  {
-    ja: 'uoa-hub-auth-botの学籍メール認証からロール自動付与までの流れ',
-    en: 'How uoa-hub-auth-bot works, from verifying a university email address to assigning a role automatically',
-    ko: 'uoa-hub-auth-bot의 학교 이메일 인증부터 역할 자동 부여까지의 흐름',
-    zh: 'uoa-hub-auth-bot从学校邮箱验证到自动分配身份组的流程',
-  },
-
   // akabeko-reminder-bot
   {
     ja: '会津弁で喋る中規模コミュニティ向けリマインダーBot',
@@ -137,13 +122,6 @@ export const content = [
     ko: '모두에게 공통된 일정을 한꺼번에 자동으로 알리고 싶어 제작. Discord에 등록한 일정을 역할이나 개별 사용자에게 아이즈 사투리로 멘션해 알리는, 중간 규모 커뮤니티용 리마인더 봇.',
     zh: '想把大家共同的日程一次性自动通知出去，于是制作了它。用会津方言@在Discord上登记了日程的身份组或个人用户，面向中等规模社群的提醒Bot。',
   },
-  {
-    ja: 'akabeko-reminder-botのスラッシュコマンドと会津弁リマインド通知イメージ',
-    en: "akabeko-reminder-bot's slash commands and a sample reminder in the Aizu dialect",
-    ko: 'akabeko-reminder-bot의 슬래시 명령어와 아이즈 사투리 알림 예시',
-    zh: 'akabeko-reminder-bot的斜杠命令与会津方言提醒示例',
-  },
-
   // もうつく（アプリの画面に出ているローマ字の名前に合わせる）
   { ja: 'もうつく', en: 'Motsuku', ko: 'Motsuku', zh: 'Motsuku' },
   {

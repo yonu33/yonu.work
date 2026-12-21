@@ -12,9 +12,7 @@ export const projects = [
       Backend: "Python (MediaPipe, scikit-learn, NumPy, PyAutoGUI, OpenCV, Joblib)",
       Infrastructure: "Raspberry Pi 4 Model B 4GB, RasTechカメラモジュール"
     },
-    github: "非公開",
-    image: "/projects/movegui-by-hand.png",
-    imageAlt: "MoveGUI by Handの21点ハンドランドマーク認識とジェスチャ操作一覧"
+    github: "非公開"
   },
   {
     id: "gakushoku-bot",
@@ -29,9 +27,7 @@ export const projects = [
       Infrastructure: "Cloudflare Workers (Cron Triggers)",
       Test: "Node.js test runner, GitHub Actions"
     },
-    github: "https://github.com/yonu33/gakushoku-bot",
-    image: "/projects/gakushoku-bot.png",
-    imageAlt: "gakushoku-botの定時通知スケジュールとDiscord通知イメージ"
+    github: "https://github.com/yonu33/gakushoku-bot"
   },
   {
     id: "uoa-hub-auth-bot",
@@ -47,9 +43,7 @@ export const projects = [
       Infrastructure: "Cloudflare Workers, Google Apps Script"
     },
     github: "非公開",
-    article: "https://qiita.com/yonu/items/fcaac74ca97eb41835b7",
-    image: "/projects/uoa-hub-auth-bot.png",
-    imageAlt: "uoa-hub-auth-botの学籍メール認証からロール自動付与までの流れ"
+    article: "https://qiita.com/yonu/items/fcaac74ca97eb41835b7"
   },
   {
     id: "akabeko-reminder-bot",
@@ -64,9 +58,7 @@ export const projects = [
       Database: "SQLite",
       Infrastructure: "Docker, Docker Compose, Raspberry Pi 4 Model B"
     },
-    github: "https://github.com/yonu33/akabeko-reminder-bot",
-    image: "/projects/akabeko-reminder-bot.png",
-    imageAlt: "akabeko-reminder-botのスラッシュコマンドと会津弁リマインド通知イメージ"
+    github: "https://github.com/yonu33/akabeko-reminder-bot"
   },
   {
     id: "motsuku",

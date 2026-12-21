@@ -1,0 +1,13 @@
+---
+// 技術スタックと資格の欄のドット絵アイコン（src/data/techIcons.js）。16 の倍数（16px / 32px）で出す。
+// 色はテーマに合わせて CSS で付ける（.tech-icon-line・.tech-icon-fill）。分類の名前が横にあるので、読み上げない
+import { techIcons } from '../data/techIcons.js';
+import { toPaths } from '../lib/pixelArt.js';
+
+const { name, size = 16 } = Astro.props;
+const paths = toPaths(techIcons[name], { '#': 'tech-icon-line', '+': 'tech-icon-fill', '.': 'transparent' });
+---
+
+<svg viewBox="0 0 16 16" width={size} height={size} shape-rendering="crispEdges" aria-hidden="true" class="tech-icon">
+  {paths.map(({ color, d }) => <path class={color} d={d} />)}
+</svg>

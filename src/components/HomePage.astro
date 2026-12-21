@@ -4,6 +4,7 @@ import Hero from './Hero.astro';
 import Articles from './Articles.astro';
 import MutualLinks from './MutualLinks.astro';
 import Footer from './Footer.astro';
+import TechIcon from './TechIcon.astro';
 import { profile } from '../data/profile.js';
 import { projects } from '../data/projects.js';
 import { history, historyTypes } from '../data/history.js';
@@ -47,6 +48,10 @@ const [githubContributions, githubLanguages, projectRepoStats, projectImages] = 
     project.image === false ? '' : optimizeProjectImage(project.image || await getProjectSiteImage(project.site))
   ))),
 ]);
+
+// ツリー最下段のサマリ（実ディレクトリ数・項目数）
+const stackDirCount = profile.tech.length + 1;
+const stackItemCount = profile.tech.reduce((sum, g) => sum + g.items.length, 0) + profile.certifications.length;
 
 // 作ったもの：projects.js は作った順。サイトでは新しい順に並べ、LOG の番号は作った順のまま（新しいものほど大きい）
 const projectCards = projects.map((project, index) => ({
@@ -109,15 +114,21 @@ const sectionTitles = {
       </div>
       <div class="resume-grid">
         <div class="resume-left">
-          {/* data-nosnippet：検索結果の抜粋にこの表（誕生日・出身地など）を使わせない。見た目は変わらない */}
-          <dl class="resume-sheet divide-y divide-[var(--border-color)]" data-nosnippet>
-            {profile.personal.map(item => (
-              <div class="resume-row grid grid-cols-[5.5rem_1fr] gap-3 px-4 py-2">
-                <dt class="retro-label text-[10px] font-bold uppercase">{tr(item.label)}</dt>
-                <dd class="text-sm leading-relaxed text-[var(--text-main)]">{tr(item.value)}</dd>
-              </div>
-            ))}
-          </dl>
+          <div class="profile-card">
+            <div class="github-contributions-head">
+              <span>Profile</span>
+              <strong>Basic Info</strong>
+            </div>
+            {/* data-nosnippet：検索結果の抜粋にこの表（誕生日・出身地など）を使わせない。見た目は変わらない */}
+            <dl class="resume-sheet divide-y divide-[var(--border-color)]" data-nosnippet>
+              {profile.personal.map(item => (
+                <div class="resume-row grid grid-cols-[5.5rem_1fr] gap-3 px-4 py-2">
+                  <dt class="retro-label text-[10px] font-bold uppercase">{tr(item.label)}</dt>
+                  <dd class="text-sm leading-relaxed text-[var(--text-main)]">{tr(item.value)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
           <a
             href="https://github.com/yonu33"
             target="_blank"
@@ -169,16 +180,51 @@ const sectionTitles = {
             </div>
           )}
         </div>
-        <div>
-          <h3 class="retro-label text-[10px] font-bold mb-3">Technical Stack</h3>
-          <dl class="space-y-2">
-            {profile.tech.map(item => (
-              <div class="retro-panel px-4 py-2">
-                <dt class="text-xs font-black text-[var(--accent-strong)] mb-1">{item.cat}</dt>
-                <dd class="text-sm text-[var(--text-muted)] leading-relaxed">{tr(item.details)}</dd>
-              </div>
-            ))}
-          </dl>
+        <div class="profile-card stack-tree-card">
+          <div class="github-contributions-head">
+            <span>Profile</span>
+            <strong>~/stack</strong>
+          </div>
+          <div class="stack-tree">
+            <div class="stack-tree-cmd"><span class="stack-tree-prompt">$</span> tree ~/stack</div>
+            <ul class="stack-tree-list">
+              {profile.tech.map(item => (
+                <li class="stack-tree-node">
+                  <details open class="stack-tree-branch">
+                    <summary class="stack-tree-dir">
+                      <span class="stack-tree-caret" aria-hidden="true"></span>
+                      <TechIcon name={item.icon} size={16} />
+                      <span class="stack-tree-name">{item.dir}</span>
+                    </summary>
+                    <ul class="stack-tree-leaves">
+                      {item.items.map((name, idx) => (
+                        <li class={idx === item.items.length - 1 ? 'stack-tree-leaf stack-tree-leaf-last' : 'stack-tree-leaf'}>
+                          <span>{name}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                </li>
+              ))}
+              <li class="stack-tree-node stack-tree-node-last">
+                <details open class="stack-tree-branch">
+                  <summary class="stack-tree-dir">
+                    <span class="stack-tree-caret" aria-hidden="true"></span>
+                    <TechIcon name="medal" size={16} />
+                    <span class="stack-tree-name">certifications/</span>
+                  </summary>
+                  <ul class="cert-list stack-tree-leaves">
+                    {profile.certifications.map((name, idx) => (
+                      <li class={idx === profile.certifications.length - 1 ? 'stack-tree-leaf stack-tree-leaf-last' : 'stack-tree-leaf'}>
+                        <span>{tr(name)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </li>
+            </ul>
+            <div class="stack-tree-summary">{stackDirCount} directories, {stackItemCount} items</div>
+          </div>
         </div>
       </div>
     </section>

@@ -29,15 +29,16 @@ export const profile = {
     { label: "所属", value: "会津大学コンピュータ理工学部（2025年度入学・33期生）、GDGoC Aizu（Main Organizer）" },
     { label: "サークル", value: "カンフー部、DMC（DJ）、アニメ研究会、Zli（技術系）等" },
     { label: "趣味", value: "旅行、音楽、韓国語" },
-    { label: "関心領域", value: "AI / LLM, Web開発, セキュリティ, 電子工作"}
+    { label: "関心領域", value: "AI / LLM、Web開発、セキュリティ、電子工作" }
   ],
+  // 技術スタック。icon は src/data/techIcons.js の名前、dir はツリー表示のフォルダ名。メインで使うものを上・左に置く
   tech: [
-    { cat: "Languages", details: "C, C#, Python, JavaScript, TypeScript" },
-    { cat: "Frontend", details: "React, Astro, Vite, XAML (WPF), HTML / CSS, JavaScript" },
-    { cat: "Backend", details: ".NET, Python, JavaScript, TypeScript, Hono, GAS" },
-    { cat: "Database", details: "SQLite, Google Sheets, Cloudflare Workers KV" },
-    { cat: "Infrastructure", details: "Cloudflare Workers / Pages, Docker, Raspberry Pi" },
-    { cat: "Tools", details: "Git, GitHub, GitHub Actions, Vitest, MediaPipe, Discord API / Webhook" },
-    { cat: "Other", details: "基本情報技術者, 危険物取扱者乙種4類, 韓国語（旅行に十分な程度）" }
-  ]
+    { cat: "Languages", dir: "languages/", icon: "code", items: ["JavaScript", "Python", "C#", "C"] },
+    { cat: "Web / Frameworks", dir: "web-frameworks/", icon: "window", items: ["Astro", "React", "Hono", "HTML / CSS", "Vite", ".NET (WPF)"] },
+    { cat: "Cloud / Infra", dir: "cloud-infra/", icon: "cloud", items: ["Cloudflare (Workers / Pages / D1 / KV)", "SQLite", "Docker", "Raspberry Pi"] },
+    { cat: "Tools", dir: "tools/", icon: "toolbox", items: ["Git / GitHub", "GitHub Actions", "Discord API", "Vitest", "GAS", "MediaPipe"] },
+    { cat: "Learning", dir: "learning/", icon: "book", items: ["TypeScript", "Rust"] }
+  ],
+  // 資格（翻訳は src/i18n/content.js）
+  certifications: ["基本情報技術者", "危険物取扱者乙種4類"]
 };

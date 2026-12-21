@@ -11,6 +11,7 @@ import { catColors, catFrames } from '../src/data/cat.js';
 import { history, historyTypes } from '../src/data/history.js';
 import { mutualLinks } from '../src/data/mutualLinks.js';
 import { profile } from '../src/data/profile.js';
+import { techIcons } from '../src/data/techIcons.js';
 import { projects } from '../src/data/projects.js';
 import { regionLevels, regionNotes, trips } from '../src/data/travel.js';
 import { MAP_GRID, PHONE_KOREA_SHIFT, regionById, regions } from '../src/data/travelMap.js';
@@ -114,6 +115,16 @@ describe('src/data の整合性チェック', () => {
     }
   });
 
+  it('技術スタック: アイコンは 16×16 で、使う文字は決まったものだけ。同じ技術を 2 回書いていない', () => {
+    for (const [name, rows] of Object.entries(techIcons)) {
+      assert.equal(rows.length, 16, `techIcons.js の ${name} が 16 行ではありません`);
+      for (const row of rows) assert.match(row, /^[#+.]{16}$/, `techIcons.js の ${name} に、16 文字でない行か、使えない文字があります: ${row}`);
+    }
+    for (const { cat, icon } of profile.tech) assert.ok(techIcons[icon], `${cat} の icon「${icon}」が techIcons.js にありません`);
+    const items = profile.tech.flatMap((group) => group.items);
+    assert.deepEqual(items.filter((item, i) => items.indexOf(item) !== i), [], 'profile.js の tech に、2 回以上出てくる技術があります');
+  });
+
   it('セクション見出しの英語表記と左右ナビ（tocItems / tocSections）が一致している', () => {
     const layoutSrc = readFileSync(join(root, 'src/layouts/Layout.astro'), 'utf8');
     const indexSrc = readFileSync(join(root, 'src/components/HomePage.astro'), 'utf8');
@@ -139,7 +150,7 @@ describe('翻訳（src/i18n）のチェック', () => {
   const sourceTexts = [
     profile.bio,
     ...profile.personal.flatMap((item) => [item.label, item.value]),
-    ...profile.tech.map((item) => item.details),
+    ...profile.certifications,
     ...profile.contacts.map((item) => item.note),
     ...projects.flatMap((p) => [p.title, p.summary, p.description, p.imageAlt, ...Object.values(p.stack)]),
     ...Object.values(historyTypes),

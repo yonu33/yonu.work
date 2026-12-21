@@ -12,7 +12,7 @@ Astro と Tailwind CSS で作った 1 ページの静的サイトで、Cloudflar
 
 | 変えたいもの | ファイル |
 | --- | --- |
-| プロフィール・技術スタック・連絡先 | `src/data/profile.js`。`sameAs` は検索エンジンに「同じ人のアカウント」と伝える一覧で、ページには表示しない（下の「検索エンジン向けの情報」） |
+| プロフィール・技術スタック・資格・連絡先 | `src/data/profile.js`。技術スタックと資格のドット絵アイコンは `src/data/techIcons.js`（自分で描いたもの）。`sameAs` は検索エンジンに「同じ人のアカウント」と伝える一覧で、ページには表示しない（下の「検索エンジン向けの情報」） |
 | 作ったもの | `src/data/projects.js` |
 | これまでの記録 | `src/data/history.js` |
 | 足跡マップ（訪れた場所・旅のルート） | `src/data/travel.js`（日本・韓国の地図座標は `src/data/travelMap.js`）。`/travel/`・`/en/travel/`・`/ko/travel/`・`/zh/travel/` で公開 |
@@ -138,7 +138,6 @@ npm run build     # dist/ に静的ビルド
 npm run preview   # ビルド結果をローカルで確認
 npm run og        # リンクを貼ったときの画像（public/og.png）を作り直す
 npm run cat       # 猫のドット絵（src/data/cat.js）から、サイトのアイコンと OGP 画像用の猫を作り直す
-npm run cards     # 作ったもののプレビュー画像（public/projects/*.png）を作り直す
 ```
 
 `npm run build` は、Cloudflare Pages でのビルドのために、最初に `npm install --legacy-peer-deps` を実行します。
@@ -221,5 +220,5 @@ src/
 functions/      Cloudflare Pages Functions（アクセスカウンターの API）
 db/             アクセスカウンター用の D1 データベースの表の定義
 public/         そのまま配信するファイル（アイコン画像、OGP 画像、_headers、_redirects、robots.txt）
-scripts/        OGP 画像・作品の画像・猫のアイコンを作るスクリプトと、OGP 画像のひな形（og/og.html・og/cat.png）
+scripts/        OGP 画像・猫のアイコンを作るスクリプトと、OGP 画像のひな形（og/og.html・og/cat.png）
 ```
