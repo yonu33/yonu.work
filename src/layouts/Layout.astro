@@ -78,36 +78,41 @@ const chineseFontCss = lang === 'zh'
   ? `@font-face{font-family:"UnifontZh";src:url("/fonts/${(await getChineseFont()).fileName}") format("woff2");font-display:swap;unicode-range:${chineseFontUnicodeRange}}`
   : '';
 
-// 検索エンジン向けの構造化データ（JSON-LD）。ページには表示されない。日本語版のトップページにだけ入れる
+// 検索エンジン向けの構造化データ（JSON-LD）。ページには表示されない。各言語のトップページに入れる
 // WebSite：検索結果に出すサイト名、Person：このサイトの持ち主と、同じ人のほかのアカウント
+const universityNames = { ja: '会津大学', en: 'The University of Aizu', ko: '아이즈대학', zh: '会津大学' };
 const siteUrl = absoluteUrl('/');
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'WebSite',
-      '@id': `${siteUrl}#website`,
-      name: siteName,
-      url: siteUrl,
-      inLanguage: languages.map(({ tag }) => tag),
-      description: siteDescription,
-      author: { '@id': `${siteUrl}#person` },
-    },
-    {
-      '@type': 'Person',
-      '@id': `${siteUrl}#person`,
-      name: profile.name,
-      alternateName: 'yonu33',
-      url: siteUrl,
-      image: profile.avatar,
-      description: t.personDescription,
-      affiliation: { '@type': 'CollegeOrUniversity', name: '会津大学', url: 'https://www.u-aizu.ac.jp/' },
-      sameAs: profile.sameAs,
-    },
-  ],
-};
-// </script> などが紛れ込んでもタグが閉じないよう、< をエスケープしてから埋め込む
-const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
+const jsonLdText = isHome
+  ? JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebSite',
+          '@id': `${siteUrl}#website`,
+          name: siteName,
+          url: canonicalUrl,
+          inLanguage: language.tag,
+          description: siteDescription,
+          author: { '@id': `${siteUrl}#person` },
+        },
+        {
+          '@type': 'Person',
+          '@id': `${siteUrl}#person`,
+          name: profile.name,
+          alternateName: 'yonu33',
+          url: canonicalUrl,
+          image: profile.avatar,
+          description: t.personDescription,
+          affiliation: {
+            '@type': 'CollegeOrUniversity',
+            name: universityNames[language.code] ?? universityNames.ja,
+            url: 'https://www.u-aizu.ac.jp/',
+          },
+          sameAs: profile.sameAs,
+        },
+      ],
+    }).replaceAll('<', '\\u003c')
+  : '';
 ---
 
 <html lang={language.tag} transition:animate={pageTransition}>
@@ -151,7 +156,7 @@ const jsonLdText = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
     <meta name="twitter:description" content={siteDescription} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
-    {isHome && lang === 'ja' && <script type="application/ld+json" set:html={jsonLdText} />}
+    {isHome && <script type="application/ld+json" set:html={jsonLdText} />}
     {/* data-preload-font … 言語を切り替えるとき、ページを差し替える前に読み込むフォントの名前（src/lib/languageSwitch.js） */}
     {/* data-preload-sample … そのフォントで表示する字の例（読み込みを始めるのに使う） */}
     {koreanFontCss && <style is:inline data-preload-font="Galmuri14" data-preload-sample="가" set:html={koreanFontCss}></style>}
