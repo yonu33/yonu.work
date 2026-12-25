@@ -65,7 +65,16 @@ async function load() {
   try {
     const repos = await fetchGithubJson(`https://api.github.com/users/${USER}/repos?per_page=100&type=owner`);
     const urls = collectLanguageUrls(repos, projects);
-    const languageLists = await Promise.all(urls.map((url) => fetchGithubJson(url)));
+    const settled = await Promise.allSettled(urls.map((url) => fetchGithubJson(url)));
+    const languageLists = [];
+    settled.forEach((result, i) => {
+      if (result.status === 'fulfilled') {
+        languageLists.push(result.value);
+      } else {
+        console.warn(`[githubLanguages] ${urls[i]} の取得に失敗しました: ${result.reason?.message ?? result.reason}`);
+      }
+    });
+    if (languageLists.length === 0) throw new Error('all language fetches failed');
     return summarizeLanguages(languageLists);
   } catch (error) {
     console.warn(`[githubLanguages] 取得に失敗したため予備の値を使います: ${error.message}`);

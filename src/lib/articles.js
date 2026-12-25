@@ -20,6 +20,8 @@ const CACHE_MS = 10 * 60 * 1000;
 const decodeEntities = (s = '') =>
   s
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
@@ -27,9 +29,10 @@ const decodeEntities = (s = '') =>
     .replace(/&amp;/g, '&')
     .trim();
 
-/** Date / 日付文字列 → "YYYY.MM.DD"（日本時間） */
+/** Date / 日付文字列 → "YYYY.MM.DD"（日本時間。解釈できない日付は空文字） */
 const formatDate = (value) => {
   const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
   const jst = new Date(d.getTime() + 9 * 60 * 60 * 1000);
   return jst.toISOString().slice(0, 10).replace(/-/g, '.');
 };
@@ -58,7 +61,7 @@ const ogImageOf = async (url) => {
  * Qiita のフィード（Atom）を読む。API はログインなしだと 1 時間に 60 回までで、
  * ビルドのサーバーでは使い切られていることがあるため、フィードから取る（xml は引数で渡せる：テスト用）
  */
-export async function fetchQiita(xml) {
+export async function fetchQiita(xml, { resolveOg = true } = {}) {
   xml ??= await fetchText(`https://qiita.com/${ACCOUNTS.qiita}/feed`);
   const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].slice(0, LIMIT);
   return Promise.all(
@@ -70,13 +73,13 @@ export async function fetchQiita(xml) {
         title: pick('title'),
         url,
         date: formatDate(pick('published')),
-        thumbnail: url ? await ogImageOf(url) : '',
+        thumbnail: resolveOg && url ? await ogImageOf(url) : '',
       };
     }),
   );
 }
 
-async function fetchZenn() {
+async function fetchZenn({ resolveOg = true } = {}) {
   const data = JSON.parse(await fetchText(`https://zenn.dev/api/articles?username=${ACCOUNTS.zenn}&order=latest`));
   return Promise.all(
     (data.articles ?? []).slice(0, LIMIT).map(async (item) => {
@@ -86,7 +89,7 @@ async function fetchZenn() {
         title: item.title,
         url,
         date: formatDate(item.published_at),
-        thumbnail: await ogImageOf(url),
+        thumbnail: resolveOg ? await ogImageOf(url) : '',
       };
     }),
   );
@@ -96,7 +99,7 @@ async function fetchZenn() {
  * note の RSS を読む（xml は引数で渡せるようにしてある：テスト用）。
  * 見出し画像のない記事は RSS に画像がないので、記事ページの OGP 画像（note が自動で作る、題名入りの画像）を使う
  */
-export async function fetchNote(xml) {
+export async function fetchNote(xml, { resolveOg = true } = {}) {
   xml ??= await fetchText(`https://note.com/${ACCOUNTS.note}/rss`);
   const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, LIMIT);
   return Promise.all(
@@ -108,14 +111,14 @@ export async function fetchNote(xml) {
         title: pick('title'),
         url,
         date: formatDate(pick('pubDate')),
-        thumbnail: pick('media:thumbnail') || (url ? await ogImageOf(url) : ''),
+        thumbnail: pick('media:thumbnail') || (resolveOg && url ? await ogImageOf(url) : ''),
       };
     }),
   );
 }
 
 /** はてなブログの RSS を読む（xml は引数で渡せるようにしてある：テスト用） */
-export async function fetchHatena(xml) {
+export async function fetchHatena(xml, { resolveOg = true } = {}) {
   xml ??= await fetchText(`${HATENA_BLOG}/rss`);
   const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, LIMIT);
   return Promise.all(
@@ -128,13 +131,18 @@ export async function fetchHatena(xml) {
         title: pick('title'),
         url,
         date: formatDate(pick('pubDate')),
-        thumbnail: enclosure || (url ? await ogImageOf(url) : ''),
+        thumbnail: enclosure || (resolveOg && url ? await ogImageOf(url) : ''),
       };
     }),
   );
 }
 
-const sources = { Qiita: () => fetchQiita(), Zenn: fetchZenn, note: () => fetchNote(), はてなブログ: () => fetchHatena() };
+const sources = {
+  Qiita: () => fetchQiita(undefined, { resolveOg: false }),
+  Zenn: () => fetchZenn({ resolveOg: false }),
+  note: () => fetchNote(undefined, { resolveOg: false }),
+  はてなブログ: () => fetchHatena(undefined, { resolveOg: false }),
+};
 
 async function load() {
   const results = await Promise.all(
@@ -147,11 +155,17 @@ async function load() {
       }
     }),
   );
-  return results
+  const top = results
     .flat()
     .filter((a) => a.title && a.url)
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, LIMIT);
+  // 表示する上位 LIMIT 件に絞ってから、サムネイル未取得の記事だけ OGP 画像を取りに行く
+  return Promise.all(
+    top.map(async (article) => (
+      article.thumbnail ? article : { ...article, thumbnail: await ogImageOf(article.url) }
+    )),
+  );
 }
 
 let cache = null;
