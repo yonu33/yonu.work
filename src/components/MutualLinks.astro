@@ -45,7 +45,7 @@ const linkKit = [
               height="48"
               class="w-full h-full object-cover"
               loading="lazy"
-              onerror="this.hidden = true; this.nextElementSibling.hidden = false;"
+              data-fallback-img
             />
           )}
           <span class="text-lg font-bold text-[var(--accent-strong)]" aria-hidden="true" hidden={Boolean(site.icon)}>{site.name.charAt(0)}</span>
@@ -99,9 +99,19 @@ const linkKit = [
 </section>
 
 <script>
-  const initLinkKitCopy = () => {
+  const initMutualLinks = () => {
+    document.querySelectorAll<HTMLImageElement>('#mutual-links img[data-fallback-img]').forEach((img) => {
+      const showFallback = () => {
+        img.hidden = true;
+        if (img.nextElementSibling instanceof HTMLElement) img.nextElementSibling.hidden = false;
+      };
+      if (img.complete && img.naturalWidth === 0) showFallback();
+      else img.addEventListener('error', showFallback, { once: true });
+    });
+
     document.querySelectorAll<HTMLButtonElement>('.link-kit [data-copy]').forEach((button) => {
       const label = button.dataset.label ?? button.textContent ?? '';
+      let timer = 0;
       button.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(button.dataset.copy ?? '');
@@ -109,11 +119,12 @@ const linkKit = [
         } catch {
           button.textContent = button.dataset.copyFailed ?? label;
         }
-        window.setTimeout(() => { button.textContent = label; }, 1500);
+        clearTimeout(timer);
+        timer = window.setTimeout(() => { button.textContent = label; }, 1500);
       });
     });
   };
 
-  initLinkKitCopy();
-  document.addEventListener('astro:after-swap', initLinkKitCopy);
+  initMutualLinks();
+  document.addEventListener('astro:after-swap', initMutualLinks);
 </script>

@@ -620,6 +620,7 @@ const sectionTitles = {
       document.querySelectorAll<HTMLButtonElement>('#links [data-copy-email]').forEach((button) => {
         const status = button.querySelector<HTMLElement>('[data-copy-status]');
         const label = status?.dataset.label ?? status?.textContent ?? '';
+        let timer = 0;
         button.addEventListener('click', async () => {
           const address = (button.dataset.copyEmail ?? '').replace('[at]', '@');
           try {
@@ -628,7 +629,8 @@ const sectionTitles = {
           } catch {
             if (status) status.textContent = button.dataset.copyFailed ?? label;
           }
-          window.setTimeout(() => { if (status) status.textContent = label; }, 1500);
+          clearTimeout(timer);
+          timer = window.setTimeout(() => { if (status) status.textContent = label; }, 1500);
         });
       });
     };
