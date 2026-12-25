@@ -16,19 +16,33 @@ const ALLOWED_ORIGIN = /^https:\/\/((www\.)?yonu\.work|([a-z0-9-]+\.)?yonu-astro
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+    },
   });
 
 export async function onRequestGet({ env }) {
   if (!env.DB) return json({ error: 'counter is not configured' }, 503);
-  const row = await env.DB.prepare("SELECT value FROM counters WHERE name = 'visits'").first();
-  return json({ count: row?.value ?? 0 });
+  try {
+    const row = await env.DB.prepare("SELECT value FROM counters WHERE name = 'visits'").first();
+    return json({ count: row?.value ?? 0 });
+  } catch {
+    return json({ error: 'counter unavailable' }, 503);
+  }
 }
 
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ error: 'counter is not configured' }, 503);
   if (!ALLOWED_ORIGIN.test(request.headers.get('Origin') ?? '')) return json({ error: 'forbidden' }, 403);
-  // 読んでから書くのではなく 1 回の UPDATE で増やすので、同時にアクセスされても数がずれない
-  const row = await env.DB.prepare("UPDATE counters SET value = value + 1 WHERE name = 'visits' RETURNING value").first();
-  return json({ count: row?.value ?? 0 });
+  try {
+    // 1 回の UPSERT で増やすことで、同時アクセスでも数がずれず、万一行が欠けていても自動修復される
+    const row = await env.DB.prepare(
+      "INSERT INTO counters (name, value) VALUES ('visits', 1) ON CONFLICT(name) DO UPDATE SET value = value + 1 RETURNING value",
+    ).first();
+    return json({ count: row?.value ?? 0 });
+  } catch {
+    return json({ error: 'counter unavailable' }, 503);
+  }
 }
