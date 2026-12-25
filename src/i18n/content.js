@@ -14,7 +14,7 @@ export const content = [
     ja: '会津大学コンピュータ理工学部 2025年度入学生（UoA33）',
     en: 'School of Computer Science and Engineering, The University of Aizu (entered in 2025, UoA33)',
     ko: '아이즈대학 컴퓨터이공학부 2025년 입학(UoA33)',
-    zh: '会津大学计算机理工学部 2025级新生（UoA33）',
+    zh: '会津大学计算机理工学部 2025级学生（UoA33）',
   },
   { ja: '名前', en: 'Name', ko: '이름', zh: '名字' },
   { ja: '生年月日', en: 'Born', ko: '생년월일', zh: '出生日期' },
