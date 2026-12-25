@@ -38,12 +38,14 @@ const siteFont = {
       const points = new Set();
       // 中国語版のページの漢字と中国語の記号は Unifont が受け持つので、DotGothic16 には入れない（src/lib/chineseFont.js）
       const chineseRoot = join(root, 'zh') + sep;
-      for (const file of files.filter((file) => /\.(html|js|css)$/.test(file))) {
+      const assetFiles = files.filter((file) => /\.(html|js|css)$/.test(file));
+      const assetContents = await Promise.all(assetFiles.map((file) => readFile(file, 'utf8')));
+      assetFiles.forEach((file, i) => {
         const chinese = file.startsWith(chineseRoot);
-        for (const point of charactersIn(await readFile(file, 'utf8'))) {
+        for (const point of charactersIn(assetContents[i])) {
           if (!(chinese && isChineseFontPoint(point))) points.add(point);
         }
-      }
+      });
       let faces;
       try {
         faces = await buildSiteFont(points);
@@ -52,12 +54,14 @@ const siteFont = {
         faces = await fullSiteFont();
       }
       await mkdir(join(root, 'fonts'), { recursive: true });
-      for (const { fileName, data } of faces) await writeFile(join(root, 'fonts', fileName), data);
+      await Promise.all(faces.map(({ fileName, data }) => writeFile(join(root, 'fonts', fileName), data)));
       const head = siteFontHead(faces);
-      for (const page of pages) {
-        const html = await readFile(page, 'utf8');
-        if (html.includes('</head>')) await writeFile(page, html.replace('</head>', `${head}</head>`));
-      }
+      await Promise.all(
+        pages.map(async (page) => {
+          const html = await readFile(page, 'utf8');
+          if (html.includes('</head>')) await writeFile(page, html.replace('</head>', `${head}</head>`));
+        }),
+      );
       const size = faces.reduce((sum, { data }) => sum + data.length, 0);
       logger.info(`DotGothic16: ${faces.length} ファイル・${(size / 1024).toFixed(1)}KB（${pages.length} ページ）`);
     },

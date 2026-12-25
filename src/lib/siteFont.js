@@ -123,8 +123,10 @@ export async function buildSiteFont(points) {
     const mine = rest.filter((point) => ranges.some(([start, end]) => point >= start && point <= end));
     if (mine.length > 0) groups.set(file, mine);
   }
-  for (const [file, mine] of groups) {
-    const extra = await subset(await readFile(join(dir, 'files', file)), new Set(mine));
+  const extras = await Promise.all(
+    [...groups].map(async ([file, mine]) => subset(await readFile(join(dir, 'files', file)), new Set(mine))),
+  );
+  for (const extra of extras) {
     if (extra.points.length === 0) continue;
     faces.push({ fileName: name(extra.data, `-${faces.length}`), data: extra.data, unicodeRange: unicodeRange(extra.points) });
   }
