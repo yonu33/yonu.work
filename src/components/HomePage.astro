@@ -49,9 +49,26 @@ const [githubContributions, githubLanguages, projectRepoStats, projectImages] = 
   ))),
 ]);
 
-// ツリー最下段のサマリ（実ディレクトリ数・項目数）
+// ツリー最下段のサマリ（実ディレクトリ数・項目数）と、コマンドラインに渡すフォルダ一覧
 const stackDirCount = profile.tech.length + 1;
 const stackItemCount = profile.tech.reduce((sum, g) => sum + g.items.length, 0) + profile.certifications.length;
+const stackCliData = {
+  groups: [
+    ...profile.tech.map((g) => ({ dir: g.dir, items: g.items })),
+    { dir: 'certifications/', items: profile.certifications.map((c) => tr(c)) },
+  ],
+  travelHref: `${language.path}travel/`,
+  messages: {
+    cliUnknown: t.cliUnknown,
+    cliNotFound: t.cliNotFound,
+    cliIsDir: t.cliIsDir,
+    cliCollapsed: t.cliCollapsed,
+    cliGiftFound: t.cliGiftFound,
+    cliThemeDark: t.cliThemeDark,
+    cliThemeLight: t.cliThemeLight,
+    travelMapLink: t.travelMapLink,
+  },
+};
 
 // 作ったもの：projects.js は作った順。サイトでは新しい順に並べ、LOG の番号は作った順のまま（新しいものほど大きい）
 const projectCards = projects.map((project, index) => ({
@@ -185,8 +202,7 @@ const sectionTitles = {
             <span>Profile</span>
             <strong>~/stack</strong>
           </div>
-          <div class="stack-tree">
-            <div class="stack-tree-cmd"><span class="stack-tree-prompt">$</span> tree ~/stack</div>
+          <div class="stack-tree" data-stack-tree>
             <ul class="stack-tree-list">
               {profile.tech.map(item => (
                 <li class="stack-tree-node">
@@ -236,6 +252,26 @@ const sectionTitles = {
               </a>
             </div>
             <div class="stack-tree-summary">{stackDirCount} directories, {stackItemCount} items</div>
+          </div>
+          <div class="stack-cli" data-stack-cli>
+            <div class="stack-cli-log" data-stack-cli-log aria-live="polite" hidden></div>
+            <form class="stack-cli-form" data-stack-cli-form autocomplete="off">
+              <span class="stack-tree-prompt" aria-hidden="true">$</span>
+              <span class="stack-cli-field">
+                <input
+                  type="text"
+                  class="stack-cli-input"
+                  data-stack-cli-input
+                  aria-label={t.cliInputLabel}
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocorrect="off"
+                  enterkeyhint="send"
+                />
+                <span class="stack-cli-cursor" aria-hidden="true">_</span>
+              </span>
+            </form>
+            <script type="application/json" data-stack-cli-config set:html={JSON.stringify(stackCliData).replaceAll('<', '\\u003c')} />
           </div>
         </div>
       </div>
@@ -487,6 +523,8 @@ const sectionTitles = {
   <script type="application/json" id="section-titles" set:html={JSON.stringify(sectionTitles)} />
   <script>
     import { flipText, restoreView } from '../lib/languageSwitch.js';
+    import { appendCliLog, completeStackCommand, runStackCommand } from '../lib/stackCli.js';
+    import { launchSlTrain } from '../lib/slTrain.js';
 
     // 左右の目次に出すセクション（ページ上の並び順）
     const tocSections = [
@@ -500,6 +538,7 @@ const sectionTitles = {
     ];
 
     let cleanup = () => {};
+    let slCleanups: Array<() => void> = [];
 
     const initHistory = () => {
       // 「すべて」のときは新しい順に数件だけ出し、残りは「すべて表示」で開く。
@@ -898,14 +937,175 @@ const sectionTitles = {
       window.addEventListener('scroll', onScroll, { passive: true, signal });
     };
 
+    const initStackCli = () => {
+      const root = document.querySelector<HTMLElement>('[data-stack-cli]');
+      const cardEl = root?.closest<HTMLElement>('.stack-tree-card');
+      const form = root?.querySelector<HTMLFormElement>('[data-stack-cli-form]');
+      const input = root?.querySelector<HTMLInputElement>('[data-stack-cli-input]');
+      const logEl = root?.querySelector<HTMLElement>('[data-stack-cli-log]');
+      const configEl = root?.querySelector<HTMLScriptElement>('[data-stack-cli-config]');
+      if (!root || !cardEl || !form || !input || !logEl || !configEl) return;
+
+      const config = JSON.parse(configEl.textContent || '{}');
+      const dirs: string[] = (config.groups ?? []).map((g: { dir: string }) => g.dir);
+      const branches = () => [...cardEl.querySelectorAll<HTMLDetailsElement>('.stack-tree-branch')];
+      let logLines: Array<{ text: string; isCmd?: boolean; link?: { label: string; href: string; external?: boolean } }> = [];
+      const history: string[] = [];
+      let historyIdx = 0;
+
+      const renderLog = () => {
+        if (logLines.length === 0) {
+          logEl.replaceChildren();
+          logEl.hidden = true;
+          root.scrollTop = 0;
+          return;
+        }
+        logEl.replaceChildren(...logLines.map((entry) => {
+          const line = document.createElement('div');
+          line.className = entry.isCmd ? 'stack-cli-line stack-cli-line-cmd' : 'stack-cli-line';
+          if (entry.text) line.append(document.createTextNode(entry.text));
+          if (entry.link) {
+            const a = document.createElement('a');
+            a.href = entry.link.href;
+            a.textContent = entry.link.label;
+            if (entry.link.external) {
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+            }
+            line.append(a);
+          }
+          return line;
+        }));
+        logEl.hidden = false;
+        root.scrollTop = root.scrollHeight;
+      };
+
+      const applyAction = (
+        action?: string,
+        dir?: string,
+        slOptions?: { accident?: boolean; fly?: boolean; mini?: boolean },
+      ) => {
+        if (!action) return;
+        if (action === 'clear') {
+          logLines = [];
+          return;
+        }
+        if (action === 'sl') {
+          const stopTrain = launchSlTrain({
+            ...slOptions,
+            anchorEl: root.closest('.stack-tree-card'),
+          });
+          slCleanups.push(stopTrain);
+          return;
+        }
+        if (action === 'collapse' || action === 'expand') {
+          branches().forEach((d) => { d.open = action === 'expand'; });
+          return;
+        }
+        if (action === 'open-dir' && dir) {
+          branches().forEach((d) => {
+            const name = d.querySelector('.stack-tree-name')?.textContent?.trim();
+            if (name === dir) d.open = true;
+          });
+          return;
+        }
+        if (action === 'theme-dark' || action === 'theme-light') {
+          const dark = action === 'theme-dark';
+          document.documentElement.classList.toggle('dark', dark);
+          try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
+          return;
+        }
+        if (action === 'cat' || action === 'cat-rampage') {
+          const cat = document.querySelector<HTMLButtonElement>('[data-cat]');
+          if (!cat) return;
+          const times = action === 'cat-rampage' ? 5 : 1;
+          for (let i = 0; i < times; i++) window.setTimeout(() => cat.click(), i * 50);
+        }
+      };
+
+      const syncFilled = () => {
+        input.toggleAttribute('data-filled', input.value.length > 0);
+      };
+
+      root.addEventListener('click', (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (target?.closest('a') || target === input) return;
+        if (window.getSelection()?.toString()) return;
+        input.focus();
+      });
+
+      input.addEventListener('input', syncFilled);
+
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Tab') {
+          const completed = completeStackCommand(input.value, dirs);
+          if (completed !== input.value) {
+            event.preventDefault();
+            input.value = completed;
+            syncFilled();
+          }
+          return;
+        }
+        if (event.key === 'l' && event.ctrlKey) {
+          event.preventDefault();
+          logLines = [];
+          renderLog();
+          return;
+        }
+        if (event.key === 'ArrowUp') {
+          if (history.length === 0) return;
+          event.preventDefault();
+          historyIdx = Math.max(0, historyIdx - 1);
+          input.value = history[historyIdx] ?? '';
+          syncFilled();
+          return;
+        }
+        if (event.key === 'ArrowDown') {
+          if (history.length === 0) return;
+          event.preventDefault();
+          historyIdx = Math.min(history.length, historyIdx + 1);
+          input.value = history[historyIdx] ?? '';
+          syncFilled();
+        }
+      });
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const raw = input.value.trim();
+        input.value = '';
+        syncFilled();
+        if (!raw) return;
+
+        history.push(raw);
+        historyIdx = history.length;
+
+        const result = runStackCommand(raw, {
+          ...config,
+          isDark: document.documentElement.classList.contains('dark'),
+        });
+        if (result.action === 'clear') {
+          applyAction('clear');
+        } else {
+          logLines = appendCliLog(logLines, raw, result.lines);
+          applyAction(result.action, result.dir, result.slOptions);
+        }
+        renderLog();
+      });
+    };
+
     const initHomePage = () => {
       cleanup();
       const controller = new AbortController();
-      cleanup = () => controller.abort();
+      cleanup = () => {
+        controller.abort();
+        slCleanups.forEach((stop) => stop());
+        slCleanups = [];
+      };
 
       initHistory();
       initProjectsToggle();
       initEmailCopy();
+      initStackCli();
       initProjectPopover(controller.signal);
 
       // 言語切替直後は、見ていたセクションを元の画面位置に戻してから目次と文字替えを開始する

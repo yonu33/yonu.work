@@ -37,6 +37,14 @@ export const ui = {
     // 自分について
     contributionsAlt: 'yonu33のGitHubコントリビューション',
     languagesLabel: '公開リポジトリの使用言語（コードの量の割合）',
+    cliInputLabel: '~/stack でコマンドを実行',
+    cliUnknown: '{cmd}: コマンドが見つかりません (help で一覧)',
+    cliNotFound: '{cmd}: {arg}: ファイルやフォルダがありません',
+    cliIsDir: 'cat: {arg}: フォルダです (ls {arg} を試してください)',
+    cliCollapsed: 'すべてのフォルダをたたみました',
+    cliGiftFound: '隠しファイルを見つけました：',
+    cliThemeDark: 'テーマをダークに切り替えました',
+    cliThemeLight: 'テーマをライトに切り替えました',
 
     // 作ったもの
     mainTech: '主な技術',
@@ -158,6 +166,14 @@ export const ui = {
 
     contributionsAlt: "yonu33's GitHub contributions",
     languagesLabel: 'Languages used in public repositories (share of code)',
+    cliInputLabel: 'Run a command in ~/stack',
+    cliUnknown: '{cmd}: command not found (try: help)',
+    cliNotFound: '{cmd}: {arg}: No such file or directory',
+    cliIsDir: 'cat: {arg}: Is a directory (try: ls {arg})',
+    cliCollapsed: 'Collapsed all directories',
+    cliGiftFound: 'Found a hidden file: ',
+    cliThemeDark: 'Switched to dark theme',
+    cliThemeLight: 'Switched to light theme',
 
     mainTech: 'Main technologies',
     viewDetails: 'View details +',
@@ -270,6 +286,14 @@ export const ui = {
 
     contributionsAlt: 'yonu33의 GitHub 기여 기록',
     languagesLabel: '공개 저장소에서 사용한 언어(코드 양 비율)',
+    cliInputLabel: '~/stack에서 명령어 실행',
+    cliUnknown: '{cmd}: 명령어를 찾을 수 없습니다 (help 입력)',
+    cliNotFound: '{cmd}: {arg}: 파일이나 폴더가 없습니다',
+    cliIsDir: 'cat: {arg}: 폴더입니다 (ls {arg} 입력)',
+    cliCollapsed: '모든 폴더를 접었습니다',
+    cliGiftFound: '숨김 파일을 찾았습니다: ',
+    cliThemeDark: '어두운 테마로 전환했습니다',
+    cliThemeLight: '밝은 테마로 전환했습니다',
 
     mainTech: '주요 기술',
     viewDetails: '자세히 보기 +',
@@ -383,6 +407,14 @@ export const ui = {
 
     contributionsAlt: 'yonu33的GitHub贡献记录',
     languagesLabel: '公开仓库使用的语言（代码量占比）',
+    cliInputLabel: '在~/stack中执行命令',
+    cliUnknown: '{cmd}：未找到命令（输入help查看）',
+    cliNotFound: '{cmd}：{arg}：没有那个文件或目录',
+    cliIsDir: 'cat：{arg}是目录（试试ls {arg}）',
+    cliCollapsed: '已收起全部文件夹',
+    cliGiftFound: '发现隐藏文件：',
+    cliThemeDark: '已切换为深色主题',
+    cliThemeLight: '已切换为浅色主题',
 
     mainTech: '主要技术',
     viewDetails: '查看详情 +',

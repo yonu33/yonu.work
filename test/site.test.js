@@ -22,6 +22,7 @@ import { format, splitCaption, splitJapaneseNames, translationEntries, useLangua
 import { languages } from '../src/i18n/languages.js';
 import { ui } from '../src/i18n/ui.js';
 import { fetchHatena, fetchNote, fetchQiita } from '../src/lib/articles.js';
+import { collectLanguageUrls, summarizeLanguages } from '../src/lib/githubLanguages.js';
 import { chineseCharacters, getChineseFont } from '../src/lib/chineseFont.js';
 import { getKoreanFont, koreanCharacters } from '../src/lib/koreanFont.js';
 import { unifontBaseCharacters } from '../src/lib/unifontBase.js';
@@ -44,6 +45,8 @@ import {
 } from '../src/lib/travel.js';
 import { isKiriban } from '../src/lib/kiriban.js';
 import { OPENED_ON, openDay } from '../src/lib/openDays.js';
+import { appendCliLog, completeStackCommand, MAX_LOG_LINES, MAX_OUTPUT_LINES, runStackCommand } from '../src/lib/stackCli.js';
+import { buildSlFrames } from '../src/lib/slTrain.js';
 import { walkingCatSize } from '../src/lib/walkingCat.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -449,6 +452,92 @@ describe('キリ番のチェック', () => {
   it('isKiriban: 100 以上の、100 の倍数・ゾロ目・連番だけがキリ番', () => {
     for (const n of [100, 111, 123, 200, 222, 234, 345, 777, 1000, 1111, 1234, 1500, 3456, 12345]) assert.ok(isKiriban(n), `${n} はキリ番のはずです`);
     for (const n of [0, 1, 11, 12, 99, 101, 124, 129, 210, 321, 1001, 1235, 2468, -100, 1.5, NaN]) assert.ok(!isKiriban(n), `${n} はキリ番ではないはずです`);
+  });
+});
+
+describe('GitHub 使用言語集計のチェック', () => {
+  it('個人公開リポジトリに projects.js の外部公開リポジトリを重複なく足し、CSS/HTML を除いて集計できる', () => {
+    const ownerRepos = [
+      { full_name: 'yonu33/tecupid', fork: false, archived: false, languages_url: 'https://api.github.com/repos/yonu33/tecupid/languages' },
+      { full_name: 'yonu33/forked', fork: true, archived: false, languages_url: 'https://api.github.com/repos/yonu33/forked/languages' },
+    ];
+    const sampleProjects = [
+      { github: 'https://github.com/yonu33/tecupid' },
+      { github: 'https://github.com/jphacks/sd_2604' },
+      { github: '非公開' },
+    ];
+    assert.deepEqual(collectLanguageUrls(ownerRepos, sampleProjects), [
+      'https://api.github.com/repos/yonu33/tecupid/languages',
+      'https://api.github.com/repos/jphacks/sd_2604/languages',
+    ]);
+    assert.deepEqual(
+      summarizeLanguages([{ TypeScript: 600, CSS: 500 }, { JavaScript: 400, HTML: 200 }]),
+      [
+        { name: 'TypeScript', percent: 60 },
+        { name: 'JavaScript', percent: 40 },
+      ],
+    );
+  });
+});
+
+describe('~/stack コマンドラインのチェック', () => {
+  const sampleCtx = {
+    groups: [
+      ...profile.tech.map((g) => ({ dir: g.dir, items: g.items })),
+      { dir: 'certifications/', items: profile.certifications },
+    ],
+    travelHref: '/travel/',
+    messages: ui.ja,
+    isDark: false,
+    nowMs: Date.parse('2026-12-25T03:00:00+09:00'),
+  };
+
+  it('各コマンドの 1 回の出力が 3 行以内に収まり、履歴も上限行数でスクロール保持される', () => {
+    assert.equal(MAX_OUTPUT_LINES, 3);
+    assert.ok(MAX_LOG_LINES >= 20);
+    let log = [];
+    for (const cmd of ['help', 'ls', 'ls -a', 'ls languages', 'cat', 'sudo cat', 'cat .gift', 'cat Astro', 'tree -d', 'tree', 'whoami', 'pwd', 'date', 'theme', 'travel', 'sl', 'sl -aF', 'unknown']) {
+      const res = runStackCommand(cmd, sampleCtx);
+      assert.ok(res.lines.length <= MAX_OUTPUT_LINES, `「${cmd}」の出力が ${res.lines.length} 行あり、1 画面枠からはみ出します`);
+      log = appendCliLog(log, cmd, res.lines);
+      assert.ok(log.length <= MAX_LOG_LINES, `ログが ${MAX_LOG_LINES} 行を超えています（${log.length} 行）`);
+    }
+    assert.equal(runStackCommand('whoami', sampleCtx).lines[0]?.text, 'yonu');
+    assert.deepEqual(runStackCommand('cat', sampleCtx), { action: 'cat', lines: [] });
+    assert.deepEqual(runStackCommand('sudo cat', sampleCtx), { action: 'cat-rampage', lines: [] });
+    assert.equal(runStackCommand('nya', sampleCtx).action, undefined);
+    assert.equal(runStackCommand('clear', sampleCtx).action, 'clear');
+  });
+
+  it('ls -a / ls --all / la / cat .gift で隠しギフトが見つかり、Tab 補完が働く', () => {
+    const lineText = (lines) => lines.map((l) => l.text).join(' ');
+    const lsNormal = lineText(runStackCommand('ls', sampleCtx).lines);
+    assert.ok(!lsNormal.includes('.gift'), '通常の ls には .gift を出さない');
+    for (const hiddenCmd of ['ls -a', 'ls -la', 'ls -1a', 'ls --all', 'ls --almost-all', 'ls -A', 'la', 'll', 'ls －a', 'tree -a']) {
+      const out = runStackCommand(hiddenCmd, sampleCtx).lines;
+      assert.ok(lineText(out).includes('.gift'), `${hiddenCmd} で .gift が出る`);
+      assert.equal(out[0]?.link, undefined, `${hiddenCmd} では .gift をハイライト（リンク化）しない`);
+    }
+    assert.equal(runStackCommand('cat .gift', sampleCtx).lines[0]?.link?.href, 'https://gift.yonu.work');
+
+    const dirs = sampleCtx.groups.map((g) => g.dir);
+    assert.equal(completeStackCommand('wh', dirs), 'whoami ');
+    assert.equal(completeStackCommand('ls lang', dirs), 'ls languages/');
+    assert.equal(completeStackCommand('cat .g', dirs), 'cat .gift');
+
+    // sl コマンドのオプション判定と ASCII アートフレーム（半角 ASCII のみ・全コマ同じ行数）
+    const slRes = runStackCommand('sl -aF', sampleCtx);
+    assert.equal(slRes.action, 'sl');
+    assert.deepEqual(slRes.slOptions, { accident: true, fly: true, mini: false });
+    for (const opts of [{}, { accident: true }, { mini: true }, { accident: true, mini: true }]) {
+      const frames = buildSlFrames(opts);
+      assert.equal(frames.length, 6);
+      const lineCount = frames[0].split('\n').length;
+      for (const frame of frames) {
+        assert.equal(frame.split('\n').length, lineCount, 'sl の各コマで行数がそろっていません');
+        assert.match(frame, /^[\x20-\x7e\n]+$/, 'sl の AA に半角 ASCII 以外の文字が混ざっています');
+      }
+    }
   });
 });
 

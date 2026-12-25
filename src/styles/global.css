@@ -17,6 +17,8 @@
   .articles-toolbar,
   .articles-pager,
   .contact-copy-badge,
+  .stack-cli,
+  .sl-stage,
   #mutual-links,
   .stub-cut,
   [data-visit-counter] {
@@ -1231,16 +1233,9 @@ html[lang="ko"] [lang="ja"] {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: .7rem 1rem .75rem;
+  padding: .6rem 1rem .55rem;
   font-size: .76rem;
   line-height: 1.32;
-}
-
-.stack-tree-cmd {
-  color: var(--text-main);
-  font-weight: 700;
-  letter-spacing: .03em;
-  margin-bottom: .25rem;
 }
 
 .stack-tree-prompt {
@@ -1375,6 +1370,178 @@ html[lang="ko"] [lang="ja"] {
   color: var(--text-muted);
   font-size: .7rem;
   letter-spacing: .03em;
+}
+
+/* ~/stack パネル下部のミニコマンドライン（7 行分の固定高さ＋内部スクロール、控えめな凹み背景） */
+.stack-cli {
+  flex-shrink: 0;
+  height: 8.35rem;
+  padding: .42rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
+  border-top: 1px solid var(--border-color);
+  background: color-mix(in srgb, var(--bg-page) 58%, var(--bg-card));
+  cursor: text;
+}
+
+:root.dark .stack-cli {
+  background: color-mix(in srgb, #071019 50%, var(--bg-page));
+}
+
+.stack-cli-log {
+  display: flex;
+  flex-direction: column;
+  gap: .12rem;
+  margin-bottom: .2rem;
+  font-size: .72rem;
+  line-height: 1.35;
+}
+
+.stack-cli-log[hidden] {
+  display: none;
+}
+
+.stack-cli-line {
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  color: var(--text-muted);
+}
+
+.stack-cli-line::-webkit-scrollbar {
+  display: none;
+}
+
+.stack-cli-line-cmd {
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.stack-cli-line a {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.stack-cli-form {
+  display: flex;
+  align-items: center;
+  cursor: text;
+}
+
+.stack-cli-field {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.stack-cli-input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-main);
+  font-size: .76rem;
+  line-height: 1.32;
+  letter-spacing: .03em;
+}
+
+.stack-cli-cursor {
+  position: absolute;
+  left: 0;
+  color: var(--text-muted);
+  font-size: .76rem;
+  line-height: 1.32;
+  pointer-events: none;
+  animation: stack-cli-blink 1.1s steps(1, end) infinite;
+}
+
+.stack-cli-form:focus-within .stack-cli-cursor,
+.stack-cli-input[data-filled] + .stack-cli-cursor {
+  display: none;
+}
+
+@keyframes stack-cli-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack-cli-cursor {
+    animation: none;
+  }
+}
+
+/* タッチ端末で入力欄を押したときに画面が自動ズームされないよう 16px にする */
+@media (hover: none) and (pointer: coarse) {
+  .stack-cli {
+    height: 8.9rem;
+  }
+
+  .stack-cli-input {
+    font-size: 16px;
+  }
+}
+
+/* `sl` コマンドで画面を横切る蒸気機関車（全言語で確実に半角等幅フォントにする） */
+.sl-stage {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: none;
+  border-top: 1px dashed var(--border-color);
+  border-bottom: 1px dashed var(--border-color);
+  background: color-mix(in srgb, var(--bg-page) 86%, transparent);
+  backdrop-filter: blur(2.5px);
+  transition: opacity 180ms ease;
+}
+
+.sl-stage-fly {
+  inset: 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.sl-stage.is-leaving {
+  opacity: 0;
+}
+
+html body .sl-train,
+html[lang="ko"] body .sl-train,
+html[lang="zh-Hans"] body .sl-train {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 0;
+  white-space: pre;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace !important;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0;
+  color: var(--accent-strong);
+  text-shadow:
+    0 0 6px var(--bg-page),
+    1px 1px 0 var(--bg-page),
+    -1px -1px 0 var(--bg-page);
+  transform-origin: left top;
+  will-change: transform;
+}
+
+html body .sl-train-mini,
+html[lang="ko"] body .sl-train-mini,
+html[lang="zh-Hans"] body .sl-train-mini {
+  font-size: 13px;
 }
 
 /* すべてのフォルダをたたんだときだけ、余白の中央に隠しギフト（gift.yonu.work）を出す */

@@ -39,10 +39,10 @@ export const content = [
   { ja: '旅行、音楽、韓国語', en: 'Travel, music, Korean', ko: '여행, 음악, 한국어', zh: '旅行、音乐、韩语' },
   { ja: '関心領域', en: 'Interests', ko: '관심 분야', zh: '关注领域' },
   {
-    ja: 'AI / LLM、Web開発、セキュリティ、電子工作',
-    en: 'AI / LLMs, web development, security, electronics',
-    ko: 'AI / LLM, 웹 개발, 보안, 전자공작',
-    zh: 'AI / LLM、Web开发、网络安全、电子制作',
+    ja: 'AI（機械学習）、Web開発、セキュリティ、電子工作',
+    en: 'AI (machine learning), web development, security, electronics',
+    ko: 'AI(머신러닝), 웹 개발, 보안, 전자공작',
+    zh: 'AI（机器学习）、Web开发、网络安全、电子制作',
   },
   {
     ja: '基本情報技術者',

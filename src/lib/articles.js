@@ -35,7 +35,10 @@ const formatDate = (value) => {
 };
 
 const fetchText = async (url) => {
-  const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const res = await fetch(url, {
+    headers: { 'User-Agent': 'yonu.work-build (+https://yonu.work/)' },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
   if (!res.ok) throw new Error(`${res.status} ${url}`);
   return res.text();
 };
