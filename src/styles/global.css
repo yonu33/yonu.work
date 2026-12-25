@@ -329,13 +329,6 @@
     letter-spacing: 0.1em;
   }
 
-  body {
-    background-image:
-      linear-gradient(rgba(40, 72, 58, 0.025) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(40, 72, 58, 0.025) 1px, transparent 1px);
-    background-size: 32px 32px;
-  }
-
   .section-dock {
     position: fixed;
     z-index: 40;
@@ -1390,6 +1383,10 @@ html[lang="ko"] [lang="ja"] {
   background: color-mix(in srgb, #071019 50%, var(--bg-page));
 }
 
+.stack-cli:focus-within {
+  border-top-color: var(--accent-strong);
+}
+
 .stack-cli-log {
   display: flex;
   flex-direction: column;
@@ -2050,6 +2047,11 @@ html[lang="zh-Hans"] body .sl-train-mini {
   opacity: .75;
   transform: rotate(-12deg);
   pointer-events: none;
+}
+
+:root.dark .invalid-ticket-stamp {
+  border-color: #ff8a7a;
+  color: #ff8a7a;
 }
 
 @media (max-width: 767px) {

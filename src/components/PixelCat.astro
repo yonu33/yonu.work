@@ -81,8 +81,7 @@ const { label } = Astro.props;
 
     function rampage() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        // 動きを減らす設定のときは、その場で光って戻るだけにする
-        comeBack();
+        // 動きを減らす設定のときは、暴走・回転アニメを動かさずに顔変化だけにする
         return;
       }
       busy = true;
@@ -304,6 +303,13 @@ const { label } = Astro.props;
 
   .pixel-cat.is-returning :global(svg) {
     animation: cat-return .7s cubic-bezier(.34, 1.56, .64, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pixel-cat.is-charging :global(svg),
+    .pixel-cat.is-returning :global(svg) {
+      animation: none;
+    }
   }
 
   @keyframes cat-return {

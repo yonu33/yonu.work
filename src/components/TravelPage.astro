@@ -182,7 +182,7 @@ const clientPayload = JSON.stringify({
           width={MAP_WIDTH}
           height={MAP_HEIGHT}
           class="travel-svg"
-          role="img"
+          role="group"
           aria-label={t.travelMapAria}
         >
           {/* 海の方眼背景と対馬海峡の区切り線 */}
@@ -383,8 +383,10 @@ const clientPayload = JSON.stringify({
     };
     let readState: (() => TravelState) | null = null;
     let savedState: TravelState | null = null;
+    let cleanup = () => {};
 
     const initTravelPage = () => {
+      cleanup();
       const root = document.querySelector<HTMLElement>('[data-travel-page]');
       const dataEl = document.getElementById('travel-data');
       const svg = document.getElementById('travel-svg');
@@ -499,9 +501,14 @@ const clientPayload = JSON.stringify({
 
       playButton.addEventListener('click', () => (catFrame !== 0 ? stopCat() : playCat()));
       // 画面の幅が変わっても、猫を線の上に置き直す
-      new ResizeObserver(() => {
+      const observer = new ResizeObserver(() => {
         if (catAt) placeCat(catAt[0], catAt[1]);
-      }).observe(frame);
+      });
+      observer.observe(frame);
+      cleanup = () => {
+        stopCat();
+        observer.disconnect();
+      };
 
       const setView = (viewKey: string) => {
         if (!payload.views[viewKey]) return;
@@ -738,6 +745,7 @@ const clientPayload = JSON.stringify({
     document.addEventListener('astro:before-swap', () => {
       savedState = readState?.() ?? null;
       readState = null;
+      cleanup();
     });
     document.addEventListener('astro:after-swap', initTravelPage);
   </script>
