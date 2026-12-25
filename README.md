@@ -140,7 +140,7 @@ npm run og        # リンクを貼ったときの画像（public/og.png）を�
 npm run cat       # 猫のドット絵（src/data/cat.js）から、サイトのアイコンと OGP 画像用の猫を作り直す
 ```
 
-`npm run build` は、Cloudflare Pages でのビルドのために、最初に `npm install --legacy-peer-deps` を実行します。
+依存関係の解決に `--legacy-peer-deps` が必要なため、`.npmrc` に `legacy-peer-deps=true` を設定しています。
 
 ### リンクを貼ったときの画像（OGP 画像）
 
