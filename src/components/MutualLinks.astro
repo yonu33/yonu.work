@@ -90,7 +90,7 @@ const linkKit = [
           <dt>{row.label}</dt>
           <dd>
             <code>{row.value}</code>
-            <button type="button" data-copy={row.value} data-label={t.copy} data-copied={t.copied} data-copy-failed={t.copyFailed} aria-label={format(t.copyItem, { label: row.label })}>{t.copy}</button>
+            <button type="button" data-copy={row.value} data-label={t.copy} data-copied={t.copied} data-copy-failed={t.copyFailed} aria-label={format(t.copyItem, { label: row.label })} aria-live="polite">{t.copy}</button>
           </dd>
         </div>
       ))}
