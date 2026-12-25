@@ -1,6 +1,7 @@
 ---
 import { profile } from '../data/profile.js';
 import PixelCat from './PixelCat.astro';
+import TicketPattern from './TicketPattern.astro';
 import { format, splitCaption, useLanguage } from '../i18n/index.js';
 import { OPENED_ON, openDay } from '../lib/openDays.js';
 import githubSvg from '../assets/icons/github.svg?raw';
@@ -27,6 +28,7 @@ const initialStampDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString()
 ---
 
 <header class="ticket-hero mb-12 md:mb-16">
+  <TicketPattern id="ticket-jimon-hero" />
   <div class:list={['ticket-main', translated && 'ticket-main-translated']}>
     <div class="ticket-photo">
       {/* 日本語は <wbr> と word-break: keep-all で、「旅好きな／学生エンジニア」の位置でだけ改行する */}
