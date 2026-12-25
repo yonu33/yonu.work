@@ -48,6 +48,6 @@ export function useLanguage(code) {
     language,
     t: ui[language.code],
     tr: (text) => translations.get(text)?.[language.code] ?? text,
-    langOf: (text) => (language.code === 'ja' || translations.has(text) ? undefined : 'ja'),
+    langOf: (text) => (language.code === 'ja' || translations.get(text)?.[language.code] ? undefined : 'ja'),
   };
 }

@@ -196,18 +196,24 @@ describe('翻訳（src/i18n）のチェック', () => {
     const keys = translationEntries.map((entry) => entry.ja);
     assert.deepEqual(keys.filter((key, i) => keys.indexOf(key) !== i), [], '同じ日本語の翻訳が 2 つ以上あります');
     for (const entry of translationEntries) {
-      assert.ok(entry.en?.trim() && entry.ko?.trim(), `空の翻訳があります: ${entry.ja}`);
+      assert.ok(entry.en?.trim() && entry.ko?.trim() && entry.zh?.trim(), `空の翻訳があります: ${entry.ja}`);
     }
   });
 
-  it('英語版・韓国語版の日本語は、年表で [[ ]] に囲んだ名前だけで、元の日本語と一致する', () => {
-    for (const code of ['en', 'ko']) {
+  it('英語版・韓国語版・中国語版の年表 [[ ]] は閉じ忘れがなく、元の日本語と一致する', () => {
+    for (const code of ['en', 'ko', 'zh']) {
       const texts = [...Object.values(ui[code]), ...[...content, ...articleTitles].map((entry) => entry[code])];
-      assert.deepEqual(texts.filter((text) => hasJapanese(text) || text.includes('[[')), [], `${code} の文言に、日本語か [[ が混ざっています`);
+      assert.deepEqual(
+        texts.filter((text) => (code !== 'zh' && hasJapanese(text)) || text.includes('[[')),
+        [],
+        `${code} の文言に、意図しない日本語か [[ が混ざっています`,
+      );
       for (const entry of historyTexts) {
         const parts = splitJapaneseNames(entry[code]);
         const translated = parts.filter((part) => !part.japanese).map((part) => part.text).join('');
-        assert.ok(!hasJapanese(translated), `${code}: 日本語の名前は [[ ]] で囲んでください: ${entry[code]}`);
+        if (code !== 'zh') {
+          assert.ok(!hasJapanese(translated), `${code}: 日本語の名前は [[ ]] で囲んでください: ${entry[code]}`);
+        }
         assert.ok(!translated.includes('[[') && !translated.includes(']]'), `${code}: [[ と ]] がそろっていません: ${entry[code]}`);
         for (const { text } of parts.filter((part) => part.japanese)) {
           assert.ok(entry.ja.includes(text), `${code}: [[${text}]] が、元の日本語の名前と違います: ${entry.ja}`);
