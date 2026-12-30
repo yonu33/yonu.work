@@ -28,6 +28,7 @@ import { getKoreanFont, koreanCharacters } from '../src/lib/koreanFont.js';
 import { unifontBaseCharacters } from '../src/lib/unifontBase.js';
 import { buildSiteFont, charactersIn, siteFontHead, unicodeRange } from '../src/lib/siteFont.js';
 import { descriptionOf, iconUrlOf, mergeSiteInfo, siteNameOf } from '../src/lib/mutualLinks.js';
+import { isNewYearPeriod } from '../src/lib/newYear.js';
 import { decodePng, encodePng, toPaths, toScanlines, toSvg } from '../src/lib/pixelArt.js';
 import { flipFrame, languageSwitchPage } from '../src/lib/textFlip.js';
 import {
@@ -551,8 +552,15 @@ describe('~/stack コマンドラインのチェック', () => {
 
     const dirs = sampleCtx.groups.map((g) => g.dir);
     assert.equal(completeStackCommand('wh', dirs), 'whoami ');
+    assert.equal(completeStackCommand('omi', dirs), 'omikuji ');
     assert.equal(completeStackCommand('ls lang', dirs), 'ls languages/');
     assert.equal(completeStackCommand('cat .g', dirs), 'cat .gift');
+
+    for (const lang of ['ja', 'en', 'ko', 'zh']) {
+      const res = runStackCommand('omikuji', { ...sampleCtx, lang, random: () => 0 });
+      assert.equal(res.lines.length, 2, `omikuji (${lang}) は 2 行で返る`);
+      assert.ok(res.lines.every((line) => line.text.trim().length > 0));
+    }
 
     // sl コマンドのオプション判定と ASCII アートフレーム（半角 ASCII のみ・全コマ同じ行数）
     const slRes = runStackCommand('sl -aF', sampleCtx);
@@ -578,6 +586,13 @@ describe('開設からの日数のチェック', () => {
     assert.equal(openDay(Date.parse('2025-11-01T00:00:00+09:00')), 2);
     assert.equal(openDay(Date.parse('2026-10-31T12:00:00+09:00')), 366);
     assert.equal(openDay(Date.parse('2026-12-01T00:00:00+09:00')), 397);
+  });
+
+  it('isNewYearPeriod: 日本時間の 1/1〜1/3（三が日）だけ true を返す', () => {
+    assert.equal(isNewYearPeriod(Date.parse('2026-12-31T23:59:59+09:00')), false);
+    assert.equal(isNewYearPeriod(Date.parse('2027-01-01T00:00:00+09:00')), true);
+    assert.equal(isNewYearPeriod(Date.parse('2027-01-03T23:59:59+09:00')), true);
+    assert.equal(isNewYearPeriod(Date.parse('2027-01-04T00:00:00+09:00')), false);
   });
 });
 

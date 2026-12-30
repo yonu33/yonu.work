@@ -53,6 +53,7 @@ const [githubContributions, githubLanguages, projectRepoStats, projectImages] = 
 const stackDirCount = profile.tech.length + 1;
 const stackItemCount = profile.tech.reduce((sum, g) => sum + g.items.length, 0) + profile.certifications.length;
 const stackCliData = {
+  lang: language.code,
   groups: [
     ...profile.tech.map((g) => ({ dir: g.dir, items: g.items })),
     { dir: 'certifications/', items: profile.certifications.map((c) => tr(c)) },

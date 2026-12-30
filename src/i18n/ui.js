@@ -24,6 +24,7 @@ export const ui = {
     caption: '旅好きな|学生エンジニア',
     catLabel: '{name}のアイコン（押すと顔が変わります）',
     stamp: '入鋏済',
+    stampNewYear: '謹賀新年',
     socialLinks: 'SNSリンク',
 
     // セクションの見出し（上の英語の小見出しは全言語で同じ）
@@ -155,6 +156,7 @@ export const ui = {
     caption: 'Student engineer |who loves travel',
     catLabel: "{name}'s icon (its face changes when pressed)",
     stamp: 'PUNCHED',
+    stampNewYear: 'HNY',
     socialLinks: 'Social links',
 
     profileTitle: 'About Me',
@@ -275,6 +277,7 @@ export const ui = {
     caption: '여행을 좋아하는 |학생 엔지니어',
     catLabel: '{name}의 아이콘(누르면 표정이 바뀝니다)',
     stamp: '개표 완료',
+    stampNewYear: '근하신년',
     socialLinks: 'SNS 링크',
 
     profileTitle: '자기소개',
@@ -396,6 +399,7 @@ export const ui = {
     caption: '热爱旅行的|学生工程师',
     catLabel: '{name}的头像（按下会改变表情）',
     stamp: '已剪票',
+    stampNewYear: '新年快乐',
     socialLinks: '社交链接',
 
     profileTitle: '关于我',

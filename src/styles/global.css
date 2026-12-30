@@ -804,6 +804,23 @@
     margin: 3px;
   }
 
+  .pixel-cat {
+    position: relative;
+  }
+
+  .cat-mikan {
+    display: none;
+    position: absolute;
+    inset: 3px;
+    width: 112px;
+    height: 112px;
+    pointer-events: none;
+  }
+
+  html.is-new-year .cat-mikan {
+    display: block;
+  }
+
   .ticket-name {
     display: flex;
     flex-direction: column;
@@ -877,6 +894,25 @@
     line-height: 1.25;
     letter-spacing: .02em;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* 三が日（1/1〜1/3）は丸型スタンプを朱色にする */
+  html.is-new-year .ticket-stamp {
+    border-color: color-mix(in srgb, #c8402f 70%, transparent);
+    color: #c8402f;
+  }
+
+  html.is-new-year .ticket-stamp-date {
+    border-color: color-mix(in srgb, #c8402f 55%, transparent);
+  }
+
+  html.dark.is-new-year .ticket-stamp {
+    border-color: color-mix(in srgb, #ff8a7a 75%, transparent);
+    color: #ff8a7a;
+  }
+
+  html.dark.is-new-year .ticket-stamp-date {
+    border-color: color-mix(in srgb, #ff8a7a 55%, transparent);
   }
 
   .ticket-socials {
@@ -959,6 +995,12 @@
       width: 80px;
       height: 80px;
       margin: 1px;
+    }
+
+    .cat-mikan {
+      inset: 1px;
+      width: 80px;
+      height: 80px;
     }
 
     .ticket-name {

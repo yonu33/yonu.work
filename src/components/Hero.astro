@@ -44,11 +44,11 @@ const initialStampDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString()
       </p>
       <div class="ticket-title-row">
         <h1>yonu</h1>
-        {/* 404 の無効印（VOID）と対になる、乗車当日の丸型チケッター検印 */}
+        {/* 404 の無効印（VOID）と対になる、乗車当日の丸型チケッター検印（三が日は朱色の新年印） */}
         <div class="ticket-stamp" aria-hidden="true">
           <span class="ticket-stamp-top">YONU.WORK</span>
           <span class="ticket-stamp-date" data-ticket-stamp-date>{initialStampDate}</span>
-          <span class="ticket-stamp-sub">{t.stamp}</span>
+          <span class="ticket-stamp-sub" data-ticket-stamp-label data-stamp-normal={t.stamp} data-stamp-newyear={t.stampNewYear}>{t.stamp}</span>
         </div>
       </div>
       {/* 英語版と韓国語版では、見えない日本語の文を重ねて、日本語版と同じ高さを確保する（日本語より短くても猫がずれない） */}
@@ -79,12 +79,20 @@ const initialStampDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString()
 </header>
 
 <script>
+  import { isNewYearPeriod } from '../lib/newYear.js';
   import { openDay } from '../lib/openDays.js';
 
   const initTicketStamp = () => {
+    const newYear = isNewYearPeriod() || new URLSearchParams(window.location.search).has('newyear');
+    document.documentElement.classList.toggle('is-new-year', newYear);
+
     const el = document.querySelector('[data-ticket-stamp-date]');
     if (el) {
       el.textContent = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(2, 10).replaceAll('-', '.');
+    }
+    const label = document.querySelector<HTMLElement>('[data-ticket-stamp-label]');
+    if (label) {
+      label.textContent = newYear ? (label.dataset.stampNewyear ?? '') : (label.dataset.stampNormal ?? '');
     }
     const day = document.querySelector('[data-open-day]');
     if (day) day.textContent = String(openDay());

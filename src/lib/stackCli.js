@@ -21,9 +21,45 @@ export const CLI_COMMANDS = [
   'theme',
   'travel',
   'sl',
+  'omikuji',
   'echo',
   'clear',
 ];
+
+const OMIKUJI = {
+  ja: [
+    ['[ 大吉 ]', 'ビルドは一発で通り、乗り換えも完璧。'],
+    ['[ 中吉 ]', 'テストは全部グリーン。途中の駅でいい寄り道あり。'],
+    ['[ 小吉 ]', '小さなバグに気づける日。コーヒーを一杯どうぞ。'],
+    ['[ 吉 ]', '急がず各駅停車で。地道なコミットが実を結ぶ。'],
+    ['[ 末吉 ]', 'キャッシュを消せば道が開ける。荷物は軽めに。'],
+    ['[ 凶 ]', '本番前の force push に注意。まずバックアップを。'],
+  ],
+  en: [
+    ['[ Daikichi / Great Luck ]', 'Builds pass on the first try; every transfer lines up.'],
+    ['[ Chukichi / Good Luck ]', 'All tests green. Expect a nice detour along the way.'],
+    ['[ Shokichi / Small Luck ]', 'A good day to catch subtle bugs. Grab a warm drink.'],
+    ['[ Kichi / Luck ]', 'Take the local train. Steady commits will pay off.'],
+    ['[ Suekichi / Future Luck ]', 'Clear the cache to find the path. Pack light.'],
+    ['[ Kyo / Caution ]', 'Watch out for force pushes. Back up before shipping.'],
+  ],
+  ko: [
+    ['[ 대길 ]', '빌드는 한 번에 통과하고, 환승도 딱 맞아떨어집니다.'],
+    ['[ 중길 ]', '테스트는 전부 그린. 가는 길에 좋은 들름길이 있습니다.'],
+    ['[ 소길 ]', '작은 버그를 잘 찾아내는 날. 따뜻한 음료 한 잔을.'],
+    ['[ 길 ]', '서두르지 말고 완행열차로. 꾸준한 커밋이 결실을 맺습니다.'],
+    ['[ 말길 ]', '캐시를 비우면 길이 열립니다. 짐은 가볍게.'],
+    ['[ 흉 ]', '배포 전 force push 주의. 먼저 백업부터.'],
+  ],
+  zh: [
+    ['[ 大吉 ]', '构建一次通过，换乘也严丝合缝。'],
+    ['[ 中吉 ]', '测试全绿。旅途中会遇到不错的风景。'],
+    ['[ 小吉 ]', '适合发现细小Bug的一天，来杯热饮吧。'],
+    ['[ 吉 ]', '不必赶路，坐慢车前行。踏实提交终有收获。'],
+    ['[ 末吉 ]', '清一下缓存就能豁然开朗，轻装上阵。'],
+    ['[ 凶 ]', '小心上线前 force push，先做好备份。'],
+  ],
+};
 
 /** 項目配列を横にはみ出しにくいよう最大 maxRows 行（既定 3 行）に均等割りする */
 const splitIntoRows = (items, maxRows = MAX_OUTPUT_LINES) => {
@@ -102,7 +138,15 @@ export function runStackCommand(rawInput, ctx) {
   const trimmed = rawInput.trim();
   if (!trimmed) return { lines: [] };
 
-  const { groups = [], messages = {}, travelHref = '/travel/', isDark = false, nowMs = Date.now() } = ctx;
+  const {
+    lang = 'ja',
+    groups = [],
+    messages = {},
+    travelHref = '/travel/',
+    isDark = false,
+    nowMs = Date.now(),
+    random = Math.random,
+  } = ctx;
   const dirs = groups.map((g) => (g.dir.endsWith('/') ? g.dir : `${g.dir}/`));
   const totalItems = groups.reduce((sum, g) => sum + g.items.length, 0);
 
@@ -128,7 +172,7 @@ export function runStackCommand(rawInput, ctx) {
       lines: [
         { text: 'ls [-a] [dir]  cat [name]  tree [-d]' },
         { text: 'cd <dir>  pwd  whoami  date' },
-        { text: 'theme  travel  sl  clear' },
+        { text: 'theme  travel  sl  omikuji  clear' },
       ],
     };
   }
@@ -166,6 +210,14 @@ export function runStackCommand(rawInput, ctx) {
       action: 'sl',
       slOptions: { accident, fly, mini },
       lines: [],
+    };
+  }
+
+  if (cmd === 'omikuji') {
+    const list = OMIKUJI[lang] ?? OMIKUJI.ja;
+    const pick = list[Math.floor(random() * list.length) % list.length];
+    return {
+      lines: [{ text: pick[0] }, { text: pick[1] }],
     };
   }
 
