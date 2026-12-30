@@ -1,5 +1,6 @@
 // 超軽量版（/lite/ および /lite/news/）で共通利用する HTML 組み立てヘルパー。
 // 外部CSS・JS・Webフォントを一切使わず、1 リクエスト完結のクラシックなページを生成する。
+import { execFileSync } from 'node:child_process';
 
 export const esc = (s = '') =>
   String(s)
@@ -8,8 +9,15 @@ export const esc = (s = '') =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 
-export const jstDateSlash = (nowMs = Date.now()) =>
-  new Date(nowMs + 9 * 60 * 60 * 1000).toISOString().slice(0, 10).replaceAll('-', '/');
+export const jstDateSlash = (nowMs = Date.now()) => {
+  try {
+    const sec = Number(execFileSync('git', ['log', '-1', '--format=%ct'], { encoding: 'utf8' }).trim());
+    if (Number.isFinite(sec) && sec > 0) {
+      return new Date((sec + 9 * 3600) * 1000).toISOString().slice(0, 10).replaceAll('-', '/');
+    }
+  } catch {}
+  return new Date(nowMs + 9 * 60 * 60 * 1000).toISOString().slice(0, 10).replaceAll('-', '/');
+};
 
 export const formatHistoryLink = (item) =>
   item.href
@@ -23,7 +31,7 @@ const CSS = [
   'body{color:#000;background:#fff url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'160\' height=\'64\'%3E%3Ctext x=\'14\' y=\'24\' fill=\'%23d8e4e3\' font-family=\'serif\' font-size=\'15\'%3Eyonu%3C/text%3E%3Ctext x=\'78\' y=\'54\' fill=\'%23d8e4e3\' font-family=\'serif\' font-size=\'15\'%3Eyonu.work%3C/text%3E%3C/svg%3E");font:15px/1.7 "MS PMincho","Hiragino Mincho ProN","Yu Mincho",serif}',
   'a:link{color:#00f}a:visited{color:#800080}',
   '.w{display:flex;min-height:100vh}',
-  '.m{flex:0 0 210px;background:#008578;color:#fff;padding:20px 16px;border-right:3px ridge #c0c0c0}',
+  '.m{flex:0 0 248px;background:#008578;color:#fff;padding:20px 14px;border-right:3px ridge #c0c0c0}',
   '.mt{text-align:center;font-size:24px;font-weight:700;margin:0 0 10px;letter-spacing:.08em}',
   '.m ul{list-style:none;margin:14px 0;padding:0}.m li{margin:12px 0;font-size:16px}',
   '.m a:link{color:#fff}.m a:visited{color:#d8e8e6}',
@@ -39,15 +47,16 @@ const CSS = [
   'th,td{border:1px solid #666;padding:6px 10px;text-align:left;vertical-align:top}',
   'th{background:#e8f3f1;width:130px;white-space:nowrap}',
   'footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;margin-top:12px}',
-  '.vc{text-align:center;font-size:12px;margin:12px 0 0;line-height:1.8}',
+  '.vc{text-align:center;font-size:12px;margin:12px 0 0;line-height:1.8;white-space:nowrap}',
+  '.mu{text-align:center;font-size:12px;margin:6px 0 0;opacity:.92}',
   '.cnt{display:inline-block;padding:0 5px;background:#000;color:#0f0;font-family:monospace;letter-spacing:.12em;border:1px inset #666}',
-  '@media(max-width:719px){.w{flex-direction:column}.m{flex:none;border-right:0;border-bottom:3px ridge #c0c0c0;padding:10px 12px}.mt{font-size:18px;margin-bottom:6px}.m hr{margin:6px 0}.m ul{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:6px 0}.m li{margin:0;font-size:14px}.vc{margin:6px 0 0}main{padding:14px 12px 28px}h1{font-size:22px}.hi{margin:0 auto}.ic{width:144px;height:144px}th{width:92px}}',
+  '@media(max-width:719px){.w{flex-direction:column}.m{flex:none;border-right:0;border-bottom:3px ridge #c0c0c0;padding:10px 12px}.mt{font-size:18px;margin-bottom:6px}.m hr{margin:6px 0}.m ul{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:6px 0}.m li{margin:0;font-size:14px}.vc,.mu{margin:6px 0 0}main{padding:14px 12px 28px}h1{font-size:22px}.hi{margin:0 auto}.ic{width:144px;height:144px}th{width:92px}}',
 ].join('');
 
 export function renderLiteHtml({ title, description, canonical, body, countVisit = false, jstToday = jstDateSlash() }) {
   const year = jstToday.slice(0, 4);
   const counterScript = `<script>(()=>{const e=document.getElementById('vc');if(!e)return;const show=n=>{e.innerHTML='あなたは <span class="cnt">'+String(n).padStart(6,'0')+'</span> 人目の訪問者です';e.hidden=false};const k='visit-counted-on',d=new Date(Date.now()+324e5).toISOString().slice(0,10);let c=false,s=0;try{c=localStorage.getItem(k)===d;s=Number(sessionStorage.getItem('vc'))}catch{}const p=${countVisit ? 'true' : 'false'}&&!c;if(s>0&&!p){show(s);return}fetch('/api/visits',{method:p?'POST':'GET'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!Number.isFinite(j.count)||j.count<=0)return;try{if(p)localStorage.setItem(k,d);sessionStorage.setItem('vc',String(j.count))}catch{}show(j.count)}).catch(()=>{})})()</script>`;
-  const html = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(canonical)}"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><style>${CSS}</style></head><body><div class="w"><nav class="m" aria-label="メニュー"><p class="mt">MENU</p><hr><ul><li>● <a href="/lite/#top">トップ</a></li><li>● <a href="/lite/#profile">自分について</a></li><li>● <a href="/lite/#works">作ったもの</a></li><li>● <a href="/lite/#links">連絡先</a></li><li>● <a href="/lite/#mutual-links">相互リンク</a></li></ul><hr><ul><li>● <a href="/lite/articles/">書いたもの</a></li><li>● <a href="/lite/history/">これまでの記録</a></li><li>● <a href="/lite/travel/">足跡マップ</a></li><li>● <a href="/">通常版へ戻る</a></li></ul><hr><p id="vc" class="vc" hidden></p></nav><main id="top">${body}<hr><footer><span>最終更新日：${esc(jstToday)}</span><span>(C) 2025 - ${esc(year)} yonu</span></footer></main></div>${counterScript}</body></html>`;
+  const html = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(canonical)}"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><style>${CSS}</style></head><body><div class="w"><nav class="m" aria-label="メニュー"><p class="mt">MENU</p><hr><ul><li>● <a href="/lite/#top">トップ</a></li><li>● <a href="/lite/#profile">自分について</a></li><li>● <a href="/lite/#works">作ったもの</a></li><li>● <a href="/lite/#links">連絡先</a></li><li>● <a href="/lite/#mutual-links">相互リンク</a></li></ul><hr><ul><li>● <a href="/lite/articles/">書いたもの</a></li><li>● <a href="/lite/history/">これまでの記録</a></li><li>● <a href="/lite/travel/">足跡マップ</a></li><li>● <a href="/">通常版へ戻る</a></li></ul><hr><p id="vc" class="vc" hidden></p><p class="mu">最終更新日：${esc(jstToday)}</p></nav><main id="top">${body}<hr><footer><span>最終更新日：${esc(jstToday)}</span><span>(C) 2025 - ${esc(year)} yonu</span></footer></main></div>${counterScript}</body></html>`;
   return new Response(html, {
     headers: { 'Content-Type': 'text/html; charset=utf-8' },
   });
