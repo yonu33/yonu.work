@@ -429,6 +429,18 @@ describe('翻訳（src/i18n）のチェック', () => {
     assert.deepEqual(stamp, travelOgData(), '足跡マップの共有画像が古くなっています。`npm run og -- travel` で作り直して、public/og-travel*.png と scripts/og/og-travel.json をコミットしてください');
   });
 
+  it('llms.txt: プロフィール・作品・各言語ページの案内を text/plain で返す', async () => {
+    const { GET } = await import('../src/pages/llms.txt.js');
+    const res = await GET({ site: new URL('https://yonu.work') });
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') || '', /^text\/plain/);
+    const text = await res.text();
+    assert.ok(text.startsWith('# yonu.work\n'));
+    assert.ok(text.includes('## Tech Stack') && text.includes('## Projects'));
+    assert.ok(text.includes('https://yonu.work/en/') && text.includes('https://yonu.work/zh/'));
+    assert.ok(!text.includes('生年月日'), '生年月日は llms.txt に出さない');
+  });
+
   it('サイトのフォント: ページで使う文字を集めて、その文字だけのファイルを作る', async () => {
     // HTML の &#x2192; や JS の \u3042 も、元の文字として数える
     const points = charactersIn('<p title="&quot;">旅&#x2192;&amp;</p> "\\u3042"');
