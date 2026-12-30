@@ -1249,9 +1249,9 @@ html[lang="ko"] [lang="ja"] {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: .6rem 1rem .55rem;
+  padding: .5rem 1rem .45rem;
   font-size: .76rem;
-  line-height: 1.32;
+  line-height: 1.26;
 }
 
 .stack-tree-prompt {
@@ -1270,14 +1270,14 @@ html[lang="ko"] [lang="ja"] {
 
 .stack-tree-node {
   position: relative;
-  padding: .1rem 0 .14rem 1.05rem;
+  padding: .06rem 0 .08rem 1.05rem;
   border-left: 1px solid var(--border-color);
 }
 
 .stack-tree-node::before {
   content: '';
   position: absolute;
-  top: .72rem;
+  top: .68rem;
   left: 0;
   width: .8rem;
   height: 1px;
@@ -1295,7 +1295,7 @@ html[lang="ko"] [lang="ja"] {
   top: 0;
   left: -1px;
   width: 1px;
-  height: .72rem;
+  height: .68rem;
   background: var(--border-color);
 }
 
@@ -1339,7 +1339,7 @@ html[lang="ko"] [lang="ja"] {
 
 /* フォルダ配下のファイル・項目（├── / └──） */
 .stack-tree-leaves {
-  margin: .02rem 0 .1rem .32rem;
+  margin: .02rem 0 .06rem .32rem;
   padding: 0;
   list-style: none;
 }
@@ -1354,7 +1354,7 @@ html[lang="ko"] [lang="ja"] {
 .stack-tree-leaf::before {
   content: '';
   position: absolute;
-  top: .66em;
+  top: .63em;
   left: 0;
   width: .72rem;
   height: 1px;
@@ -1371,7 +1371,7 @@ html[lang="ko"] [lang="ja"] {
   top: 0;
   left: -1px;
   width: 1px;
-  height: .66em;
+  height: .63em;
   background: var(--border-color);
 }
 
@@ -1642,7 +1642,6 @@ html[lang="zh-Hans"] body .sl-train-mini {
 .tech-icon-fill { fill: color-mix(in srgb, var(--accent-strong) 35%, var(--bg-card)); }
 
 .gh-languages {
-  flex: 1;
   border: 1px solid var(--border-color);
   background: var(--bg-card);
   display: flex;
@@ -1650,7 +1649,6 @@ html[lang="zh-Hans"] body .sl-train-mini {
 }
 
 .gh-languages-list {
-  flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
