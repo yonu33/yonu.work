@@ -2103,9 +2103,9 @@ html[lang="zh-Hans"] body .sl-train-mini {
 .ticket-photo span { font-size: .75rem; letter-spacing: .06em; }   /* 旅好きな学生エンジニア */
 .ticket-caption { max-width: 100%; word-break: keep-all; overflow-wrap: normal; text-align: center; }
 
-/* PC では、肩書きが日本語は 1 行、英語と韓国語は 2 行になる。増えた 1 行を上に伸ばして、どの言語でも猫を同じ位置に置く */
+/* PC では、肩書きが日本語・中国語は 1 行、英語と韓国語は 2 行になる。増えた 1 行を上に伸ばして、どの言語でも猫を同じ位置に置く */
 @media (min-width: 768px) {
-  html:not([lang="ja"]) .ticket-caption {
+  html:is([lang="en"], [lang="ko"]) .ticket-caption {
     margin-top: -1.5em;
     line-height: 1.5;
   }
