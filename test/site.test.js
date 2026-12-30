@@ -455,7 +455,23 @@ describe('翻訳（src/i18n）のチェック', () => {
       assert.ok(!html.includes('<script src='), 'lite に外部JSを入れない');
       assert.ok(!html.includes('rel="stylesheet"'), 'lite に外部CSSを入れない');
       assert.ok(html.includes('/api/visits'), 'lite にアクセスカウンター連動を入れる');
+      assert.ok(html.includes('/api/claps'), 'lite に拍手ボタン連動を入れる');
     }
+    const { onRequestGet: getClaps, onRequestPost: postClaps } = await import('../functions/api/claps.js');
+    const mockDb = {
+      value: 5,
+      prepare(sql) {
+        return {
+          first: async () => (sql.includes('INSERT') ? { value: ++this.value } : { value: this.value }),
+        };
+      },
+    };
+    const rGet = await getClaps({ env: { DB: mockDb } });
+    assert.deepEqual(await rGet.json(), { count: 5 });
+    const rPostBad = await postClaps({ request: new Request('https://yonu.work/api/claps', { method: 'POST', headers: { Origin: 'https://evil.example' } }), env: { DB: mockDb } });
+    assert.equal(rPostBad.status, 403);
+    const rPostOk = await postClaps({ request: new Request('https://yonu.work/api/claps', { method: 'POST', headers: { Origin: 'https://yonu.work' } }), env: { DB: mockDb } });
+    assert.deepEqual(await rPostOk.json(), { count: 6 });
     assert.ok(liteHtml.includes('/lite/history/') && liteHtml.includes('/lite/articles/') && liteHtml.includes('/lite/travel/'));
     assert.ok(historyHtml.includes(`全${history.length}件`));
     assert.ok(articlesHtml.includes('書いたもの'));
