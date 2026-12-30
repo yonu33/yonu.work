@@ -142,7 +142,7 @@ export const ui = {
   en: {
     siteDescription: 'Building things, bringing people together, and traveling now and then. This is the personal homepage of yonu, a student engineer who loves to travel.',
     personDescription: 'A student engineer who loves to travel',
-    ogImageAlt: 'A card styled like a train ticket, with a pixel-art cat, “yonu”, a tagline in Japanese, and “yonu.work”',
+    ogImageAlt: 'A card styled like a train ticket, with a pixel-art cat, “yonu”, “Building things, bringing people together, and traveling now and then.”, and “yonu.work”',
     japaneseOnly: '(in Japanese)',
 
     clock: 'Current time in Aizu (Japan time)',
@@ -193,7 +193,7 @@ export const ui = {
     travelMapLink: 'Open travel map →',
 
     travelTitle: 'Travel Map',
-    travelOgImageAlt: 'A card styled like a train ticket, with a pixel map of the places visited in Japan and Korea, “TRAVEL LOG”, a title in Japanese, and “yonu.work”',
+    travelOgImageAlt: 'A card styled like a train ticket, with a pixel map of the places visited in Japan and Korea, “TRAVEL LOG”, “Travel Map”, and “yonu.work”',
     travelDescription: 'A footprint map of places visited and travel routes across Japan and South Korea.',
     travelBackToHome: '← Back to top',
     travelViewAll: 'All',
@@ -262,7 +262,7 @@ export const ui = {
   ko: {
     siteDescription: '만들고, 사람들을 모으고, 가끔 여행을 떠납니다. 여행을 좋아하는 학생 엔지니어 yonu의 홈페이지입니다.',
     personDescription: '여행을 좋아하는 학생 엔지니어',
-    ogImageAlt: '승차권 모양의 틀에 도트 그림 고양이와 “yonu”, 일본어 문구, “yonu.work”가 들어간 이미지',
+    ogImageAlt: '승차권 모양의 틀에 도트 그림 고양이와 “yonu”, “만들고, 사람들을 모으고, 가끔 여행을 떠납니다.”, “yonu.work”가 들어간 이미지',
     japaneseOnly: '(일본어)',
 
     clock: '아이즈의 현재 시각(일본 시간)',
@@ -313,7 +313,7 @@ export const ui = {
     travelMapLink: '발자취 지도 보기 →',
 
     travelTitle: '발자취 지도',
-    travelOgImageAlt: '승차권 모양의 틀에 일본과 한국에서 방문한 지역을 색으로 나눈 도트 지도와 “TRAVEL LOG”, 일본어 제목, “yonu.work”가 들어간 이미지',
+    travelOgImageAlt: '승차권 모양의 틀에 일본과 한국에서 방문한 지역을 색으로 나눈 도트 지도와 “TRAVEL LOG”, “발자취 지도”, “yonu.work”가 들어간 이미지',
     travelDescription: '일본과 한국에서 방문한 곳과 여행 경로를 정리한 발자취 지도입니다.',
     travelBackToHome: '← 첫 페이지로 돌아가기',
     travelViewAll: '한일',
@@ -383,7 +383,7 @@ export const ui = {
   zh: {
     siteDescription: '动手做东西，召集伙伴，偶尔去旅行。这里是热爱旅行的学生工程师yonu的个人主页。',
     personDescription: '热爱旅行的学生工程师',
-    ogImageAlt: '车票样式的边框中，有像素风格的猫、“yonu”、日语标语和“yonu.work”',
+    ogImageAlt: '车票样式的边框中，有像素风格的猫、“yonu”、“动手做东西，召集伙伴，偶尔去旅行。”和“yonu.work”',
     japaneseOnly: '（日语）',
 
     clock: '会津的当前时间（日本时间）',
@@ -434,7 +434,7 @@ export const ui = {
     travelMapLink: '查看足迹地图 →',
 
     travelTitle: '足迹地图',
-    travelOgImageAlt: '车票样式的边框中，有按颜色标出在日本和韩国到访地区的像素地图、“TRAVEL LOG”、日语标题和“yonu.work”',
+    travelOgImageAlt: '车票样式的边框中，有按颜色标出在日本和韩国到访地区的像素地图、“TRAVEL LOG”、“足迹地图”和“yonu.work”',
     travelDescription: '整理了在日本和韩国去过的地方与旅行路线的足迹地图。',
     travelBackToHome: '← 回到首页',
     travelViewAll: '日韩',

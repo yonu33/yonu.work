@@ -12,6 +12,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=block" rel="stylesheet">
 <style>
+  @font-face {
+    font-family: "Galmuri14";
+    src: url("../../src/assets/fonts/Galmuri14.woff2") format("woff2");
+    font-display: block;
+    size-adjust: 93.75%;
+    unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7AF;
+  }
+  @font-face {
+    font-family: "UnifontZh";
+    src: url("../../src/assets/fonts/unifont-zh-hans.woff2") format("woff2");
+    font-display: block;
+    unicode-range: U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
+  }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 1200px; height: 630px; overflow: hidden; }
   body {
@@ -26,6 +39,13 @@
       linear-gradient(90deg, rgba(89, 113, 137, 0.08) 1px, transparent 1px),
       linear-gradient(rgba(89, 113, 137, 0.08) 1px, transparent 1px);
     background-size: 32px 32px;
+  }
+  html[lang="ko"] body {
+    font-family: "DotGothic16", "Galmuri14", sans-serif;
+    word-break: keep-all;
+  }
+  html[lang="zh-Hans"] body {
+    font-family: "UnifontZh", "DotGothic16", sans-serif;
   }
   .ticket {
     position: relative;
@@ -105,6 +125,12 @@
     line-height: 1.1;
     white-space: nowrap;
   }
+  html[lang="en"] .name {
+    font-size: 48px;
+  }
+  html[lang="ko"] .name {
+    font-size: 50px;
+  }
   .stamp {
     width: 80px;
     height: 80px;
@@ -175,11 +201,11 @@
       <p class="meta">FROM: SENDAI / VIA: AIZU / TO: TBD</p>
       <p class="label">TRAVEL LOG</p>
       <div class="title-row">
-        <p class="name">足跡マップ</p>
+        <p class="name" data-og="title">足跡マップ</p>
         <div class="stamp">
           <span class="stamp-sub">YONU.WORK</span>
           <span class="stamp-mid">MAP</span>
-          <span class="stamp-sub">入鋏済</span>
+          <span class="stamp-sub" data-og="stamp">入鋏済</span>
         </div>
       </div>
       <dl class="stats">
@@ -188,7 +214,7 @@
         <dt>TRIPS</dt><dd data-stat="trips"></dd>
       </dl>
       <div class="foot">
-        <p class="site">yonu.work</p>
+        <p class="site" data-og="site">yonu.work</p>
         <p class="id">ID: YONU33</p>
       </div>
     </div>

@@ -13,25 +13,95 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { ui } from '../src/i18n/ui.js';
 import { travelOgData, travelOgImage, travelOgMap, travelOgStamp } from './travel-og.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const jobs = [
-  { name: 'top', template: 'scripts/og/og.html', output: 'public/og.png' },
+
+const topVariants = [
   {
+    code: 'ja',
+    lang: 'ja',
+    output: 'public/og.png',
+    captionHtml: '旅好きな学生エンジニア',
+    leadHtml: '作って、仲間を集めて、<br>ときどき旅に出る。',
+    stamp: ui.ja.stamp,
+    site: 'yonu.work',
+  },
+  {
+    code: 'en',
+    lang: 'en',
+    output: 'public/og-en.png',
+    captionHtml: 'Student engineer<br>who loves travel',
+    leadHtml: 'Building things, bringing people<br>together, and traveling now and then.',
+    stamp: ui.en.stamp,
+    site: 'yonu.work/en/',
+  },
+  {
+    code: 'ko',
+    lang: 'ko',
+    output: 'public/og-ko.png',
+    captionHtml: '여행을 좋아하는<br>학생 엔지니어',
+    leadHtml: '만들고, 사람들을 모으고,<br>가끔 여행을 떠납니다.',
+    stamp: ui.ko.stamp,
+    site: 'yonu.work/ko/',
+    extraFont: '24px "Galmuri14"',
+  },
+  {
+    code: 'zh',
+    lang: 'zh-Hans',
+    output: 'public/og-zh.png',
+    captionHtml: '热爱旅行的学生工程师',
+    leadHtml: '动手做东西，召集伙伴，<br>偶尔去旅行。',
+    stamp: ui.zh.stamp,
+    site: 'yonu.work/zh/',
+    extraFont: '24px "UnifontZh"',
+  },
+];
+
+const travelVariants = [
+  { code: 'ja', lang: 'ja', output: travelOgImage, title: ui.ja.travelTitle, stamp: ui.ja.stamp, site: 'yonu.work' },
+  { code: 'en', lang: 'en', output: 'public/og-travel-en.png', title: ui.en.travelTitle, stamp: ui.en.stamp, site: 'yonu.work/en/' },
+  { code: 'ko', lang: 'ko', output: 'public/og-travel-ko.png', title: ui.ko.travelTitle, stamp: ui.ko.stamp, site: 'yonu.work/ko/', extraFont: '24px "Galmuri14"' },
+  { code: 'zh', lang: 'zh-Hans', output: 'public/og-travel-zh.png', title: ui.zh.travelTitle, stamp: ui.zh.stamp, site: 'yonu.work/zh/', extraFont: '24px "UnifontZh"' },
+];
+
+const jobs = [
+  ...topVariants.map((v) => ({
+    name: 'top',
+    template: 'scripts/og/og.html',
+    output: v.output,
+    extraFont: v.extraFont,
+    prepare: `(() => {
+      document.documentElement.lang = ${JSON.stringify(v.lang)};
+      document.querySelector('[data-og="caption"]').innerHTML = ${JSON.stringify(v.captionHtml)};
+      document.querySelector('[data-og="lead"]').innerHTML = ${JSON.stringify(v.leadHtml)};
+      document.querySelector('[data-og="stamp"]').textContent = ${JSON.stringify(v.stamp)};
+      document.querySelector('[data-og="site"]').textContent = ${JSON.stringify(v.site)};
+      return true;
+    })()`,
+  })),
+  ...travelVariants.map((v, idx) => ({
     name: 'travel',
     template: 'scripts/og/travel.html',
-    output: travelOgImage,
-    // 撮影する前に、地図と数字を入れる
+    output: v.output,
+    extraFont: v.extraFont,
+    // 撮影する前に、地図と数字と言語別の文言を入れる
     prepare: `(() => {
+      document.documentElement.lang = ${JSON.stringify(v.lang)};
       document.getElementById('map').innerHTML = ${JSON.stringify(travelOgMap())};
       const stats = ${JSON.stringify(travelOgData().stats)};
       for (const el of document.querySelectorAll('[data-stat]')) el.textContent = stats[el.dataset.stat];
+      document.querySelector('[data-og="title"]').textContent = ${JSON.stringify(v.title)};
+      document.querySelector('[data-og="stamp"]').textContent = ${JSON.stringify(v.stamp)};
+      document.querySelector('[data-og="site"]').textContent = ${JSON.stringify(v.site)};
       return true;
     })()`,
     // 作ったときの中身を残しておく（npm test が、今のデータと違えば作り直し忘れとして知らせる）
-    done: () => writeFileSync(join(root, travelOgStamp), `${JSON.stringify(travelOgData(), null, 2)}\n`),
-  },
+    done: idx === travelVariants.length - 1
+      ? () => writeFileSync(join(root, travelOgStamp), `${JSON.stringify(travelOgData(), null, 2)}\n`)
+      : undefined,
+  })),
 ].filter((job) => !process.argv[2] || job.name === process.argv[2]);
 if (jobs.length === 0) {
   console.error('作る画像は top か travel を指定してください（省略するとどちらも作る）');
@@ -108,14 +178,21 @@ try {
     // フォントと画像の読み込みを待つ（フォントが読めないまま撮らないように確かめる）
     const { result } = await send('Runtime.evaluate', {
       expression: `(async () => {
+        const extra = ${JSON.stringify(job.extraFont || '')};
+        if (extra) await document.fonts.load(extra);
         await document.fonts.ready;
         await Promise.all([...document.images].map((img) => img.complete ? null : new Promise((r) => { img.onload = img.onerror = r; })));
-        return { font: document.fonts.check('96px "DotGothic16"'), images: [...document.images].every((img) => img.naturalWidth > 0) };
+        return {
+          font: document.fonts.check('96px "DotGothic16"'),
+          extra: !extra || document.fonts.check(extra),
+          images: [...document.images].every((img) => img.naturalWidth > 0),
+        };
       })()`,
       awaitPromise: true,
       returnByValue: true,
     });
     if (!result.value.font) throw new Error('DotGothic16 を読み込めませんでした（インターネットにつながっているか確認してください）');
+    if (!result.value.extra) throw new Error(`${job.extraFont} を読み込めませんでした`);
     if (!result.value.images) throw new Error('画像を読み込めませんでした');
 
     const { data } = await send('Page.captureScreenshot', {

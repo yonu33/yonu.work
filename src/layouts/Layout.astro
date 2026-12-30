@@ -12,15 +12,16 @@ import { useLanguage } from '../i18n/index.js';
 import { fallbackLanguage, languageOf, languages } from '../i18n/languages.js';
 import { chineseFontUnicodeRange, getChineseFont } from '../lib/chineseFont.js';
 import { getKoreanFont } from '../lib/koreanFont.js';
-// image・imageAlt … リンクを貼ったときの画像を、ページごとに変えるとき（足跡マップは /og-travel.png）
-const { title, description, lang = 'ja', pagePath = '', image = '/og.png', imageAlt } = Astro.props;
+// image・imageAlt … リンクを貼ったときの画像を、ページごとに変えるとき（足跡マップは /og-travel*.png）
+const { title, description, lang = 'ja', pagePath = '', image, imageAlt } = Astro.props;
 const { language, t } = useLanguage(lang);
 
 const siteName = "yonu.work";
 // 検索結果や SNS で共有したときに表示される説明文
 const siteDescription = description || t.siteDescription;
 // リンクを貼ったときの画像（1200×630）。作り直すときは `npm run og`（scripts/og/og.html を撮影する）
-const ogImage = new URL(image, Astro.site ?? 'https://yonu.work').href;
+const defaultOgImage = lang === 'ja' ? '/og.png' : `/og-${lang}.png`;
+const ogImage = new URL(image ?? defaultOgImage, Astro.site ?? 'https://yonu.work').href;
 const ogImageAlt = imageAlt ?? t.ogImageAlt;
 const pageTitle = title ? `${title} | ${siteName}` : siteName;
 

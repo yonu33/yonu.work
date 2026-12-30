@@ -412,10 +412,21 @@ describe('翻訳（src/i18n）のチェック', () => {
     assert.ok(stats.japanVisited > 0 && stats.koreaVisited > 0 && stats.tripCount === trips.length);
   });
 
-  it('足跡マップの共有画像が、今の訪問レベルと数字で作られている', () => {
-    assert.ok(existsSync(join(root, travelOgImage)), `${travelOgImage} がありません（npm run og -- travel）`);
+  it('足跡マップと各言語の共有画像がそろっており、足跡マップは今の訪問レベルと数字で作られている', () => {
+    for (const file of [
+      'public/og.png',
+      'public/og-en.png',
+      'public/og-ko.png',
+      'public/og-zh.png',
+      travelOgImage,
+      'public/og-travel-en.png',
+      'public/og-travel-ko.png',
+      'public/og-travel-zh.png',
+    ]) {
+      assert.ok(existsSync(join(root, file)), `${file} がありません（npm run og）`);
+    }
     const stamp = JSON.parse(readFileSync(join(root, travelOgStamp), 'utf8'));
-    assert.deepEqual(stamp, travelOgData(), '足跡マップの共有画像が古くなっています。`npm run og -- travel` で作り直して、public/og-travel.png と scripts/og/og-travel.json をコミットしてください');
+    assert.deepEqual(stamp, travelOgData(), '足跡マップの共有画像が古くなっています。`npm run og -- travel` で作り直して、public/og-travel*.png と scripts/og/og-travel.json をコミットしてください');
   });
 
   it('サイトのフォント: ページで使う文字を集めて、その文字だけのファイルを作る', async () => {
