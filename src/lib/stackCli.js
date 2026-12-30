@@ -20,6 +20,7 @@ export const CLI_COMMANDS = [
   'date',
   'theme',
   'travel',
+  'lite',
   'sl',
   'omikuji',
   'echo',
@@ -171,7 +172,7 @@ export function runStackCommand(rawInput, ctx) {
     return {
       lines: [
         { text: 'ls [-a] [dir]  cat [name]  tree [-d]' },
-        { text: 'cd <dir>  pwd  whoami  date' },
+        { text: 'cd <dir>  pwd  whoami  date  lite' },
         { text: 'theme  travel  sl  omikuji  clear' },
       ],
     };
@@ -226,6 +227,15 @@ export function runStackCommand(rawInput, ctx) {
       lines: [
         { text: 'SENDAI ===[AIZU]===> TBD' },
         { text: '', link: { label: messages.travelMapLink ?? 'travel →', href: travelHref } },
+      ],
+    };
+  }
+
+  if (cmd === 'lite' || cmd === 'classic') {
+    return {
+      lines: [
+        { text: '0 KB JS / 0 web fonts' },
+        { text: '', link: { label: 'yonu.work/lite/ →', href: '/lite/' } },
       ],
     };
   }

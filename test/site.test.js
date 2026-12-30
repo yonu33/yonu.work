@@ -442,6 +442,27 @@ describe('翻訳（src/i18n）のチェック', () => {
     assert.ok(!text.includes('生年月日'), '生年月日は llms.txt に出さない');
   });
 
+  it('lite: トップ・これまでの記録・書いたもの・足跡マップが外部CSS・外部JSなしの軽量HTMLで生成される', async () => {
+    const { GET: getLite } = await import('../src/pages/lite/index.html.js');
+    const { GET: getHistory } = await import('../src/pages/lite/history/index.html.js');
+    const { GET: getLiteArticles } = await import('../src/pages/lite/articles/index.html.js');
+    const { GET: getLiteTravel } = await import('../src/pages/lite/travel/index.html.js');
+    const liteHtml = await getLite().text();
+    const historyHtml = await getHistory().text();
+    const articlesHtml = await (await getLiteArticles()).text();
+    const travelHtml = await getLiteTravel().text();
+    for (const html of [liteHtml, historyHtml, articlesHtml, travelHtml]) {
+      assert.ok(!html.includes('<script src='), 'lite に外部JSを入れない');
+      assert.ok(!html.includes('rel="stylesheet"'), 'lite に外部CSSを入れない');
+      assert.ok(html.includes('/api/visits'), 'lite にアクセスカウンター連動を入れる');
+    }
+    assert.ok(liteHtml.includes('/lite/history/') && liteHtml.includes('/lite/articles/') && liteHtml.includes('/lite/travel/'));
+    assert.ok(historyHtml.includes(`全${history.length}件`));
+    assert.ok(articlesHtml.includes('書いたもの'));
+    assert.ok(travelHtml.includes('足跡マップ') && travelHtml.includes('<svg'));
+    assert.ok(travelHtml.includes('https://uub.jp/kkn/'), 'lite 足跡マップに経県値の出典表記が必要');
+  });
+
   it('サイトのフォント: ページで使う文字を集めて、その文字だけのファイルを作る', async () => {
     // HTML の &#x2192; や JS の \u3042 も、元の文字として数える
     const points = charactersIn('<p title="&quot;">旅&#x2192;&amp;</p> "\\u3042"');
@@ -553,8 +574,10 @@ describe('~/stack コマンドラインのチェック', () => {
     const dirs = sampleCtx.groups.map((g) => g.dir);
     assert.equal(completeStackCommand('wh', dirs), 'whoami ');
     assert.equal(completeStackCommand('omi', dirs), 'omikuji ');
+    assert.equal(completeStackCommand('li', dirs), 'lite ');
     assert.equal(completeStackCommand('ls lang', dirs), 'ls languages/');
     assert.equal(completeStackCommand('cat .g', dirs), 'cat .gift');
+    assert.equal(runStackCommand('lite', sampleCtx).lines[1]?.link?.href, '/lite/');
 
     for (const lang of ['ja', 'en', 'ko', 'zh']) {
       const res = runStackCommand('omikuji', { ...sampleCtx, lang, random: () => 0 });
