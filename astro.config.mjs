@@ -33,12 +33,13 @@ const siteFont = {
     },
     'astro:build:done': async ({ dir, logger }) => {
       const root = fileURLToPath(dir);
+      const liteRoot = join(root, 'lite') + sep;
       const files = (await readdir(root, { recursive: true })).map((file) => join(root, file));
-      const pages = files.filter((file) => file.endsWith('.html'));
+      const pages = files.filter((file) => file.endsWith('.html') && !file.startsWith(liteRoot));
       const points = new Set();
       // 中国語版のページの漢字と中国語の記号は Unifont が受け持つので、DotGothic16 には入れない（src/lib/chineseFont.js）
       const chineseRoot = join(root, 'zh') + sep;
-      const assetFiles = files.filter((file) => /\.(html|js|css)$/.test(file));
+      const assetFiles = files.filter((file) => /\.(html|js|css)$/.test(file) && !file.startsWith(liteRoot));
       const assetContents = await Promise.all(assetFiles.map((file) => readFile(file, 'utf8')));
       assetFiles.forEach((file, i) => {
         const chinese = file.startsWith(chineseRoot);
