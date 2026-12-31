@@ -119,10 +119,10 @@ const sectionTitles = {
 
 {/* 1ページだけのサイトなので、タイトルはサイト名のみ（title を渡さない） */}
 <Layout lang={lang}>
-  <div id="top" class="py-10">
+  <div id="top" class="pb-10">
     <Hero lang={lang} />
 
-    <section id="profile" class="mb-16 md:mb-20 scroll-mt-24">
+    <section id="profile" class="mb-16 scroll-mt-24">
       <div class="section-title mb-6">
         <span>01</span>
         <div>
@@ -278,7 +278,7 @@ const sectionTitles = {
       </div>
     </section>
 
-    <section id="projects" class="mb-16 md:mb-20 scroll-mt-24">
+    <section id="projects" class="mb-16 scroll-mt-24">
       <div class="section-title mb-6">
         <span>02</span>
         <div>
@@ -344,7 +344,7 @@ const sectionTitles = {
     </section>
 
 
-    <div id="articles" class="article-sign-wrap mb-16 md:mb-20 scroll-mt-24">
+    <div id="articles" class="article-sign-wrap mb-16 scroll-mt-24">
       <div class="section-title mb-6">
         <span>03</span>
         <div>
@@ -355,7 +355,7 @@ const sectionTitles = {
       <Articles lang={lang} />
     </div>
 
-    <section id="history" class="mb-16 md:mb-20 scroll-mt-24">
+    <section id="history" class="mb-16 scroll-mt-24">
       <div class="section-title mb-6">
         <span>04</span>
         <div>
@@ -427,7 +427,7 @@ const sectionTitles = {
       </div>
     </section>
 
-    <section id="links" class="mb-16 md:mb-20 scroll-mt-24">
+    <section id="links" class="mb-16 scroll-mt-24">
       <div class="section-title mb-6">
         <span>05</span>
         <div>
@@ -435,7 +435,7 @@ const sectionTitles = {
           <h2>{t.linksTitle}</h2>
         </div>
       </div>
-      <div class="grid gap-3 md:grid-cols-2 md:gap-x-8">
+      <div class="grid gap-4 md:grid-cols-2 md:gap-x-8">
         {profile.contacts.map(contact => (
           contact.href ? (
             <a href={contact.href} target="_blank" rel="noopener noreferrer" class="contact-card retro-panel flex items-center justify-between gap-3 px-4 py-3 hover:border-[var(--accent-strong)] transition-colors">

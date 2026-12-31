@@ -28,7 +28,7 @@ const ticketMeta = ['FROM: SENDAI', 'VIA: AIZU', 'TO: TBD', 'ID: YONU33', `ISSUE
 const initialStampDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(2, 10).replaceAll('-', '.');
 ---
 
-<header class="ticket-hero mb-12 md:mb-16">
+<header class="ticket-hero mb-16">
   <TicketPattern id="ticket-jimon-hero" />
   <NewYearTicketBg />
   <div class:list={['ticket-main', translated && 'ticket-main-translated']}>

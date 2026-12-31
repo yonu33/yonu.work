@@ -17,7 +17,7 @@ const linkKit = [
 ];
 ---
 
-<section id="mutual-links" class="mb-16 md:mb-20 scroll-mt-24">
+<section id="mutual-links" class="mb-16 scroll-mt-24">
   <div class="section-title mb-6">
     <span>06</span>
     <div>
@@ -26,7 +26,7 @@ const linkKit = [
     </div>
   </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-y-4 md:gap-x-8">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-x-8">
     {mutualLinks.map(site => (
       <a 
         href={site.url} 
@@ -76,7 +76,7 @@ const linkKit = [
   </div>
 
   {/* 相互リンクしてくれる人向けに、このサイトの情報をコピーできるようにする */}
-  <div class="retro-panel link-kit mt-6">
+  <div class="retro-panel link-kit mt-4">
     <div class="link-kit-head">
       <CatArt size={48} class="shrink-0" />
       <div>
