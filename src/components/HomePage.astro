@@ -286,7 +286,7 @@ const sectionTitles = {
           <h2>{t.projectsTitle}</h2>
         </div>
       </div>
-      <div class="grid items-stretch gap-4 md:grid-cols-2">
+      <div class="grid items-stretch gap-4 md:grid-cols-2 md:gap-x-8">
         {projectCards.map(({ project, log, image, stats }, index) => (
           <div
             id={project.id}
@@ -435,7 +435,7 @@ const sectionTitles = {
           <h2>{t.linksTitle}</h2>
         </div>
       </div>
-      <div class="grid gap-3 md:grid-cols-2">
+      <div class="grid gap-3 md:grid-cols-2 md:gap-x-8">
         {profile.contacts.map(contact => (
           contact.href ? (
             <a href={contact.href} target="_blank" rel="noopener noreferrer" class="contact-card retro-panel flex items-center justify-between gap-3 px-4 py-3 hover:border-[var(--accent-strong)] transition-colors">

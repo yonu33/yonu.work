@@ -208,7 +208,7 @@ const jsonLdText = isHome
       </a>
     )}
     <header class="sticky top-0 z-50 bg-[var(--bg-card)] border-b border-[var(--border-color)]" transition:name="site-header" transition:animate="none">
-      <div class="mx-auto max-w-5xl px-5 md:px-8 h-14 flex items-center justify-between">
+      <div class="mx-auto max-w-[1056px] px-5 md:px-8 h-14 flex items-center justify-between">
         <a href={language.path} class="flex items-center gap-2 font-bold text-lg md:text-xl tracking-tight text-[var(--text-main)] shrink-0">
           <CatArt size={32} />
           <span>yonu.work</span>
@@ -220,7 +220,7 @@ const jsonLdText = isHome
         </div>
       </div>
     </header>
-    <main class="mx-auto max-w-5xl px-5 md:px-8 pt-5 md:pt-8">
+    <main class="mx-auto max-w-[1056px] px-5 md:px-8 pt-5 md:pt-8">
       <slot />
     </main>
     {isHome && (
