@@ -896,7 +896,50 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* 三が日（1/1〜1/3）は丸型スタンプを朱色にする */
+  /* 三が日（1/1〜1/3）は丸型スタンプを朱色にし、切符の右背景に一富士二鷹三茄子と朝焼けを添える */
+  html.is-new-year .ticket-hero:not(.invalid-ticket) {
+    background: linear-gradient(180deg, #fff6e8 0%, #f7fafd 55%, var(--bg-card) 100%);
+  }
+
+  html.dark.is-new-year .ticket-hero:not(.invalid-ticket) {
+    background: linear-gradient(180deg, #27384d 0%, var(--bg-card) 65%);
+  }
+
+  .ticket-ny-bg {
+    display: none;
+    position: absolute;
+    z-index: 0;
+    left: 170px;
+    right: 0;
+    bottom: 0;
+    width: calc(100% - 170px);
+    height: 82%;
+    opacity: .24;
+    pointer-events: none;
+  }
+
+  html.is-new-year .ticket-ny-bg {
+    display: block;
+  }
+
+  html.dark.is-new-year .ticket-ny-bg {
+    opacity: .2;
+  }
+
+  .ticket-ny-badge {
+    display: none;
+    color: #c8402f;
+    font-weight: 700;
+  }
+
+  html.is-new-year .ticket-ny-badge {
+    display: inline;
+  }
+
+  html.dark.is-new-year .ticket-ny-badge {
+    color: #ff8a7a;
+  }
+
   html.is-new-year .ticket-stamp {
     border-color: color-mix(in srgb, #c8402f 70%, transparent);
     color: #c8402f;
@@ -1063,6 +1106,14 @@
     .ticket-role {
       font-size: .48rem;
       line-height: 1.5;
+    }
+
+    .ticket-ny-bg {
+      left: 105px;
+      bottom: 46px;
+      width: calc(100% - 105px);
+      height: 62%;
+      opacity: .2;
     }
 
     .resume-grid {

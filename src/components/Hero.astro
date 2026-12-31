@@ -2,6 +2,7 @@
 import { profile } from '../data/profile.js';
 import PixelCat from './PixelCat.astro';
 import TicketPattern from './TicketPattern.astro';
+import NewYearTicketBg from './NewYearTicketBg.astro';
 import { format, splitCaption, useLanguage } from '../i18n/index.js';
 import { OPENED_ON, openDay } from '../lib/openDays.js';
 import githubSvg from '../assets/icons/github.svg?raw';
@@ -29,6 +30,7 @@ const initialStampDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString()
 
 <header class="ticket-hero mb-12 md:mb-16">
   <TicketPattern id="ticket-jimon-hero" />
+  <NewYearTicketBg />
   <div class:list={['ticket-main', translated && 'ticket-main-translated']}>
     <div class="ticket-photo">
       {/* 日本語は <wbr> と word-break: keep-all で、「旅好きな／学生エンジニア」の位置でだけ改行する */}
@@ -40,7 +42,7 @@ const initialStampDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString()
         {ticketMeta.map((item, i) => (
           <Fragment>{i > 0 && ' / '}<span class="whitespace-nowrap">{item}</span></Fragment>
         ))}
-        {' / '}<span class="whitespace-nowrap">DAY-<span data-open-day>{openDay()}</span></span>
+        {' / '}<span class="whitespace-nowrap">DAY-<span data-open-day>{openDay()}</span></span><span class="ticket-ny-badge whitespace-nowrap"> / HAPPY NEW YEAR</span>
       </p>
       <div class="ticket-title-row">
         <h1>yonu</h1>
